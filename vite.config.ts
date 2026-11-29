@@ -1,7 +1,8 @@
 import { resolve } from "node:path";
 
+import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 const host = process.env.TAURI_DEV_HOST;
@@ -11,7 +12,8 @@ const debug = Boolean(process.env.TAURI_ENV_DEBUG);
 // Tauri serves the build from the system webview: WebView2 (Chromium) on Windows, WebKit elsewhere.
 export default defineConfig({
   envDir: process.env.TAURI_TEST_ENV_DIR,
-  plugins: [react(), tailwindcss()],
+  // React Compiler memoizes components and hooks, so code needs no hand-written useMemo or useCallback.
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "src"),

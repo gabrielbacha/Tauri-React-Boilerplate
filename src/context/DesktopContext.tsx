@@ -1,8 +1,23 @@
-import { useLayoutEffect, createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { QueryClientProvider, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 
+import { bridgeEvent, createQueryClient, fetchBridged, setBridged, useBridged } from "@/platform/query";
 import type { AppInfo, AppPreferences, BackgroundTask, PermissionStatus, UpdateState } from "@/shared/desktop-api";
 
 import { acceptInterfacePreferences, initializeInterfacePreferences } from "../preferences/interface-preferences";
+
+/** Query keys for the state Rust owns. Rust events keep each one current. */
+export const DESKTOP_KEYS = {
+  appInfo: ["desktop", "app-info"],
+  preferences: ["desktop", "preferences"],
+  updates: ["desktop", "updates"],
+  tasks: ["desktop", "tasks"],
+  permissions: ["desktop", "permissions"],
+} as const;
+
+const IDLE_UPDATES: UpdateState = { status: "idle" };
+const NO_PERMISSIONS: PermissionStatus[] = [];
+const NO_TASKS: BackgroundTask[] = [];
 
 interface DesktopContextValue {
   appInfo: AppInfo | null;
@@ -14,84 +29,65 @@ interface DesktopContextValue {
   checkForUpdates: () => Promise<void>;
 }
 
-const TasksContext = createContext<BackgroundTask[]>([]);
-
 const DesktopContext = createContext<DesktopContextValue | null>(null);
 
-export function DesktopProvider({ children }: { children: ReactNode }) {
+/** Owns the query client, subscribes to Rust events, and loads the startup snapshot. */
+export function DesktopProvider({ children, client }: { children: ReactNode; client?: QueryClient }) {
+  const [queryClient] = useState(() => client ?? createQueryClient());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <DesktopState>{children}</DesktopState>
+    </QueryClientProvider>
+  );
+}
+
+function DesktopState({ children }: { children: ReactNode }) {
+  const client = useQueryClient();
+  const [status, setStatus] = useState<"loading" | "ready" | Error>("loading");
+  const appInfo = useBridged<AppInfo>(DESKTOP_KEYS.appInfo) ?? null;
+  const preferences = useBridged<AppPreferences>(DESKTOP_KEYS.preferences) ?? null;
+  const updateState = useBridged<UpdateState>(DESKTOP_KEYS.updates) ?? IDLE_UPDATES;
+  const permissions = useBridged<PermissionStatus[]>(DESKTOP_KEYS.permissions) ?? NO_PERMISSIONS;
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() =>
     window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   );
-  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
-  const [preferences, setPreferences] = useState<AppPreferences | null>(null);
-  const [updateState, setUpdateState] = useState<UpdateState>({ status: "idle" });
-  const [tasks, setTasks] = useState<BackgroundTask[]>([]);
-  const [permissions, setPermissions] = useState<PermissionStatus[]>([]);
-  const [initialized, setInitialized] = useState(false);
-  const [initializationError, setInitializationError] = useState<Error | null>(null);
   const theme = preferences?.theme;
 
   useEffect(() => {
     let active = true;
-    const received = { preferences: false, updates: false, tasks: false, permissions: false };
-    const removePreferences = window.desktop.preferences.onChanged((next) => {
-      if (!active) return;
-      received.preferences = true;
-      acceptInterfacePreferences(next);
-      setPreferences(next);
-    });
-    const removeUpdates = window.desktop.updates.onStateChanged((next) => {
-      if (!active) return;
-      received.updates = true;
-      setUpdateState(next);
-    });
-    const removeTasks = window.desktop.tasks.onChanged((next) => {
-      if (!active) return;
-      received.tasks = true;
-      setTasks(next);
-    });
-    const removePermissions = window.desktop.permissions.onChanged((next) => {
-      if (!active) return;
-      received.permissions = true;
-      setPermissions(next);
-    });
-    void window.desktop
+    const desktop = window.desktop;
+    // Subscribe before reading, so no change between the read and the subscription is lost.
+    const unsubscribe = [
+      bridgeEvent(client, DESKTOP_KEYS.preferences, desktop.preferences.onChanged, acceptInterfacePreferences),
+      bridgeEvent(client, DESKTOP_KEYS.updates, desktop.updates.onStateChanged),
+      bridgeEvent(client, DESKTOP_KEYS.tasks, desktop.tasks.onChanged),
+      bridgeEvent(client, DESKTOP_KEYS.permissions, desktop.permissions.onChanged),
+    ];
+    void desktop
       .ready()
       .then(() =>
         Promise.all([
-          window.desktop.app.getInfo(),
-          initializeInterfacePreferences(),
-          window.desktop.updates.getState(),
-          window.desktop.tasks.list(),
-          window.desktop.permissions.list(),
+          fetchBridged(client, DESKTOP_KEYS.appInfo, () => desktop.app.getInfo()),
+          fetchBridged(client, DESKTOP_KEYS.preferences, initializeInterfacePreferences),
+          fetchBridged(client, DESKTOP_KEYS.updates, () => desktop.updates.getState()),
+          fetchBridged(client, DESKTOP_KEYS.tasks, () => desktop.tasks.list()),
+          fetchBridged(client, DESKTOP_KEYS.permissions, () => desktop.permissions.list()),
         ]),
       )
-      .then(([info, savedPreferences, savedUpdateState, savedTasks, savedPermissions]) => {
+      .then(([info, savedPreferences]) => {
         if (!active) return;
-        setAppInfo(info);
-        if (!received.preferences) {
-          acceptInterfacePreferences(savedPreferences);
-          setPreferences(savedPreferences);
-        }
-        if (!received.updates) setUpdateState(savedUpdateState);
-        if (!received.tasks) setTasks(savedTasks);
-        if (!received.permissions) setPermissions(savedPermissions);
+        acceptInterfacePreferences(savedPreferences);
         document.title = info.name;
-        setInitialized(true);
+        setStatus("ready");
       })
       .catch((error: unknown) => {
-        if (!active) return;
-        setInitializationError(error instanceof Error ? error : new Error("Unable to initialize the desktop bridge."));
+        if (active) setStatus(error instanceof Error ? error : new Error("Unable to initialize the desktop bridge."));
       });
-
     return () => {
       active = false;
-      removePreferences();
-      removeUpdates();
-      removeTasks();
-      removePermissions();
+      for (const stop of unsubscribe) stop();
     };
-  }, []);
+  }, [client]);
 
   useLayoutEffect(() => {
     if (!theme) return undefined;
@@ -115,30 +111,25 @@ export function DesktopProvider({ children }: { children: ReactNode }) {
       updateState,
       permissions,
       updatePreferences: async (patch) => {
-        const updated = await window.desktop.preferences.update(patch);
-        setPreferences(updated);
+        setBridged(client, DESKTOP_KEYS.preferences, await window.desktop.preferences.update(patch));
       },
       checkForUpdates: async () => {
-        setUpdateState(await window.desktop.updates.check());
+        setBridged(client, DESKTOP_KEYS.updates, await window.desktop.updates.check());
       },
     }),
-    [appInfo, resolvedTheme, preferences, updateState, permissions],
+    [appInfo, client, permissions, preferences, resolvedTheme, updateState],
   );
 
-  if (initializationError) throw initializationError;
+  if (status instanceof Error) throw status;
 
-  if (!initialized || !preferences)
+  if (status === "loading" || !preferences)
     return (
       <div role="status" className="p-6">
         Loading workspace…
       </div>
     );
 
-  return (
-    <DesktopContext.Provider value={value}>
-      <TasksContext.Provider value={tasks}>{children}</TasksContext.Provider>
-    </DesktopContext.Provider>
-  );
+  return <DesktopContext.Provider value={value}>{children}</DesktopContext.Provider>;
 }
 
 export const useDesktop = (): DesktopContextValue => {
@@ -147,4 +138,5 @@ export const useDesktop = (): DesktopContextValue => {
   return value;
 };
 
-export const useTasks = (): BackgroundTask[] => useContext(TasksContext);
+/** Background tasks. Separate from `useDesktop`, so progress updates re-render only task views. */
+export const useTasks = (): BackgroundTask[] => useBridged<BackgroundTask[]>(DESKTOP_KEYS.tasks) ?? NO_TASKS;

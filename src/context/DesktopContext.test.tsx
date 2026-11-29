@@ -66,7 +66,8 @@ it("reacts to system appearance while keeping task events out of shell consumers
   await waitFor(() => expect(media.addEventListener).toHaveBeenCalled());
   const initialRenders = shellRenders;
   act(() => taskChange([{ id: "test" } as BackgroundTask]));
-  expect(screen.getByText("Tasks: 1")).toBeTruthy();
+  // Query observers notify on the next tick.
+  expect(await screen.findByText("Tasks: 1")).toBeTruthy();
   expect(shellRenders).toBe(initialRenders);
   act(() => {
     media.matches = true;
