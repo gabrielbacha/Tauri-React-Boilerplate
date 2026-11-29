@@ -2,6 +2,7 @@
 
 pub mod atomic;
 pub mod bootstrap;
+pub mod debounce;
 pub mod json_store;
 
 /// Increment when a store's migration changes its on-disk schema.

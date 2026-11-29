@@ -4,7 +4,6 @@ pub mod geometry;
 pub mod lifecycle;
 
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::{Deserialize, Deserializer, Serialize};
@@ -17,6 +16,7 @@ use self::geometry::{DEFAULT_WINDOW_STATE, MIN_HEIGHT, MIN_WIDTH, Rect, WindowSt
 use crate::app_config::PRODUCT_NAME;
 use crate::error::{AppError, AppResult, ResultExt};
 use crate::interruption::InterruptionCoordinator;
+use crate::storage::debounce::Debouncer;
 use crate::storage::json_store::JsonStore;
 use crate::storage::versions;
 
@@ -199,11 +199,14 @@ impl WindowRegistry {
     }
 }
 
-/// The placement for new windows, written 250 ms after the last move or resize.
+/// How long window moves, resizes and session changes settle before they are written.
+pub const SAVE_DELAY: Duration = Duration::from_millis(250);
+
+/// The placement for new windows, written [`SAVE_DELAY`] after the last move or resize.
 pub struct PlacementStore {
     store: JsonStore,
     pending: Mutex<Option<WindowState>>,
-    generation: AtomicU64,
+    writes: Debouncer,
     last_error: Mutex<Option<AppError>>,
 }
 
@@ -212,7 +215,7 @@ impl PlacementStore {
         Self {
             store: JsonStore::new(profile, "window-state"),
             pending: Mutex::new(None),
-            generation: AtomicU64::new(0),
+            writes: Debouncer::default(),
             last_error: Mutex::new(None),
         }
     }
@@ -223,23 +226,17 @@ impl PlacementStore {
     }
 
     pub fn save<R: Runtime>(&self, app: &AppHandle<R>, state: WindowState) {
-        let generation = self.queue(state);
+        self.queue(state);
         let app = app.clone();
-        tauri::async_runtime::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(250)).await;
-            let store = &app.state::<crate::state::AppState>().placement;
-            if store.generation.load(Ordering::SeqCst) == generation
-                && let Err(error) = store.flush()
-            {
+        self.writes.schedule(SAVE_DELAY, move || {
+            if let Err(error) = app.state::<crate::state::AppState>().placement.flush() {
                 log::error!("Placement save remains pending: {error}");
             }
         });
     }
 
-    fn queue(&self, state: WindowState) -> u64 {
-        let mut pending = self.pending.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        *pending = Some(state);
-        self.generation.fetch_add(1, Ordering::SeqCst) + 1
+    fn queue(&self, state: WindowState) {
+        *self.pending.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(state);
     }
     pub fn last_error(&self) -> Option<AppError> {
         self.last_error.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()

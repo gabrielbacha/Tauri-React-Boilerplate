@@ -436,7 +436,8 @@ impl TaskManager {
         let execution = (self.runner)(source, cancel.clone(), report);
         let handle = tauri::async_runtime::spawn(async move {
             let outcome = execution.await;
-            this.complete(id, &cancel, outcome);
+            // Completion persists every job to SQLite: keep that off the async workers.
+            let _ = tauri::async_runtime::spawn_blocking(move || this.complete(id, &cancel, outcome)).await;
         });
         if let Some(task) = inner.tasks.iter_mut().find(|task| task.job.snapshot.id == id)
             && task.cancel.is_some()

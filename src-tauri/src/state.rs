@@ -1,7 +1,7 @@
 //! State shared by commands, window events, and the run loop.
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tauri::{Runtime, WebviewWindow};
@@ -13,6 +13,7 @@ use crate::error::{AppError, AppResult};
 use crate::interruption::InterruptionCoordinator;
 use crate::permissions::PermissionBroker;
 use crate::preferences::PreferencesStore;
+use crate::storage::debounce::Debouncer;
 use crate::tasks::{CompletionTracker, TaskManager, TaskPersistence};
 use crate::updater::Updater;
 use crate::windows::{PlacementStore, SavedWindow, WindowRegistry};
@@ -34,7 +35,7 @@ pub struct AppState {
     pub completion: Mutex<CompletionTracker>,
     /// The last saved window session, kept for shutdown when every window has already closed.
     pub last_session: Mutex<Vec<SavedWindow>>,
-    pub session_generation: AtomicU64,
+    pub session_writes: Debouncer,
     pub ready: AtomicBool,
     pub quitting: AtomicBool,
     pub shutting_down: AtomicBool,

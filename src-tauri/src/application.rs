@@ -28,6 +28,7 @@ use crate::preferences::{AppPreferences, PreferencesStore, ThemeMode};
 use crate::shutdown::{ShutdownChoice, ShutdownSteps, finish_shutdown};
 use crate::state::{AppState, DatabaseJobs, lock};
 use crate::storage::bootstrap::{ProfileOptions, initialize_profile, prepare_settings};
+use crate::storage::debounce::Debouncer;
 use crate::tasks::{self, BackgroundTask, CompletionTracker, TaskManager, TaskPersistence};
 use crate::updater::Updater;
 use crate::windows::lifecycle::{CloseAction, close_action};
@@ -135,7 +136,7 @@ fn open_state<R: Runtime>(app: &AppHandle<R>) -> Result<AppState, String> {
         deep_links: Mutex::new(DeepLinkQueue::default()),
         completion: Mutex::new(CompletionTracker::default()),
         last_session: Mutex::new(Vec::new()),
-        session_generation: 0.into(),
+        session_writes: Debouncer::default(),
         ready: false.into(),
         quitting: false.into(),
         shutting_down: false.into(),
@@ -326,22 +327,21 @@ pub fn preferences_changed<R: Runtime>(app: &AppHandle<R>, preferences: &AppPref
     }
 }
 
-/// Save the window session 250 ms after the last change.
+/// Save the window session [`windows::SAVE_DELAY`] after the last change.
 pub fn schedule_session_save<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<AppState>();
     if state.is(&state.shutting_down) {
         return;
     }
     *lock(&state.last_session) = state.windows().snapshot();
-    let generation = state.session_generation.fetch_add(1, Ordering::SeqCst) + 1;
     let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(Duration::from_millis(250)).await;
+    state.session_writes.schedule(windows::SAVE_DELAY, move || {
         let state = app.state::<AppState>();
-        if state.session_generation.load(Ordering::SeqCst) != generation || state.is(&state.shutting_down) {
+        if state.is(&state.shutting_down) {
             return;
         }
-        if let Err(error) = save_session(&state, &lock(&state.last_session)) {
+        let session = lock(&state.last_session).clone();
+        if let Err(error) = save_session(&state, &session) {
             log::error!("Unable to save the window session: {error}");
         }
     });
