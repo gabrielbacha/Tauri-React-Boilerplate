@@ -22,6 +22,7 @@
     "/src-tauri/gen",
     "/src/shared/bindings.ts",
     "pnpm-lock.yaml",
-    "Cargo.lock"
+    "Cargo.lock",
+    "/.agents"
   ]
 }
