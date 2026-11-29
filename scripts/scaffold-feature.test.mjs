@@ -20,8 +20,11 @@ afterEach(() => {
 
 test("creates a registered Rust module and a wiring guide", () => {
   const { rustFile, guide } = scaffoldFeature(root, "team-notes");
-  assert.match(readFileSync(rustFile, "utf8"), /pub fn team_notes_describe/);
+  const rust = readFileSync(rustFile, "utf8");
+  assert.match(rust, /pub async fn team_notes_describe/);
+  assert.match(rust, /crate::commands::blocking\(/);
   assert.match(readFileSync(guide, "utf8"), /allow-team-notes-describe/);
+  assert.match(readFileSync(guide, "utf8"), /useQuery/);
   assert.match(readFileSync(join(root, "src-tauri/src/features/mod.rs"), "utf8"), /^pub mod team_notes;$/m);
 });
 

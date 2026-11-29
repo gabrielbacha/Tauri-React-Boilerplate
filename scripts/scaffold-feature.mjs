@@ -83,7 +83,7 @@ export function scaffoldFeature(root, name) {
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{State, WebviewWindow};
+use tauri::{AppHandle, Manager, WebviewWindow};
 
 use crate::error::{AppError, AppResult};
 use crate::state::AppState;
@@ -109,12 +109,13 @@ pub fn describe(input: ${pascal}Input) -> AppResult<${pascal}Result> {
     Ok(${pascal}Result { message: label.to_owned() })
 }
 
-/// Only windows this process created may call the command.
+/// Only windows this process created may call the command. The work runs in \`blocking\`, off the main
+/// thread that drives every window: keep database, JSON store and file access inside it.
 #[tauri::command]
 #[specta::specta]
-pub fn ${snake}_describe(state: State<'_, AppState>, window: WebviewWindow, input: ${pascal}Input) -> AppResult<${pascal}Result> {
-    state.caller(&window)?;
-    describe(input)
+pub async fn ${snake}_describe(app: AppHandle, window: WebviewWindow, input: ${pascal}Input) -> AppResult<${pascal}Result> {
+    app.state::<AppState>().caller(&window)?;
+    crate::commands::blocking(&app, move |_, _| describe(input)).await
 }
 
 #[cfg(test)]
@@ -144,7 +145,7 @@ mod tests {
 3. Run \`pnpm run bindings\`. \`commands.${camel}Describe({ label })\` appears in \`src/shared/bindings.ts\`.
 4. Add a \`${camel}\` group to \`DesktopApi\` in \`src/shared/desktop-api.ts\` and map it in \`src/platform/desktop.ts\`.
 5. Replace the bounded example with product behaviour. Keep the \`state.caller\` check and input validation in Rust.
-6. Call \`window.desktop.${camel}.describe({ label: "Hello" })\` through the existing async feedback hook.
+6. Call it from the interface through TanStack Query: read with \`useQuery({ queryKey: ["${camel}", input], queryFn: () => window.desktop.${camel}.describe(input) })\`, change data with \`useMutation\`. For state Rust pushes to every window through an event, use \`bridgeEvent\` and \`useBridged\` from \`src/platform/query.ts\`, as \`src/context/DesktopContext.tsx\` does.
 
 Run \`pnpm run fix\` and \`pnpm run check\`.
 `;

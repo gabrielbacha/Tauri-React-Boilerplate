@@ -470,9 +470,27 @@ mod tests {
         "std::fs::",
     ];
 
+    /// Every Rust file in `src/commands/` and `src/features/`, so scaffolded features are checked too.
+    fn command_sources() -> Vec<(std::path::PathBuf, String)> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut sources = Vec::new();
+        for directory in ["commands", "features"] {
+            for entry in std::fs::read_dir(root.join(directory)).unwrap() {
+                let path = entry.unwrap().path();
+                if path.extension().is_some_and(|extension| extension == "rs") {
+                    let source = std::fs::read_to_string(&path).unwrap();
+                    sources.push((path, source));
+                }
+            }
+        }
+        sources
+    }
+
     #[test]
     fn sync_commands_do_not_touch_storage() {
-        for source in [include_str!("mod.rs"), include_str!("showcase.rs")] {
+        let sources = command_sources();
+        assert!(sources.iter().any(|(path, _)| path.ends_with("commands/showcase.rs")));
+        for (path, source) in &sources {
             let source = source.split("#[cfg(test)]").next().unwrap_or_default();
             for command in source.split("#[tauri::command]").skip(1) {
                 let body = command.split("\n}\n").next().unwrap_or_default();
@@ -480,7 +498,11 @@ mod tests {
                     continue;
                 }
                 let call = STORAGE_CALLS.iter().find(|call| body.contains(*call));
-                assert!(call.is_none(), "a sync command calls {call:?}; make it async and use `blocking`:\n{body}");
+                assert!(
+                    call.is_none(),
+                    "a sync command in {} calls {call:?}; make it async and use `blocking`:\n{body}",
+                    path.display()
+                );
             }
         }
     }
