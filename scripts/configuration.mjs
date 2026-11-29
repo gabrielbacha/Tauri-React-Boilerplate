@@ -75,6 +75,9 @@ export function consistencyErrors({ pkg, tauri, capability, cargo, html }) {
   if (tauri.app?.withGlobalTauri !== false) errors.push("app.withGlobalTauri must be false.");
   if (!security.csp || typeof security.csp !== "object") errors.push("app.security.csp must be set.");
   if (tauri.app?.macOSPrivateApi) errors.push("app.macOSPrivateApi must stay off.");
+  const grants = capability.permissions.map((permission) => permission.identifier ?? permission);
+  if (grants.some((id) => ["core:event:default", "core:event:allow-emit", "core:event:allow-emit-to"].includes(id)))
+    errors.push("capabilities/desktop.json must not let windows emit events; Rust sends every event.");
   const showcase = capability.permissions.includes("showcase-commands");
   if (showcase !== (pkg.appConfig.variant === "showcase"))
     errors.push("capabilities/desktop.json must grant showcase-commands only in the showcase variant.");

@@ -40,6 +40,14 @@ test("detects drift between package.json and the Tauri configuration", () => {
     assert.match(errors, new RegExp(expected));
 });
 
+test("windows may listen to events but not emit them", () => {
+  for (const grant of ["core:event:default", "core:event:allow-emit", "core:event:allow-emit-to"]) {
+    const candidate = project();
+    candidate.capability.permissions.push(grant);
+    assert.match(consistencyErrors(candidate).join("\n"), /must not let windows emit events/, grant);
+  }
+});
+
 test("a release needs a renamed identity, independently of updater configuration", () => {
   // Exercise a fresh template even when this test runs in a renamed application.
   const template = project();

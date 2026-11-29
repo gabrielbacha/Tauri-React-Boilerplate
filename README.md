@@ -86,7 +86,7 @@ Windows code signing uses `bundle.windows.signCommand` or a certificate thumbpri
 
 ## Security defaults
 
-Strict CSP, frozen prototypes, no global Tauri object, deny-by-default app commands, plugin access only from Rust, blocked navigation and new windows, typed deep links, and signed updates. Read [SECURITY.md](SECURITY.md) before adding commands, permissions, or remote content.
+Strict CSP and response headers, frozen prototypes, no global Tauri object, deny-by-default app commands, windows that may listen to events but never emit them, plugin access only from Rust, blocked navigation and new windows, typed deep links, and signed updates. Images load only from the app itself and `data:` URLs: to show local files through `convertFileSrc`, enable `app.security.assetProtocol` with a narrow scope and add `asset: http://asset.localhost` to `img-src`. Read [SECURITY.md](SECURITY.md) before adding commands, permissions, or remote content.
 
 ## Verification
 

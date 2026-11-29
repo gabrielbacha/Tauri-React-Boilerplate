@@ -106,6 +106,9 @@ fn open_state<R: Runtime>(app: &AppHandle<R>) -> Result<AppState, String> {
     app.plugin(
         tauri_plugin_log::Builder::new()
             .level(if is_development() { log::LevelFilter::Debug } else { log::LevelFilter::Info })
+            // The plugin default discards the file at 40 KB. Keep five 1 MB files for "Open logs" and bug reports.
+            .max_file_size(1_000_000)
+            .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5))
             .targets([
                 tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout),
                 tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Folder {
