@@ -120,7 +120,7 @@ export type AppInfo = {
 	description: string,
 	name: string,
 	version: string,
-	/**  Node-style platform names (`darwin`, `win32`, `linux`) for parity with web tooling. */
+	/**  `std::env::consts::OS`: `macos`, `windows` or `linux`. */
 	platform: string,
 	arch: string,
 	packaged: boolean,
