@@ -40,7 +40,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 
 ## Architecture
 
-- `src-tauri/src/` owns windows, storage, updates, dialogs, and every privileged operation. `lib.rs` only wires plugins and events; `application.rs` holds startup, windows, deep links, and the quit flow.
+- `src-tauri/src/` owns windows, storage, updates, dialogs, and every privileged operation. `lib.rs` only wires plugins and events; `application/` holds startup, windows, deep links, interruptions, shutdown, and window events, one file each.
 - `src-tauri/src/ipc.rs` lists every command and event. tauri-specta exports them to `src/shared/bindings.ts`; the compiler and `pnpm run bindings:check` keep both sides in step.
 - `src/platform/desktop.ts` adapts the bindings to one `window.desktop` API, so interface code never calls `invoke` directly.
 - `src/shared/` holds types from the bindings and pure helpers. `src/` otherwise is an ordinary React application.
