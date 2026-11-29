@@ -2,6 +2,10 @@
 //!
 //! Adding a command: write it here, add it to `ipc::builder`, add `allow-<name>` to
 //! `permissions/app-commands.toml`, then run `pnpm run bindings`.
+//!
+//! Tauri runs a non-async command on the main thread, which also drives every window. A command that
+//! touches storage (the database, a JSON store, the file system) is `async` and does that work in
+//! [`blocking`], so a slow disk never freezes the interface.
 
 pub mod showcase;
 
@@ -32,6 +36,23 @@ use crate::windows::{WindowSession, WindowSessionPatch};
 
 type Window = WebviewWindow;
 
+/// Run storage work on the blocking thread pool, away from the main thread and the async workers.
+pub async fn blocking<T: Send + 'static>(
+    app: &AppHandle,
+    work: impl FnOnce(&AppHandle, &AppState) -> AppResult<T> + Send + 'static,
+) -> AppResult<T> {
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || work(&app, &app.state::<AppState>()))
+        .await
+        .map_err(|_| AppError::internal("The operation stopped unexpectedly."))?
+}
+
+/// Broadcast the stored preferences. Reading them here, not passing the caller's copy, means the last
+/// event always carries the latest value even when two writes finish out of order.
+fn broadcast_preferences(app: &AppHandle) {
+    application::preferences_changed(app, &app.state::<AppState>().preferences.get());
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn app_get_info(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<AppInfo> {
@@ -48,38 +69,41 @@ pub fn preferences_get(state: State<'_, AppState>, window: Window) -> AppResult<
 
 #[tauri::command]
 #[specta::specta]
-pub fn preferences_update(
+pub async fn preferences_update(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     patch: PreferencesPatch,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let preferences = state.preferences.update(patch)?;
-    application::preferences_changed(&app, &preferences);
+    let preferences = blocking(&app, move |_, state| state.preferences.update(patch)).await?;
+    broadcast_preferences(&app);
     Ok(preferences)
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn preferences_migrate_interface(
+pub async fn preferences_migrate_interface(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     legacy: LegacyInterfacePreferences,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let before = state.preferences.get();
-    let preferences = state.preferences.migrate_interface(legacy)?;
+    let (before, preferences) = blocking(&app, move |_, state| {
+        let before = state.preferences.get();
+        Ok((before, state.preferences.migrate_interface(legacy)?))
+    })
+    .await?;
     if preferences != before {
-        application::preferences_changed(&app, &preferences);
+        broadcast_preferences(&app);
     }
     Ok(preferences)
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn shortcuts_set(
+pub async fn shortcuts_set(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
@@ -90,33 +114,39 @@ pub fn shortcuts_set(
     if binding.as_ref().is_some_and(|binding| binding.chars().count() > 80) {
         return Err(AppError::invalid("That shortcut is too long."));
     }
-    let mut shortcuts = state.preferences.get().shortcuts;
-    shortcuts.insert(id, binding);
-    let preferences = state.preferences.set_shortcuts(&shortcuts)?;
-    application::preferences_changed(&app, &preferences);
+    let preferences = blocking(&app, move |_, state| {
+        let mut shortcuts = state.preferences.get().shortcuts;
+        shortcuts.insert(id, binding);
+        state.preferences.set_shortcuts(&shortcuts)
+    })
+    .await?;
+    broadcast_preferences(&app);
     Ok(preferences)
 }
 
 /// Reset one shortcut to its default, or every shortcut when `id` is `null`.
 #[tauri::command]
 #[specta::specta]
-pub fn shortcuts_reset(
+pub async fn shortcuts_reset(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     id: Option<CommandId>,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let shortcuts = match id {
-        Some(id) => {
-            let mut shortcuts = state.preferences.get().shortcuts;
-            shortcuts.remove(&id);
-            shortcuts
-        }
-        None => ShortcutOverrides::new(),
-    };
-    let preferences = state.preferences.set_shortcuts(&shortcuts)?;
-    application::preferences_changed(&app, &preferences);
+    let preferences = blocking(&app, move |_, state| {
+        let shortcuts = match id {
+            Some(id) => {
+                let mut shortcuts = state.preferences.get().shortcuts;
+                shortcuts.remove(&id);
+                shortcuts
+            }
+            None => ShortcutOverrides::new(),
+        };
+        state.preferences.set_shortcuts(&shortcuts)
+    })
+    .await?;
+    broadcast_preferences(&app);
     Ok(preferences)
 }
 
@@ -248,23 +278,28 @@ pub fn tasks_list(state: State<'_, AppState>, window: Window) -> AppResult<Vec<B
 
 #[tauri::command]
 #[specta::specta]
-pub fn tasks_cancel(state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<()> {
+pub async fn tasks_cancel(app: AppHandle, state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<()> {
     state.caller(&window)?;
-    state.tasks.cancel(id)
+    blocking(&app, move |_, state| state.tasks.cancel(id)).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn tasks_retry(state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<BackgroundTask> {
+pub async fn tasks_retry(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: Window,
+    id: Uuid,
+) -> AppResult<BackgroundTask> {
     state.caller(&window)?;
-    state.tasks.retry(id)
+    blocking(&app, move |_, state| state.tasks.retry(id)).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn tasks_dismiss(state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<()> {
+pub async fn tasks_dismiss(app: AppHandle, state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<()> {
     state.caller(&window)?;
-    state.tasks.dismiss(id)
+    blocking(&app, move |_, state| state.tasks.dismiss(id)).await
 }
 
 #[tauri::command]
@@ -328,15 +363,15 @@ pub async fn permissions_request(
 
 #[tauri::command]
 #[specta::specta]
-pub fn permissions_reset(
+pub async fn permissions_reset(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     capability: Option<PermissionCapability>,
 ) -> AppResult<Vec<PermissionStatus>> {
     state.caller(&window)?;
-    let statuses = state.permissions.reset(capability)?;
-    let _ = PermissionsChanged(statuses.clone()).emit(&app);
+    let statuses = blocking(&app, move |_, state| state.permissions.reset(capability)).await?;
+    let _ = PermissionsChanged(state.permissions.list()).emit(&app);
     Ok(statuses)
 }
 
@@ -379,13 +414,16 @@ pub fn diagnostics_copy_report(app: AppHandle, state: State<'_, AppState>, windo
 
 #[tauri::command]
 #[specta::specta]
-pub fn diagnostics_open_logs(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<()> {
+pub async fn diagnostics_open_logs(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<()> {
     state.caller(&window)?;
-    let logs = state.profile.join("logs");
-    std::fs::create_dir_all(&logs).map_err(|_| AppError::unavailable("Unable to open the logs folder."))?;
-    app.opener()
-        .open_path(logs.to_string_lossy(), None::<&str>)
-        .map_err(|_| AppError::unavailable("Unable to open the logs folder."))
+    blocking(&app, |app, state| {
+        let logs = state.profile.join("logs");
+        std::fs::create_dir_all(&logs).map_err(|_| AppError::unavailable("Unable to open the logs folder."))?;
+        app.opener()
+            .open_path(logs.to_string_lossy(), None::<&str>)
+            .map_err(|_| AppError::unavailable("Unable to open the logs folder."))
+    })
+    .await
 }
 
 #[tauri::command]
@@ -398,18 +436,52 @@ pub fn diagnostics_reload(app: AppHandle, state: State<'_, AppState>, window: Wi
 
 #[tauri::command]
 #[specta::specta]
-pub fn diagnostics_reset_preferences(
+pub async fn diagnostics_reset_preferences(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let preferences = state.preferences.reset()?;
-    application::preferences_changed(&app, &preferences);
+    let preferences = blocking(&app, |_, state| state.preferences.reset()).await?;
+    broadcast_preferences(&app);
     Ok(preferences)
 }
 
 /// Broadcast the current task list, for commands that change it outside the manager's own events.
 pub fn broadcast_tasks(app: &AppHandle) {
     let _ = TasksChanged(app.state::<AppState>().tasks.list()).emit(app);
+}
+
+#[cfg(test)]
+mod tests {
+    /// Calls that reach storage. A sync command runs on the main thread, so it must not make them.
+    const STORAGE_CALLS: [&str; 12] = [
+        "database.",
+        "preferences.update",
+        "preferences.set_shortcuts",
+        "preferences.reset",
+        "preferences.migrate_interface",
+        "permissions.reset",
+        "tasks.cancel",
+        "tasks.retry",
+        "tasks.dismiss",
+        "tasks.clear_completed",
+        "tasks.start_file_hash",
+        "std::fs::",
+    ];
+
+    #[test]
+    fn sync_commands_do_not_touch_storage() {
+        for source in [include_str!("mod.rs"), include_str!("showcase.rs")] {
+            let source = source.split("#[cfg(test)]").next().unwrap_or_default();
+            for command in source.split("#[tauri::command]").skip(1) {
+                let body = command.split("\n}\n").next().unwrap_or_default();
+                if body.contains("pub async fn") {
+                    continue;
+                }
+                let call = STORAGE_CALLS.iter().find(|call| body.contains(*call));
+                assert!(call.is_none(), "a sync command calls {call:?}; make it async and use `blocking`:\n{body}");
+            }
+        }
+    }
 }

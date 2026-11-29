@@ -11,6 +11,7 @@ use tauri_specta::Event;
 use uuid::Uuid;
 
 use crate::app_config::{PRODUCT_NAME, SHOWCASE};
+use crate::commands::blocking;
 use crate::database::{DocumentInput, DocumentSummary, DocumentWriteResult, SavedDocument, validate_text};
 use crate::dialogs;
 use crate::documents::{self, SaveTextInput, SavedText, TextDocument};
@@ -33,7 +34,8 @@ fn caller(state: &AppState, window: &Window) -> AppResult<String> {
 
 #[tauri::command]
 #[specta::specta]
-pub fn documents_list(
+pub async fn documents_list(
+    app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     offset: Option<u32>,
@@ -48,33 +50,38 @@ pub fn documents_list(
     if !(1..=1_000_100).contains(&limit) {
         return Err(AppError::invalid("Invalid list size."));
     }
-    state.database.list_document_range(offset, limit)
+    blocking(&app, move |_, state| state.database.list_document_range(offset, limit)).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn documents_get(state: State<'_, AppState>, window: Window, id: Uuid) -> AppResult<Option<SavedDocument>> {
+pub async fn documents_get(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: Window,
+    id: Uuid,
+) -> AppResult<Option<SavedDocument>> {
     caller(&state, &window)?;
-    state.database.get_document(id)
+    blocking(&app, move |_, state| state.database.get_document(id)).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn documents_create(
+pub async fn documents_create(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
     input: DocumentInput,
 ) -> AppResult<SavedDocument> {
     caller(&state, &window)?;
-    let document = state.database.create_document(input)?;
+    let document = blocking(&app, move |_, state| state.database.create_document(input)).await?;
     let _ = DocumentsChanged(document.id).emit(&app);
     Ok(document)
 }
 
 #[tauri::command]
 #[specta::specta]
-pub fn documents_save(
+pub async fn documents_save(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
@@ -83,7 +90,7 @@ pub fn documents_save(
     input: DocumentInput,
 ) -> AppResult<DocumentWriteResult> {
     caller(&state, &window)?;
-    let result = state.database.save_document(id, revision, input)?;
+    let result = blocking(&app, move |_, state| state.database.save_document(id, revision, input)).await?;
     if matches!(result, DocumentWriteResult::Saved { .. }) {
         let _ = DocumentsChanged(id).emit(&app);
     }
@@ -92,7 +99,7 @@ pub fn documents_save(
 
 #[tauri::command]
 #[specta::specta]
-pub fn documents_delete(
+pub async fn documents_delete(
     app: AppHandle,
     state: State<'_, AppState>,
     window: Window,
@@ -100,7 +107,7 @@ pub fn documents_delete(
     revision: u32,
 ) -> AppResult<bool> {
     caller(&state, &window)?;
-    let deleted = state.database.delete_document(id, revision)?;
+    let deleted = blocking(&app, move |_, state| state.database.delete_document(id, revision)).await?;
     if deleted {
         let _ = DocumentsChanged(id).emit(&app);
     }
@@ -191,9 +198,9 @@ pub fn tasks_copy_digest(app: AppHandle, state: State<'_, AppState>, window: Win
 
 #[tauri::command]
 #[specta::specta]
-pub fn tasks_clear_completed(state: State<'_, AppState>, window: Window) -> AppResult<()> {
+pub async fn tasks_clear_completed(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<()> {
     caller(&state, &window)?;
-    state.tasks.clear_completed()
+    blocking(&app, |_, state| state.tasks.clear_completed()).await
 }
 
 /// Choose a file in a native dialog and queue a SHA-256 task. Returns `null` when the dialog is cancelled.
@@ -211,5 +218,5 @@ pub async fn tasks_start_file_hash(
     let source = FileSource::from_path(path).map_err(|_| {
         AppError::invalid("Unable to start hashing. Check that the file is available and the queue has space.")
     })?;
-    state.tasks.start_file_hash(source).map(Some)
+    blocking(&app, move |_, state| state.tasks.start_file_hash(source)).await.map(Some)
 }
