@@ -52,3 +52,6 @@ test-results/
 # Editors
 .zed/
 .idea/
+# Locally installed agent skills
+.agents/
+skills-lock.json
