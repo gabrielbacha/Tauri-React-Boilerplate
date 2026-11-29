@@ -166,7 +166,7 @@ mod tests {
         let drained = queue.drain();
         assert_eq!(drained.len(), 10);
         assert_eq!(drained.last(), Some(&DeepLinkIntent::Settings));
-        assert!(queue.drain().is_empty());
+        assert_eq!(queue.drain(), []);
     }
 
     #[test]

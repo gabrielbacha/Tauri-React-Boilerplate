@@ -245,7 +245,7 @@ pub fn create_window<R: Runtime>(app: &AppHandle<R>, saved: Option<SavedWindow>)
             id,
             loaded: false,
             subscribed: false,
-            session: saved.map(|saved| saved.session).unwrap_or_default(),
+            session: saved.map_or_default(|saved| saved.session),
             dirty_sources: Vec::new(),
             close_allowed: false,
             recording_shortcut: false,
@@ -834,5 +834,5 @@ pub fn on_run_event<R: Runtime>(app: &AppHandle<R>, event: &RunEvent) {
 }
 
 pub fn session_of<R: Runtime>(app: &AppHandle<R>, label: &str) -> WindowSession {
-    app.state::<AppState>().windows().get(label).map(|record| record.session.clone()).unwrap_or_default()
+    app.state::<AppState>().windows().get(label).map_or_default(|record| record.session.clone())
 }

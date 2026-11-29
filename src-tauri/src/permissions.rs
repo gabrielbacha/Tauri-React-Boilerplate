@@ -59,10 +59,8 @@ struct PermissionData {
 
 /// Keep only remembered decisions (`always` or `denied`) for known capabilities.
 fn migrate(value: Option<&Value>) -> PermissionData {
-    let decisions = value
-        .and_then(|value| value.get("decisions"))
-        .and_then(Value::as_object)
-        .map(|entries| {
+    let decisions =
+        value.and_then(|value| value.get("decisions")).and_then(Value::as_object).map_or_default(|entries| {
             entries
                 .iter()
                 .filter_map(|(capability, decision)| {
@@ -72,8 +70,7 @@ fn migrate(value: Option<&Value>) -> PermissionData {
                         .then_some((capability, decision))
                 })
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     PermissionData { schema_version: versions::PERMISSIONS, decisions }
 }
 

@@ -273,7 +273,7 @@ fn completion_tracker_announces_each_task_once() {
     };
     let mut tracker = CompletionTracker::default();
     assert_eq!(tracker.update(std::slice::from_ref(&task)).len(), 1);
-    assert!(tracker.update(std::slice::from_ref(&task)).is_empty());
+    assert_eq!(tracker.update(std::slice::from_ref(&task)), []);
 }
 
 #[tokio::test]

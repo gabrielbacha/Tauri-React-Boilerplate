@@ -1,5 +1,5 @@
 # Linux environment for the end-to-end suite. Used by `pnpm run test:e2e:docker`; CI installs the same packages.
-FROM rust:1.98-bookworm
+FROM rust:1.100-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential curl file libayatana-appindicator3-dev librsvg2-dev libssl-dev \
