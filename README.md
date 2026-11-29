@@ -76,13 +76,15 @@ Installer-only releases need no updater keys. `node scripts/verify-config.mjs --
 
 ### Signing environment
 
-| Variable                                                                    | Purpose                                                                                                                    |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`           | Updater signatures (required for update feeds)                                                                             |
-| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` | macOS code signing                                                                                                         |
-| `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_PATH`                   | macOS notarization. In Actions, store the base64 `.p8` as the `APPLE_API_KEY` secret and the key ID as `APPLE_API_KEY_ID`. |
+| Variable                                                                            | Purpose                                                                                                                                                        |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                   | Updater signatures (required for update feeds)                                                                                                                 |
+| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`         | macOS code signing                                                                                                                                             |
+| `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_PATH`                           | macOS notarization. In Actions, store the base64 `.p8` as the `APPLE_API_KEY` secret and the key ID as `APPLE_API_KEY_ID`.                                     |
+| `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`                         | Windows code signing with [Azure Artifact Signing](https://v2.tauri.app/distribute/sign/windows/): an App Registration allowed to sign. Store them as secrets. |
+| `ARTIFACT_SIGNING_ENDPOINT`, `ARTIFACT_SIGNING_ACCOUNT`, `ARTIFACT_SIGNING_PROFILE` | The signing account's endpoint (for example `https://wus2.codesigning.azure.net`), its name, and the certificate profile. Store them as repository variables.  |
 
-Windows code signing uses `bundle.windows.signCommand` or a certificate thumbprint in `tauri.conf.json`. Development builds need no credentials.
+With all six set, `pnpm run make` on Windows passes an `artifact-signing-cli` sign command to Tauri, which signs the app and its installer. The release workflow installs the tool when `AZURE_CLIENT_ID` is set. A partial set stops the build; none means unsigned installers and a warning. Development builds need no credentials.
 
 ## Security defaults
 

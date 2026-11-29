@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 import { parse } from "yaml";
 
+import { WINDOWS_SIGNING } from "./make.mjs";
+
 const workflow = (name) => parse(readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8"));
 const commands = (job) => new Set(job.steps.map((step) => step.run ?? ""));
 
@@ -41,6 +43,14 @@ test("release builds cover both Mac architectures, Windows, and Linux", () => {
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu",
   ]);
+});
+
+test("Windows release builds can sign with Azure Artifact Signing", () => {
+  const job = workflow("release.yml").jobs.build;
+  for (const name of WINDOWS_SIGNING) assert.ok(job.env[name], `release build env lacks ${name}`);
+  const install = job.steps.find((step) => step.name === "Install the Windows signing tool");
+  assert.equal(install?.if, "runner.os == 'Windows' && env.AZURE_CLIENT_ID != ''");
+  assert.equal(install?.run, "cargo install artifact-signing-cli --locked");
 });
 
 test("every job supplies pnpm's supported major version", () => {

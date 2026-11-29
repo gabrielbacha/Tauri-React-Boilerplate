@@ -7,7 +7,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { assembleRelease } from "./assemble-release.mjs";
 import { permissionErrors } from "./check-bindings.mjs";
 import { collectBundles } from "./collect-bundles.mjs";
-import { makeOptions } from "./make.mjs";
+import { WINDOWS_SIGNING, makeOptions, windowsSignCommand } from "./make.mjs";
 import { parseArtifactName, releaseArch } from "./release-artifacts.mjs";
 import { webBundleErrors } from "./verify-package.mjs";
 
@@ -115,6 +115,28 @@ test("builds only for the host platform and signs only with a key", () => {
   assert.equal(signed.signed, true);
   assert.equal(signed.arch, "x86_64");
   assert.throws(() => makeOptions(["--win"], { platform: "darwin", arch: "arm64", env: {} }), /win computer/);
+});
+
+test("signs Windows builds only when every Artifact Signing variable is set", () => {
+  const azure = Object.fromEntries(WINDOWS_SIGNING.map((name) => [name, `${name.toLowerCase()}-value`]));
+  const options = makeOptions([], {
+    platform: "win32",
+    arch: "x64",
+    env: { ...azure, TAURI_SIGNING_PRIVATE_KEY: "k" },
+    pubkey: "p",
+    productName: "My App",
+  });
+  assert.equal(options.codeSigned, true);
+  const config = JSON.parse(options.args[options.args.indexOf("--config") + 1]);
+  assert.equal(config.bundle.createUpdaterArtifacts, true);
+  assert.equal(config.bundle.windows.signCommand.cmd, "artifact-signing-cli");
+  // Object notation keeps a product name with spaces as one argument.
+  assert.deepEqual(config.bundle.windows.signCommand.args.slice(-3), ["-d", "My App", "%1"]);
+  assert.equal(makeOptions([], { platform: "win32", arch: "x64", env: {} }).codeSigned, false);
+  assert.equal(makeOptions([], { platform: "darwin", arch: "arm64", env: azure }).codeSigned, false);
+  const partial = { AZURE_CLIENT_ID: "id" };
+  assert.throws(() => makeOptions([], { platform: "win32", arch: "x64", env: partial }), /AZURE_CLIENT_SECRET/);
+  assert.equal(windowsSignCommand({}, "App"), null);
 });
 
 test("keeps sources, secrets, and release source maps out of the web bundle", () => {
