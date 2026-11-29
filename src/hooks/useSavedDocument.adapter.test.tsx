@@ -2,8 +2,9 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { DocumentAdapter, SavedDocument } from "./documents";
-import { useSavedDocument } from "./useSavedDocument";
+import type { SavedDocument } from "@/shared/persistence";
+
+import { useSavedDocument, type DocumentAdapter } from "./useSavedDocument";
 afterEach(cleanup);
 const doc = (id = "a", revision = 1): SavedDocument => ({
   id,

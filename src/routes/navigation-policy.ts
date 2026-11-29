@@ -1,1 +1,2 @@
-export * from "../../packages/desktop-contracts/src/ui/routes/navigation-policy";
+export const shouldBlockNavigation = (dirtySources: string[], currentPath: string, nextPath: string): boolean =>
+  dirtySources.length > 0 && currentPath !== nextPath;

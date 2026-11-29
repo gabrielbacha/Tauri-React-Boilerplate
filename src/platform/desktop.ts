@@ -7,9 +7,7 @@ import { emitDebugEvent, serializeDebugValue, serializeError } from "@/component
 import { commands as generated, events } from "@/shared/bindings";
 import type { AppInfo, DesktopApi, DesktopPlatform, Finite } from "@/shared/desktop-api";
 
-import { desktopPlatform } from "../../packages/desktop-contracts/src/platform";
-import { createAsyncSubscription } from "../../packages/desktop-contracts/src/subscription";
-import { TAURI_TEXT_POLICY } from "../shared/text-policy";
+import { createAsyncSubscription } from "./subscription";
 
 type Commands = typeof generated;
 type Target = ReturnType<typeof getCurrentWebviewWindow>;
@@ -28,9 +26,8 @@ async function done(call: Promise<null>): Promise<void> {
 }
 
 export function toDesktopPlatform(name: string): DesktopPlatform {
-  if (name === "macos" || name === "darwin") return "darwin";
-  if (name === "windows" || name === "win32") return "win32";
-  return desktopPlatform(name);
+  if (name === "macos" || name === "windows" || name === "linux") return name;
+  throw new Error("Unsupported desktop platform.");
 }
 
 function withPlatform<T extends { platform: string }>(info: T): Omit<T, "platform"> & { platform: DesktopPlatform } {
@@ -97,7 +94,6 @@ export function createDesktopApi(): DesktopApi {
 
   return {
     ready,
-    textPolicy: TAURI_TEXT_POLICY,
     documents: {
       list: (offset, limit) => commands.documentsList(offset ?? null, limit ?? null),
       get: (id) => commands.documentsGet(id),

@@ -1,7 +1,6 @@
 //! Workspace commands shared by the native menu, toolbar, command palette, and shortcut settings.
 //!
-//! The canonical desktop package owns the catalogue. build.rs generates native enum/spec constants;
-//! tauri-specta exports those constants for adapter conformance.
+//! This module owns the catalogue; the interface reads it from the generated bindings.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -10,8 +9,6 @@ use specta::Type;
 
 use crate::app_config::SHOWCASE;
 use crate::error::{AppError, AppResult};
-
-include!(concat!(env!("OUT_DIR"), "/command_catalogue.rs"));
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct CommandSpec {
@@ -24,6 +21,64 @@ pub struct CommandSpec {
 const fn spec(id: CommandId, label: &'static str, group: CommandGroup, binding: Option<&'static str>) -> CommandSpec {
     CommandSpec { id, label, group, binding }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum CommandId {
+    NewWindow,
+    Workspace,
+    Settings,
+    Shortcuts,
+    ToggleSidebar,
+    ToggleDetails,
+    CommandPalette,
+    About,
+    Share,
+    ImportText,
+    ExportText,
+    SaveSession,
+    HashFile,
+    ZoomIn,
+    ZoomOut,
+    ZoomReset,
+    CheckUpdates,
+    CopyDiagnostics,
+    OpenLogs,
+    Reload,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+pub enum CommandGroup {
+    Appearance,
+    Application,
+    Development,
+    Documents,
+    Workspace,
+}
+
+/// The catalogue, in menu and palette order. tauri-specta exports it to TypeScript as `COMMAND_REGISTRY`.
+pub const COMMANDS: [CommandSpec; 20] = [
+    spec(CommandId::NewWindow, "New Window", CommandGroup::Workspace, Some("Mod+N")),
+    spec(CommandId::Workspace, "Workspace", CommandGroup::Workspace, Some("Mod+1")),
+    spec(CommandId::Settings, "Settings…", CommandGroup::Workspace, Some("Mod+,")),
+    spec(CommandId::Shortcuts, "Keyboard shortcuts", CommandGroup::Workspace, None),
+    spec(CommandId::ToggleSidebar, "Toggle sidebar", CommandGroup::Workspace, None),
+    spec(CommandId::ToggleDetails, "Toggle details", CommandGroup::Workspace, Some("Mod+J")),
+    spec(CommandId::CommandPalette, "Search commands…", CommandGroup::Workspace, Some("Mod+K")),
+    spec(CommandId::About, "About", CommandGroup::Application, None),
+    spec(CommandId::Share, "Share workspace", CommandGroup::Application, None),
+    spec(CommandId::ImportText, "Import text…", CommandGroup::Documents, Some("Mod+O")),
+    spec(CommandId::ExportText, "Export text…", CommandGroup::Documents, Some("Mod+Shift+S")),
+    spec(CommandId::SaveSession, "Save document", CommandGroup::Documents, Some("Mod+S")),
+    spec(CommandId::HashFile, "Choose file to hash", CommandGroup::Documents, None),
+    spec(CommandId::ZoomIn, "Zoom in", CommandGroup::Appearance, Some("Mod+Plus")),
+    spec(CommandId::ZoomOut, "Zoom out", CommandGroup::Appearance, Some("Mod+-")),
+    spec(CommandId::ZoomReset, "Actual size", CommandGroup::Appearance, Some("Mod+0")),
+    spec(CommandId::CheckUpdates, "Check for updates", CommandGroup::Application, None),
+    spec(CommandId::CopyDiagnostics, "Copy diagnostics", CommandGroup::Application, None),
+    spec(CommandId::OpenLogs, "Open logs", CommandGroup::Application, None),
+    spec(CommandId::Reload, "Reload…", CommandGroup::Development, Some("Mod+R")),
+];
 
 pub fn spec_of(id: CommandId) -> &'static CommandSpec {
     COMMANDS.iter().find(|spec| spec.id == id).unwrap_or(&COMMANDS[0])

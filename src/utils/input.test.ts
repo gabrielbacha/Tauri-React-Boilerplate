@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from "vitest";
 
 import { isComposingInput } from "./composition";
-import { isOverlayOpen } from "./overlays";
+import { isOverlayOpen } from "./dom-overlays";
 afterEach(() => document.body.replaceChildren());
 it("passive tooltip and popper wrapper do not block commands, interactive layers do", () => {
   document.body.innerHTML = '<div data-radix-popper-content-wrapper><div role="tooltip">Tip</div></div>';

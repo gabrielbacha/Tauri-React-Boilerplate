@@ -84,7 +84,7 @@ export default function AppMenu({
             <Settings2 />
             Settings
             <span className="menu-shortcut">
-              {shortcutLabel("settings", window.desktop.window.platform === "darwin")}
+              {shortcutLabel("settings", window.desktop.window.platform === "macos")}
             </span>
           </DropdownMenuItem>
           <DropdownMenuSub>

@@ -349,9 +349,9 @@ mod tests {
     }
 
     #[test]
-    fn canonical_unicode_vectors_match_the_native_scalar_and_byte_policy() {
+    fn unicode_vectors_match_the_scalar_and_byte_policy() {
         let vectors: Vec<serde_json::Value> =
-            serde_json::from_str(include_str!("../../../packages/desktop-contracts/text-vectors.json")).unwrap();
+            serde_json::from_str(include_str!("../../../src/shared/text-vectors.json")).unwrap();
         for vector in vectors {
             let text =
                 vector["text"].as_str().unwrap().repeat(usize::try_from(vector["repeat"].as_u64().unwrap()).unwrap());
@@ -366,7 +366,7 @@ mod tests {
                 )
                 .is_ok()
             };
-            assert_eq!(valid, vector["scalar"].as_bool().unwrap(), "{}", vector["name"]);
+            assert_eq!(valid, vector["valid"].as_bool().unwrap(), "{}", vector["name"]);
         }
     }
 

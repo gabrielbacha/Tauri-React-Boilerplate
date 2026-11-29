@@ -63,7 +63,7 @@ export default function Sidebar({
                 <span className="sidebar-product">{appInfo?.name ?? PRODUCT_NAME}</span>
                 <Hint
                   label="Search commands"
-                  shortcut={shortcutLabel("commandPalette", window.desktop.window.platform === "darwin")}
+                  shortcut={shortcutLabel("commandPalette", window.desktop.window.platform === "macos")}
                   side="bottom"
                 >
                   <button

@@ -23,7 +23,7 @@ import { useCommands } from "../context/CommandsContext";
 import { useTasks, useDesktop } from "../context/DesktopContext";
 import { useScratchpad } from "../context/ScratchpadContext";
 import { useAsyncAction } from "../hooks/useAsyncAction";
-import { TAURI_TEXT_POLICY, textWithinLimits } from "../shared/text-policy";
+import { textWithinLimits } from "../shared/text-policy";
 
 export default function HomePage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -77,7 +77,7 @@ export default function HomePage() {
     <Hint
       key={id}
       label={COMMANDS[id].label}
-      shortcut={shortcutLabel(id, window.desktop.window.platform === "darwin")}
+      shortcut={shortcutLabel(id, window.desktop.window.platform === "macos")}
       side="top"
     >
       <Button size="sm" variant="outline" onClick={() => command(id)}>
@@ -145,7 +145,7 @@ export default function HomePage() {
                 value={title}
                 disabled={busy}
                 onChange={(event) => {
-                  if (textWithinLimits(event.target.value, TAURI_TEXT_POLICY, true)) setTitle(event.target.value);
+                  if (textWithinLimits(event.target.value, true)) setTitle(event.target.value);
                   else toast.error("Title is over the 255-character limit.");
                 }}
               />
@@ -159,7 +159,7 @@ export default function HomePage() {
               aria-describedby="draft-storage-hint"
               placeholder="Write a document"
               onChange={(event) => {
-                if (textWithinLimits(event.target.value, TAURI_TEXT_POLICY)) setDraft(event.target.value);
+                if (textWithinLimits(event.target.value)) setDraft(event.target.value);
                 else toast.error("Text is over the 10,000-character or 40 KB limit.");
               }}
             />

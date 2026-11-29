@@ -17,7 +17,7 @@ beforeEach(() => {
   state.record.mockReset().mockResolvedValue(undefined);
   state.set.mockReset().mockResolvedValue({});
   state.reset.mockReset().mockResolvedValue({});
-  window.desktop = { shortcuts: state, window: { platform: "darwin" } } as unknown as DesktopApi;
+  window.desktop = { shortcuts: state, window: { platform: "macos" } } as unknown as DesktopApi;
 });
 afterEach(cleanup);
 it("records without executing and restores focus after Escape", async () => {

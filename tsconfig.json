@@ -10,21 +10,12 @@
     "strict": true,
     "skipLibCheck": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@desktop/*": ["./src/*"],
-      "@contracts/*": ["./packages/desktop-contracts/src/*"]
+      "@/*": ["./src/*"]
     },
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": [
-    "src/**/*",
-    "packages/desktop-contracts/src/**/*",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "package.json",
-    "tests/**/*.ts"
-  ]
+  "include": ["src/**/*", "vite.config.ts", "vitest.config.ts", "package.json", "tests/**/*.ts"]
 }

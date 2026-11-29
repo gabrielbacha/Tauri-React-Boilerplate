@@ -32,7 +32,7 @@ export default function ShortcutSettings() {
       returnFocus.current = null;
     }
   }, [recording]);
-  const mac = window.desktop.window.platform === "darwin";
+  const mac = window.desktop.window.platform === "macos";
   const invalidateAttempt = (): void => {
     attempt.current++;
   };

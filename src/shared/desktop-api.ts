@@ -23,7 +23,7 @@ export type Finite<T> = [T] extends [number | null | undefined]
       ? { [Key in keyof T]: Finite<T[Key]> }
       : T;
 
-export type DesktopPlatform = "darwin" | "win32" | "linux";
+export type DesktopPlatform = "macos" | "windows" | "linux";
 export type ThemeMode = Bindings.ThemeMode;
 export type MotionPreference = Bindings.MotionPreference;
 export type AppPreferences = Finite<Bindings.AppPreferences>;
@@ -51,7 +51,6 @@ export type { ShortcutOverrides };
  */
 export interface DesktopApi {
   ready: () => Promise<void>;
-  textPolicy?: import("../../packages/desktop-contracts/src/text-policy").TextPolicy;
   documents: {
     list: (offset?: number, limit?: number) => Promise<DocumentSummary[]>;
     get: (id: string) => Promise<SavedDocument | null>;

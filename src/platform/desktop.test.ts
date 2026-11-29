@@ -67,10 +67,10 @@ it("maps bridge methods to generated commands and their argument names", async (
   ]);
 });
 
-it("uses Node-style platform names", async () => {
+it("uses Tauri platform names", async () => {
   const desktop = createDesktopApi();
-  expect(desktop.window.platform).toBe("darwin");
-  expect((await desktop.app.getInfo()).platform).toBe("win32");
+  expect(desktop.window.platform).toBe("macos");
+  expect((await desktop.app.getInfo()).platform).toBe("windows");
   expect(toDesktopPlatform("linux")).toBe("linux");
 });
 

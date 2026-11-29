@@ -109,7 +109,7 @@ export default function DetailsPanel({
             <PanelSection title="Deep links">
               {["home", "settings", "tasks/<uuid>"].map((path) => (
                 <code key={path} className="details-code">
-                  {appInfo?.protocol ?? "electron-app"}://open/{path}
+                  {appInfo?.protocol ?? "tauri-app"}://open/{path}
                 </code>
               ))}
             </PanelSection>

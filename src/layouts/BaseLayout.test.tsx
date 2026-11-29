@@ -56,7 +56,7 @@ beforeEach(() => {
   }));
   window.desktop = {
     commands: { onCommand: () => () => {} },
-    window: { platform: "darwin" },
+    window: { platform: "macos" },
     diagnostics: {
       get: vi.fn<() => Promise<{ rendererHealth: string }>>().mockResolvedValue({ rendererHealth: "healthy" }),
     },

@@ -11,11 +11,7 @@ export function usePanelWidth(name: string, fallback: number, minimum: number, r
   const key = `${appConfig.storageNamespace}:panel-width:v1:${name}`;
   const [saved, setSaved] = useState(() => {
     try {
-      const raw =
-        localStorage.getItem(key) ??
-        (appConfig.storageNamespace === "electron-boilerplate"
-          ? localStorage.getItem(`shell-panel-width:v1:${name}`)
-          : null);
+      const raw = localStorage.getItem(key);
       return raw === null ? fallback : clampPanelWidth(Number(raw), fallback, minimum, 520);
     } catch {
       return fallback;

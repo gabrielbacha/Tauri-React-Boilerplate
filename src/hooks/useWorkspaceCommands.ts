@@ -112,7 +112,7 @@ export function useWorkspaceCommands({
   const shortcuts = preferences?.shortcuts;
   const packaged = appInfo?.packaged ?? false;
   useEffect(() => {
-    if (platform === "darwin") return;
+    if (platform === "macos") return;
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.repeat || event.isComposing || isOverlayOpen()) return;
       if (["Meta", "Control", "Alt", "Shift"].includes(event.key)) return;
@@ -138,7 +138,7 @@ export function useWorkspaceCommands({
         label: COMMANDS[id].label,
         keywords: COMMANDS[id].group,
         run: () => executeCommand(id),
-        shortcut: shortcutLabel(id, platform === "darwin"),
+        shortcut: shortcutLabel(id, platform === "macos"),
       }),
     ),
     ...(["light", "dark", "system"] as const).map((theme) => ({

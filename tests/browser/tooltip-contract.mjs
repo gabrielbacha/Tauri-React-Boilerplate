@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const [base, playwrightPackage, platform = "darwin"] = process.argv.slice(2);
-if (!["darwin", "win32", "linux"].includes(platform)) throw new Error("Choose a generated platform contract.");
+const [base, playwrightPackage, platform = "macos"] = process.argv.slice(2);
+if (!["macos", "windows", "linux"].includes(platform)) throw new Error("Choose a generated platform contract.");
 if (!base || !["127.0.0.1", "localhost", "::1"].includes(new URL(base).hostname))
   throw new Error("Use the owned loopback preview URL.");
 if (!playwrightPackage)
@@ -51,7 +51,7 @@ await context.addInitScript(
     window.reviewFixture = { state, emit, documents };
     // eslint-disable-next-line no-underscore-dangle -- Match the Tauri SDK reserved host contract.
     window.__TAURI_OS_PLUGIN_INTERNALS__ = {
-      platform: fixturePlatform === "darwin" ? "macos" : fixturePlatform === "win32" ? "windows" : "linux",
+      platform: fixturePlatform,
       arch: "aarch64",
       eol: "\n",
       family: "unix",
@@ -176,7 +176,7 @@ try {
   await page.getByRole("textbox", { name: "Document title" }).fill("Generated tooltip command");
   await draft.fill("Generated original text");
   const command = async (id, key) => {
-    if (platform === "darwin")
+    if (platform === "macos")
       await page.evaluate((commandId) => window.reviewFixture.emit("command-run", commandId), id);
     else await page.keyboard.press(key);
   };
@@ -216,7 +216,7 @@ try {
   console.log(
     JSON.stringify({
       platform,
-      delivery: platform === "darwin" ? "generated SDK event" : "generated browser key event",
+      delivery: platform === "macos" ? "generated SDK event" : "generated browser key event",
       realTooltip: true,
       createCount: 1,
       saveCount: 1,

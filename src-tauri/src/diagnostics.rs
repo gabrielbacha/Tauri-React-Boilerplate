@@ -12,7 +12,7 @@ pub struct AppInfo {
     pub description: String,
     pub name: String,
     pub version: String,
-    /// Node-style platform names (`darwin`, `win32`, `linux`) for parity with web tooling.
+    /// `std::env::consts::OS`: `macos`, `windows` or `linux`.
     pub platform: String,
     pub arch: String,
     pub packaged: bool,
@@ -45,11 +45,7 @@ pub struct DiagnosticsSnapshot {
 }
 
 pub fn platform() -> &'static str {
-    match std::env::consts::OS {
-        "macos" => "darwin",
-        "windows" => "win32",
-        other => other,
-    }
+    std::env::consts::OS
 }
 
 pub fn arch() -> &'static str {
@@ -109,7 +105,7 @@ mod tests {
 
     #[test]
     fn uses_node_style_platform_names() {
-        assert!(["darwin", "win32", "linux"].contains(&platform()));
+        assert!(["macos", "windows", "linux"].contains(&platform()));
         assert!(["arm64", "x64"].contains(&arch()));
     }
 }

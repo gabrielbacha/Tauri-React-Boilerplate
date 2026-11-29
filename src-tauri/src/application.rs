@@ -1,4 +1,4 @@
-//! Startup, windows, deep links, and the quit flow. The Tauri counterpart of Electron's `application.ts`.
+//! Startup, windows, deep links, and the quit flow.
 
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};

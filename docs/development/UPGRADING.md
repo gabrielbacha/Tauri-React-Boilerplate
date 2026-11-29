@@ -6,7 +6,7 @@
 - Rust: `cargo update --manifest-path src-tauri/Cargo.toml` for compatible releases. Change versions in `Cargo.toml` for new minors.
 - Keep `@tauri-apps/api` and the `tauri` crate on the same minor, and each `@tauri-apps/plugin-*` package on its crate's minor.
 - `specta`, `specta-typescript`, and `tauri-specta` are release candidates pinned with `=`. Upgrade all three together, run `pnpm run bindings`, and review the diff of `src/shared/bindings.ts`.
-- Rust toolchain: change `src-tauri/rust-toolchain.toml` and `rust-version` in `Cargo.toml` together.
+- Rust toolchain: change `rust-toolchain.toml` and `rust-version` in `Cargo.toml` together.
 
 After any upgrade run `pnpm run check`, `pnpm run package`, and `pnpm run smoke`.
 

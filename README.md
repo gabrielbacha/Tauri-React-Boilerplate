@@ -1,10 +1,10 @@
 # Tauri App Starter
 
-A production foundation for desktop applications with Tauri 2, a typed Rust backend, React, TypeScript, Tailwind CSS, and TanStack Router. It is the Tauri counterpart of the [Electron starter](https://github.com/gabrielbacha/Electron-Builder-GB-Boilerplate): the same interface, features, and release contract, with a small binary and deny-by-default capabilities.
+A production foundation for desktop applications with Tauri 2, a typed Rust backend, React, TypeScript, Tailwind CSS, and TanStack Router, with a small binary and deny-by-default capabilities.
 
 ## Start here
 
-Requirements: Node.js 24, pnpm 12, and Rust (the version in `src-tauri/rust-toolchain.toml` installs itself). Linux also needs the [Tauri system packages](https://v2.tauri.app/start/prerequisites/).
+Requirements: Node.js 24, pnpm 12, and Rust (the version in `rust-toolchain.toml` installs itself). Linux also needs the [Tauri system packages](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
 pnpm install
@@ -45,7 +45,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 - `src/platform/desktop.ts` adapts the bindings to one `window.desktop` API, so interface code never calls `invoke` directly.
 - `src/shared/` holds types from the bindings and pure helpers. `src/` otherwise is an ordinary React application.
 
-The [canonical desktop package](packages/desktop-contracts/README.md) owns the command catalogue, document state, and portable input rules. The build generates native command enums/specifications from its checked catalogue and tauri-specta exports the bindings, so the macOS menu, toolbar, command palette, and shortcut settings agree. On Windows and Linux the windows are frameless: the in-window app menu and a keyboard handler replace the native menu.
+`src-tauri/src/commands_registry.rs` owns the command catalogue and tauri-specta exports it as `COMMAND_REGISTRY`, so the macOS menu, toolbar, command palette, and shortcut settings agree. On Windows and Linux the windows are frameless: the in-window app menu and a keyboard handler replace the native menu.
 
 ### Features
 
@@ -109,4 +109,4 @@ Keep the latest successful workflow run and completed QA checklist with your rel
 
 Maintainer verification on 2026-10-01: macOS arm64 passed local checks, debug packaging and smoke, and acceptance of both renamed variants with generated-feature tests. Windows/Linux CI, native manual QA, and real signed updates remain unverified. The local Docker daemon was unavailable for Linux E2E.
 
-Shared copies are bound to `packages/desktop-contracts/export-manifest.json`; `node scripts/check-desktop-contracts.mjs` rejects drift. Only the Electron owner regenerates that manifest. Text and titles retain the native Unicode scalar limit; combining marks count separately, and UTF-8 bytes have a separate cap. Synthetic builds set `TAURI_TEST_ENV_DIR` to an empty generated directory. The optional browser fixture takes a loopback preview URL and an existing pinned Playwright package path; it installs nothing and blocks external requests. Native startup uses a generated debug-only profile. Physical permissions, native focus, signing, and Windows/Linux acceptance remain separate QA steps.
+Text and titles use the Unicode scalar limit Rust enforces (`src/shared/text-vectors.json` is checked by both sides); combining marks count separately, and UTF-8 bytes have a separate cap. Synthetic builds set `TAURI_TEST_ENV_DIR` to an empty generated directory. The optional browser fixture takes a loopback preview URL and an existing pinned Playwright package path; it installs nothing and blocks external requests. Native startup uses a generated debug-only profile. Physical permissions, native focus, signing, and Windows/Linux acceptance remain separate QA steps.

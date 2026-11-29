@@ -14,8 +14,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@desktop": resolve(import.meta.dirname, "src"),
-      "@contracts": resolve(import.meta.dirname, "packages/desktop-contracts/src"),
       "@": resolve(import.meta.dirname, "src"),
     },
   },

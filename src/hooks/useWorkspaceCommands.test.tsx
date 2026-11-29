@@ -40,7 +40,7 @@ it("keeps one subscription, dispatches current handlers/preferences, and cleans 
     dispatch = listener;
     return unsubscribe;
   });
-  window.desktop = { commands: { onCommand: subscribe }, window: { platform: "darwin" } } as unknown as DesktopApi;
+  window.desktop = { commands: { onCommand: subscribe }, window: { platform: "macos" } } as unknown as DesktopApi;
   const first = vi.fn<() => void>();
   const second = vi.fn<() => void>();
   const { rerender, unmount } = renderHook(

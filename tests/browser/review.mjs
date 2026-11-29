@@ -77,7 +77,7 @@ await context.addInitScript(() => {
           name: "Tauri App",
           description: "Synthetic review fixture",
           version: "1.0.0",
-          platform: "darwin",
+          platform: "macos",
           arch: "arm64",
           packaged: false,
           protocol: "tauri-app",
