@@ -130,12 +130,6 @@ html[data-reduced-motion="true"] *::after {
   animation-iteration-count: 1 !important;
 }
 
-/* Icon lines keep one screen width at every icon size: lucide draws on a 24-unit grid, so a scaled stroke would be
-   1px at 14px and 1.3px at 18px. --icon-stroke is then a width in pixels. */
-svg[stroke="currentColor"] :is(path, line, polyline, polygon, circle, ellipse, rect) {
-  vector-effect: non-scaling-stroke;
-}
-
 /* Set for two frames while the theme changes (DesktopContext), so all colours switch at once. */
 html[data-theme-switching] *,
 html[data-theme-switching] *::before,

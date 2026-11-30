@@ -9,6 +9,13 @@
   line-height: var(--leading-body);
 }
 
+/* As in Arc's demo shell: buttons and controls take the shell's 13px regular text and tracking instead of Arc's
+   500 weight, so only names and titles are medium. */
+.shell button {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .shell:has([data-resize-handle][data-dragging="true"]) {
   user-select: none;
   cursor: col-resize;

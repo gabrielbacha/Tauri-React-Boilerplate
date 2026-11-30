@@ -70,13 +70,11 @@
   border-color: var(--foreground);
 }
 .secondary {
-  font-weight: 400;
   color: var(--foreground);
   background: var(--surface);
   border-color: var(--border);
 }
 .ghost {
-  font-weight: 400;
   color: var(--text-secondary);
   background: transparent;
   border-color: transparent;

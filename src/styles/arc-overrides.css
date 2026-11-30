@@ -20,24 +20,11 @@
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 18px;
+  /* Lucide's stroke on its 24-unit grid, so it scales with the icon: about 1.17px at 16px, as in Arc's demo. */
   --icon-stroke: 1.75;
-
-  /* Arc's 59% grey is 4.1:1 on white and 3.9:1 on a highlighted menu row: too light for 12px shortcut text. */
-  --text-muted: oklch(54% 0 0);
-  /* Text field edges, 3:1 against the surface (WCAG 1.4.11), apart from --border-strong, which scrollbars, menus and
-     skeletons also use and which can stay lighter. Input and textarea read it through a patch in scripts/arc-patches.mjs. */
-  --border-input: oklch(66.5% 0 0);
-  /* An off switch has only its track to show it is there: 3:1 against the panel and against its white thumb. */
-  --control-track: oklch(66% 0 0);
-  --control-track-hover: oklch(62% 0 0);
 }
 
-/* Restated for dark mode: the unlayered light values above would otherwise win over Arc's dark ones. */
 :root[data-theme="dark"] {
-  --text-muted: oklch(64% 0 0);
-  --border-input: oklch(50% 0 0);
-  --control-track: oklch(33% 0 0);
-  --control-track-hover: oklch(37% 0 0);
   /* The chosen segment is lighter than its track, so it reads as raised in dark mode too. */
   --control-selected: oklch(32% 0 0);
 }

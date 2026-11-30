@@ -148,12 +148,6 @@ export const PATCHES = [
     find: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"])',
     replace: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded], [role="combobox"])',
   },
-  ...["secondary", "ghost"].map((variant) => ({
-    why: "Secondary and ghost buttons use the regular weight, as Arc's own demo pages render them; primary keeps 500 so it still reads as the main action.",
-    file: "button/button.module.css",
-    find: `.${variant} {\n  color: `,
-    replace: `.${variant} {\n  font-weight: 400;\n  color: `,
-  })),
   addition(
     "button/button.module.css",
     "A pressed ghost button gets a deeper fill than its hover, so a click on a hovered icon button is visible.",
@@ -161,10 +155,10 @@ export const PATCHES = [
     ".ghost:active:not(:disabled) {\n  background: color-mix(in oklab, var(--surface-muted), var(--foreground) 7%);\n}\n.danger:active:not(:disabled) {\n",
   ),
   ...["input/input.module.css", "textarea/textarea.module.css"].map((file) => ({
-    why: "Text fields draw their edge from --border-input, a 3:1 border (WCAG 1.4.11), instead of the lighter --border-strong that scrollbars and menus share.",
+    why: "Text fields draw the light --border edge, as the fields in Arc's demo do, instead of --border-strong.",
     file,
     find: "  border: 1px solid var(--border-strong);\n",
-    replace: "  border: 1px solid var(--border-input, var(--border-strong));\n",
+    replace: "  border: 1px solid var(--border);\n",
   })),
   ...[
     ["input/input.module.css", ".input"],
