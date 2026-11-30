@@ -52,6 +52,7 @@
     "rust:fix": "cargo fmt --manifest-path src-tauri/Cargo.toml",
     "verify:config": "node scripts/verify-config.mjs",
     "scaffold:feature": "node scripts/scaffold-feature.mjs",
+    "ui:add": "node scripts/ui-add.mjs",
     "clean": "node scripts/clean.mjs",
     "tauri": "tauri",
     "smoke": "node scripts/smoke.mjs",

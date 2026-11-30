@@ -8,7 +8,7 @@ import { SHOWCASE_ENABLED } from "@/shared/features";
 
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { ExternalLinkGuard } from "./components/common/ExternalLinkGuard";
-import InterfacePreferencesEffect from "./components/layout/InterfacePreferencesEffect";
+import InterfacePreferences from "./components/layout/InterfacePreferences";
 import QuitDialog from "./components/layout/QuitDialog";
 import UpdateDialog from "./components/layout/UpdateDialog";
 import { TooltipProvider } from "./components/ui/tooltip";
@@ -39,22 +39,23 @@ function App() {
     <TooltipProvider delayDuration={300}>
       <DirtyStateProvider>
         <DesktopProvider>
-          <InterfacePreferencesEffect />
-          {SHOWCASE_ENABLED ? (
-            <ScratchpadProvider>
+          <InterfacePreferences>
+            {SHOWCASE_ENABLED ? (
+              <ScratchpadProvider>
+                <RouterProvider router={router} />
+              </ScratchpadProvider>
+            ) : (
               <RouterProvider router={router} />
-            </ScratchpadProvider>
-          ) : (
-            <RouterProvider router={router} />
-          )}
-          <QuitDialog request={interruption} onResolve={resolveInterruption} />
-          <UpdateDialog />
-          <ExternalLinkGuard />
-          {DebugPanel ? (
-            <Suspense fallback={null}>
-              <DebugPanel />
-            </Suspense>
-          ) : null}
+            )}
+            <QuitDialog request={interruption} onResolve={resolveInterruption} />
+            <UpdateDialog />
+            <ExternalLinkGuard />
+            {DebugPanel ? (
+              <Suspense fallback={null}>
+                <DebugPanel />
+              </Suspense>
+            ) : null}
+          </InterfacePreferences>
         </DesktopProvider>
       </DirtyStateProvider>
     </TooltipProvider>

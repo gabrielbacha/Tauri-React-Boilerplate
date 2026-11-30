@@ -20,7 +20,7 @@
 }
 .demo-heading p,
 .demo-panel > header p {
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
@@ -63,7 +63,7 @@
 }
 .demo-note,
 .demo-empty {
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   margin-top: 12px;
@@ -85,7 +85,7 @@
 }
 .demo-document-title:focus-visible,
 .demo-scratchpad:focus-visible {
-  border-color: hsl(var(--foreground) / 0.35);
+  border-color: hsl(var(--legacy-foreground) / 0.35);
   outline: none;
 }
 .demo-scratchpad {
@@ -97,8 +97,8 @@
   padding: 12px;
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background: hsl(var(--legacy-background));
+  color: hsl(var(--legacy-foreground));
 }
 .demo-subheading {
   font-size: var(--text-sm);
@@ -111,7 +111,7 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   overflow-wrap: anywhere;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   margin-top: 8px;
   user-select: text;
 }
@@ -162,8 +162,8 @@
 .shortcut-search-row input {
   flex: 1;
   min-width: 180px;
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background: hsl(var(--legacy-background));
+  color: hsl(var(--legacy-foreground));
   border: 1px solid var(--stroke);
   border-radius: 8px;
   padding: 8px 12px;
@@ -171,7 +171,7 @@
   line-height: var(--text-sm--line-height);
 }
 .shortcut-help {
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   margin: 16px 0;
@@ -190,7 +190,7 @@
 .shortcut-row p {
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   margin-top: 3px;
 }
 .shortcut-edit {

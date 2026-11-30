@@ -1,9 +1,14 @@
-import { useLayoutEffect } from "react";
+import { MotionConfig } from "motion/react";
+import { useLayoutEffect, type ReactNode } from "react";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useInterfacePreferences } from "@/preferences/interface-preferences";
 
-export default function InterfacePreferencesEffect() {
+// "system" defers to the operating system; the other two override it.
+const MOTION_CONFIG = { system: "user", reduced: "always", full: "never" } as const;
+
+/** Applies the in-app Motion and Interface-size preferences to the document, CSS, and Motion animations. */
+export default function InterfacePreferences({ children }: { children: ReactNode }) {
   const { zoom, motion } = useInterfacePreferences();
   const systemReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   useLayoutEffect(() => {
@@ -16,5 +21,5 @@ export default function InterfacePreferencesEffect() {
     // Native traffic-light positions are physical pixels; their CSS clearance must scale inversely.
     document.documentElement.style.setProperty("--interface-zoom", String(zoom));
   }, [zoom]);
-  return null;
+  return <MotionConfig reducedMotion={MOTION_CONFIG[motion]}>{children}</MotionConfig>;
 }

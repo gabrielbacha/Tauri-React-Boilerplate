@@ -1,9 +1,9 @@
 /* Shared surfaces are also used by portalled Radix controls. */
 
 .ui-surface {
-  border-radius: var(--radius-surface);
+  border-radius: var(--legacy-radius-surface);
   background: hsl(var(--popover));
-  color: hsl(var(--foreground));
+  color: hsl(var(--legacy-foreground));
   box-shadow: var(--elevation);
 }
 
@@ -26,7 +26,7 @@
   gap: 8px;
   min-height: 30px;
   padding: 5px 8px;
-  border-radius: var(--radius-control);
+  border-radius: var(--legacy-radius-control);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   outline: none;
@@ -61,7 +61,7 @@
 }
 
 .ui-button {
-  border-radius: var(--radius-control);
+  border-radius: var(--legacy-radius-control);
 }
 
 .ui-button svg {
@@ -80,7 +80,7 @@
   padding: 5px 8px;
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
-  border-radius: var(--radius-control);
+  border-radius: var(--legacy-radius-control);
 }
 
 .ui-dialog-overlay {
@@ -92,7 +92,7 @@
   z-index: calc(var(--z-modal) + 1);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  background: hsl(var(--background));
+  background: hsl(var(--legacy-background));
 }
 
 .ui-dialog [data-slot="dialog-title"] {
@@ -159,8 +159,8 @@ body:has(.ui-dialog[data-state="open"]) .ui-tooltip {
 
 @supports (corner-shape: superellipse(1.5)) {
   :root {
-    --radius-control: 10px;
-    --radius-surface: 20px;
+    --legacy-radius-control: 10px;
+    --legacy-radius-surface: 20px;
   }
 
   .ui-surface,
@@ -172,14 +172,14 @@ body:has(.ui-dialog[data-state="open"]) .ui-tooltip {
 
 :root {
   --motion-basic: 150ms;
-  --ease-enter: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-exit: cubic-bezier(0.8, 0, 0.4, 1);
+  --legacy-ease-enter: cubic-bezier(0.19, 1, 0.22, 1);
+  --legacy-ease-exit: cubic-bezier(0.8, 0, 0.4, 1);
 }
 
 .menu-shortcut {
   margin-left: auto;
   padding-left: 20px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
@@ -209,25 +209,25 @@ body:has(.ui-dialog[data-state="open"]) .ui-tooltip {
 .ui-popover[data-state="open"],
 .ui-tooltip[data-state="delayed-open"],
 .ui-tooltip[data-state="instant-open"] {
-  animation: surface-enter var(--motion-basic) var(--ease-enter);
+  animation: surface-enter var(--motion-basic) var(--legacy-ease-enter);
 }
 
 .ui-menu[data-state="closed"],
 .ui-popover[data-state="closed"],
 .ui-tooltip[data-state="closed"] {
-  animation: surface-exit 100ms var(--ease-exit);
+  animation: surface-exit 100ms var(--legacy-ease-exit);
   pointer-events: none;
 }
 
 .ui-dialog[data-state="open"] {
   animation-duration: 150ms;
-  animation-timing-function: var(--ease-enter);
+  animation-timing-function: var(--legacy-ease-enter);
 }
 
 .ui-dialog[data-state="closed"],
 .ui-dialog-overlay[data-state="closed"] {
   animation-duration: 100ms;
-  animation-timing-function: var(--ease-exit);
+  animation-timing-function: var(--legacy-ease-exit);
   pointer-events: none;
 }
 
@@ -312,9 +312,9 @@ html[data-reduced-motion="true"] *::after {
   max-width: 100%;
   padding: 0 12px;
   border: 1px solid var(--stroke-strong);
-  border-radius: var(--radius-control);
+  border-radius: var(--legacy-radius-control);
   background: var(--control-background);
-  color: hsl(var(--foreground));
+  color: hsl(var(--legacy-foreground));
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
   cursor: default;
@@ -380,7 +380,7 @@ html[data-reduced-motion="true"] *::after {
   padding: 6px 8px;
   border: 1px solid hsl(var(--ring) / 0.55);
   border-radius: 7px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
 }
 .select-search > svg {
   width: 14px;
@@ -393,11 +393,11 @@ html[data-reduced-motion="true"] *::after {
   border: 0;
   outline: 0;
   background: transparent;
-  color: hsl(var(--foreground));
+  color: hsl(var(--legacy-foreground));
   font-size: 13px;
 }
 .select-empty {
   padding: 6px 10px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: 12px;
 }

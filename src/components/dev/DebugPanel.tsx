@@ -107,8 +107,8 @@ const SIDE_PANEL_WIDTH = 480;
 const BOTTOM_PANEL_HEIGHT = 360;
 const DEBUG_PANEL_THEME_STYLE_LIGHT = {
   colorScheme: "light",
-  "--background": "oklch(0.955 0.006 250)",
-  "--foreground": "oklch(0.255 0.015 250)",
+  "--legacy-background": "oklch(0.955 0.006 250)",
+  "--legacy-foreground": "oklch(0.255 0.015 250)",
   "--card": "oklch(0.985 0.004 250)",
   "--card-foreground": "oklch(0.255 0.015 250)",
   "--popover": "oklch(0.955 0.006 250)",
@@ -131,8 +131,8 @@ const DEBUG_PANEL_THEME_STYLE_LIGHT = {
 
 const DEBUG_PANEL_THEME_STYLE_DARK = {
   colorScheme: "dark",
-  "--background": "oklch(0.205 0.012 250)",
-  "--foreground": "oklch(0.92 0.008 250)",
+  "--legacy-background": "oklch(0.205 0.012 250)",
+  "--legacy-foreground": "oklch(0.92 0.008 250)",
   "--card": "oklch(0.235 0.012 250)",
   "--card-foreground": "oklch(0.92 0.008 250)",
   "--popover": "oklch(0.205 0.012 250)",
@@ -430,7 +430,7 @@ export function DebugPanel() {
 
       setThemeInfo({
         system,
-        current: document.documentElement.classList.contains("dark") ? "dark" : "light",
+        current: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
         htmlClass,
       });
     }

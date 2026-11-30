@@ -1,26 +1,26 @@
 @plugin 'tailwindcss-animate';
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme {
   --color-border: var(--stroke);
   --color-input: var(--stroke-strong);
   --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
+  --color-background: hsl(var(--legacy-background));
+  --color-foreground: hsl(var(--legacy-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--muted));
-  --color-secondary-foreground: hsl(var(--foreground));
+  --color-secondary-foreground: hsl(var(--legacy-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: #fff;
   --color-muted: hsl(var(--muted));
-  --color-muted-foreground: var(--text-secondary);
+  --color-muted-foreground: var(--legacy-text-secondary);
   --color-accent: var(--surface-selected);
-  --color-accent-foreground: hsl(var(--foreground));
+  --color-accent-foreground: hsl(var(--legacy-foreground));
   --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--foreground));
+  --color-popover-foreground: hsl(var(--legacy-foreground));
   --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--foreground));
+  --color-card-foreground: hsl(var(--legacy-foreground));
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -46,11 +46,11 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 19.215686%; /* #313131 */
+    --legacy-background: 0 0% 100%;
+    --legacy-foreground: 0 0% 19.215686%; /* #313131 */
     --card: 0 0% 100%;
     --popover: 0 0% 100%;
-    --primary: var(--foreground);
+    --primary: var(--legacy-foreground);
     --primary-foreground: 0 0% 100%;
     --muted: 0 0% 96%;
     --destructive: 0 72% 48%;
@@ -58,12 +58,12 @@
     --sidebar: 0 0% 98.823529%; /* #fcfcfc */
   }
 
-  .dark {
-    --background: 0 0% 9.411765%;
-    --foreground: 0 0% 87.45098%;
+  :root[data-theme="dark"] {
+    --legacy-background: 0 0% 9.411765%;
+    --legacy-foreground: 0 0% 87.45098%;
     --card: 0 0% 9.411765%;
     --popover: 0 0% 21.176471%; /* #363636 generated elevated surface */
-    --primary: var(--foreground);
+    --primary: var(--legacy-foreground);
     --primary-foreground: 0 0% 17.647059%; /* #2d2d2d control surface */
     --muted: 0 0% 14%;
     --destructive: 0 66% 57%;
@@ -80,9 +80,9 @@
     --content-gutter: 24px;
     --control-size: 28px;
     --safe-header-left: calc(88px / var(--interface-zoom, 1));
-    --radius-control: 8px;
+    --legacy-radius-control: 8px;
     --radius-row: 10px;
-    --radius-surface: 16px;
+    --legacy-radius-surface: 16px;
     --z-shell: 20;
     --z-details-backdrop: 30;
     --z-details: 35;
@@ -93,17 +93,17 @@
     --z-tooltip: 65;
     --z-modal: 80;
     --z-modal-menu: 90;
-    --text-secondary: hsl(var(--foreground) / 0.65);
-    --icon-secondary: hsl(var(--foreground) / 0.695);
-    --icon-primary: hsl(var(--foreground));
-    --icon-disabled: hsl(var(--foreground) / 0.3);
-    --stroke-subtle: hsl(var(--foreground) / 0.049);
-    --stroke: hsl(var(--foreground) / 0.078);
-    --stroke-strong: hsl(var(--foreground) / 0.117);
-    --surface-hover: hsl(var(--foreground) / 0.053);
-    --surface-selected: hsl(var(--foreground) / 0.049);
+    --legacy-text-secondary: hsl(var(--legacy-foreground) / 0.65);
+    --icon-secondary: hsl(var(--legacy-foreground) / 0.695);
+    --icon-primary: hsl(var(--legacy-foreground));
+    --icon-disabled: hsl(var(--legacy-foreground) / 0.3);
+    --stroke-subtle: hsl(var(--legacy-foreground) / 0.049);
+    --stroke: hsl(var(--legacy-foreground) / 0.078);
+    --stroke-strong: hsl(var(--legacy-foreground) / 0.117);
+    --surface-hover: hsl(var(--legacy-foreground) / 0.053);
+    --surface-selected: hsl(var(--legacy-foreground) / 0.049);
     --elevation: 0 0 0 0.5px var(--stroke-strong), 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
-    --success: #087e62;
+    --legacy-success: #087e62;
     --selection-background: #e5f2ff;
     --tooltip-background: #1b1b1b;
     --tooltip-foreground: #fff;
@@ -113,7 +113,7 @@
     --menu-min-width: 220px;
   }
 
-  .dark {
+  :root[data-theme="dark"] {
     --surface-hover: rgb(255 255 255 / 0.078);
     --surface-selected: rgb(255 255 255 / 0.052);
     --icon-primary: rgb(255 255 255 / 0.904);
@@ -125,7 +125,7 @@
     --selection-background: #0d273f;
     --control-background: #2d2d2d;
     --elevation: inset 0 0 0.5px hsl(0 0% 100% / 0.16), 0 3px 8px #00000030, 0 0 20px #00000020;
-    --success: #5ac9a5;
+    --legacy-success: #5ac9a5;
   }
 
   * {
@@ -160,7 +160,7 @@
 
   ::selection {
     background: var(--selection-background);
-    color: hsl(var(--foreground));
+    color: hsl(var(--legacy-foreground));
   }
 
   * {

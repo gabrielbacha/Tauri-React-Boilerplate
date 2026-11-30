@@ -1,0 +1,23 @@
+/* Desktop values for Arc's tokens. Unlayered, so they win over the foundation in @layer arc.
+   Arc is sized for touch screens and web pages; a desktop app is denser and uses the platform font.
+   Change tokens here rather than editing src/components/arc/foundation.css, which a registry update replaces. */
+:root {
+  /* Arc names Inter and Geist but ships no font files, and the CSP allows only bundled fonts. */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
+
+  --text-base: 0.875rem;
+  /* Text fields stay 14px at every width: the 16px phone step-up guards against iOS Safari zoom, not a desktop webview. */
+  --text-field: 0.875rem;
+  --text-field-floor: 0px;
+
+  --control-height-sm: 1.5rem;
+  --control-height-md: 1.75rem;
+  --control-height-lg: 2rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.625rem;
+  --radius-surface: 1rem;
+
+  /* Keyboard focus keeps the app's blue ring. */
+  --focus-outline: hsl(var(--ring));
+}

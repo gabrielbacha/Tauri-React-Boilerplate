@@ -10,7 +10,7 @@ import { DesktopProvider, useDesktop, useTasks } from "./DesktopContext";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  document.documentElement.classList.remove("dark");
+  delete document.documentElement.dataset.theme;
 });
 it("reacts to system appearance while keeping task events out of shell consumers", async () => {
   let themeChange = (): void => {};
@@ -74,7 +74,7 @@ it("reacts to system appearance while keeping task events out of shell consumers
     themeChange();
   });
   expect(screen.getByText("dark")).toBeTruthy();
-  expect(document.documentElement.classList.contains("dark")).toBe(true);
+  expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
 it("keeps newer subscription events when startup snapshots resolve late", async () => {

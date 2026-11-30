@@ -24,7 +24,7 @@ describe("starter", () => {
     await desktop("preferences.update", { theme: "dark" });
     await restart();
     await expect(await desktop("preferences.get")).toMatchObject({ theme: "dark" });
-    await expect($("html")).toHaveElementClass("dark");
+    await expect($("html")).toHaveAttribute("data-theme", "dark");
   });
 
   it("opens deep links sent by a second launch", async () => {

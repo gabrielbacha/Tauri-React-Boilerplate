@@ -16,5 +16,8 @@
     "ui": "@/components/ui",
     "hooks": "@/hooks"
   },
-  "iconLibrary": "lucide"
+  "iconLibrary": "lucide",
+  "registries": {
+    "@uiarc": "https://uiarc.dev/r/{name}.json"
+  }
 }

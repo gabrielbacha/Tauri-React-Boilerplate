@@ -37,6 +37,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 | `pnpm run test:template`              | Rename both variants, validate, test a generated feature, build, launch, and run E2E where supported |
 | `pnpm run verify:config`              | Check identity, links, icons, and release prerequisites                                              |
 | `pnpm run scaffold:feature -- <name>` | Create a Rust command with tests and wiring steps                                                    |
+| `pnpm run ui:add -- <name>`           | Copy a free [Arc UI](https://uiarc.dev) component into `src/components/arc/`                         |
 
 ## Architecture
 
@@ -44,6 +45,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 - `src-tauri/src/ipc.rs` lists every command and event. tauri-specta exports them to `src/shared/bindings.ts`; the compiler and `pnpm run bindings:check` keep both sides in step.
 - `src/platform/desktop.ts` adapts the bindings to one `window.desktop` API, so interface code never calls `invoke` directly.
 - `src/shared/` holds types from the bindings and pure helpers. `src/` otherwise is an ordinary React application.
+- Interface components come from the free items of [Arc UI](https://uiarc.dev), copied into `src/components/arc/` by `pnpm run ui:add` (MIT, notice in that folder). Desktop sizes and fonts are token overrides in `src/styles/arc-overrides.css`; edits to copied files are listed in `src/components/arc/PATCHES.md`. Arc Pro items are licensed per seat and must not be committed to this template. The move from the earlier Tailwind components is tracked in [`docs/development/ARC-UI-REBUILD.md`](docs/development/ARC-UI-REBUILD.md).
 
 `src-tauri/src/commands_registry.rs` owns the command catalogue and tauri-specta exports it as `COMMAND_REGISTRY`, so the macOS menu, toolbar, command palette, and shortcut settings agree. On Windows and Linux the windows are frameless: the in-window app menu and a keyboard handler replace the native menu.
 

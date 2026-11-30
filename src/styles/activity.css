@@ -35,21 +35,21 @@
 
 .task-feed-item p {
   margin-top: 4px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 }
 
 .task-status {
   margin-top: 2px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   text-transform: capitalize;
 }
 
 .task-status[data-status="completed"] {
-  color: var(--success);
+  color: var(--legacy-success);
 }
 
 .task-status[data-status="failed"] {
@@ -60,7 +60,7 @@
   width: 28px;
   height: 28px;
   flex-basis: 28px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
 }
 
 .task-progress-row {
@@ -68,7 +68,7 @@
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
@@ -85,7 +85,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: hsl(var(--foreground));
+  background: hsl(var(--legacy-foreground));
   transition: width 150ms ease;
 }
 
@@ -96,13 +96,16 @@
   border-radius: 8px;
   background: hsl(var(--muted));
   padding: 10px 12px;
-  color: var(--text-secondary);
+  color: var(--legacy-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
 }
 
+/* A deep link focuses the row from script (tabindex="-1"), where Arc's foundation removes outlines,
+   so the ring is a shadow. */
 .task-feed-item:focus {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px hsl(var(--legacy-background)),
+    0 0 0 5px hsl(var(--ring));
 }

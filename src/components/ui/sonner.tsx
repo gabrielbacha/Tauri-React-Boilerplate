@@ -12,7 +12,7 @@ export function Toaster(props: ToasterProps) {
       style={
         {
           "--normal-bg": "hsl(var(--popover))",
-          "--normal-text": "hsl(var(--foreground))",
+          "--normal-text": "hsl(var(--legacy-foreground))",
           "--normal-border": "var(--stroke)",
         } as CSSProperties
       }
