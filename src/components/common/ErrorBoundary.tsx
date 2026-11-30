@@ -24,14 +24,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <main className={styles.page}>
         <section className={styles.card}>
-          <p className={styles.eyebrow}>Renderer recovered</p>
-          <h1>Something interrupted the interface.</h1>
+          <p className={styles.eyebrow}>Interface error</p>
+          <h1>The interface stopped working.</h1>
           <p className={styles.text}>
             Reload the interface to recover. Unsaved edits may be lost. Exported files are unaffected.
           </p>
           {import.meta.env.DEV ? <pre className={styles.detail}>{this.state.error.message}</pre> : null}
           <div className={styles.actions}>
-            <Button onClick={() => window.location.reload()}>Reload window</Button>
+            <Button onClick={() => window.location.reload()}>Reload workspace</Button>
             <Button variant="secondary" onClick={() => this.setState({ error: null })}>
               Try again
             </Button>

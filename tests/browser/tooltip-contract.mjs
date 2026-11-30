@@ -171,7 +171,7 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(base);
-  const draft = page.getByRole("textbox", { name: "Scratchpad draft" });
+  const draft = page.getByRole("textbox", { name: "Content" });
   await draft.waitFor();
   await page.getByRole("textbox", { name: "Document title" }).fill("Generated tooltip command");
   await draft.fill("Generated original text");

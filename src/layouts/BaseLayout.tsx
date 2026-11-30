@@ -2,7 +2,7 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
 import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
 import { motion } from "motion/react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
 import { Hint } from "@/components/common/Hint";
@@ -44,6 +44,18 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     setSettingsCollapsed(false);
   }, [isSettings]);
+  // A route change can unmount the focused control (the settings sidebar's "Back to app", for one).
+  // Move focus to the new page's heading then, so keyboard users don't restart from the top of the window.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const heading = document.querySelector<HTMLElement>("#main-content h1");
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname]);
   const collapsed = isSettings ? settingsCollapsed : workspaceSidebar.collapsed;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const preview = useSidebarPreview(collapsed && !narrow && !paletteOpen);

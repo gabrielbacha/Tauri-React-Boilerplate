@@ -89,12 +89,11 @@ export function useSavedDocument(
       setHasMore(rows.length === loaded.current && loaded.current < MAX_LOADED_DOCUMENTS);
     } catch {
       if (alive.current && request === listGeneration.current) {
-        const message = "Unable to refresh the list. Saved changes are preserved.";
-        setListError(message);
-        toast.error(message);
+        // Shown inline with a Retry button; no toast, which would outlive a successful retry.
+        setListError("Unable to refresh the list. Saved changes are preserved.");
       }
     }
-  }, [api.documents, toast]);
+  }, [api.documents]);
   const scheduleRefresh = useCallback((): void => {
     invalidated.current = true;
     if (locked.current || scheduled.current) return;
@@ -121,7 +120,9 @@ export function useSavedDocument(
       setConflict(false);
       void api.window
         .setSession({ documentId: next?.id ?? null })
-        .catch(() => toast.error("Unable to save window selection."));
+        .catch(() =>
+          toast.error("Unable to remember which document this window has open. Choose it again after a restart."),
+        );
     },
     [api.window, toast],
   );
@@ -150,7 +151,7 @@ export function useSavedDocument(
         if (latest.current.dirty) setConflict(true);
         else adopt(next);
       } catch {
-        if (active) toast.error("Unable to refresh this saved document.");
+        if (active) toast.error("Unable to refresh this document. Reopen it from Saved documents.");
       }
     };
     const unsubscribe = api.documents.onChanged((id) => {
@@ -163,7 +164,7 @@ export function useSavedDocument(
         const saved = session.documentId ? await api.documents.get(session.documentId) : null;
         if (active) adopt(saved);
       } catch {
-        if (active) toast.error("Unable to load saved documents.");
+        if (active) toast.error("Unable to load saved documents. Reload the workspace to try again.");
       } finally {
         if (active) setBusy(false);
       }
@@ -183,7 +184,7 @@ export function useSavedDocument(
       try {
         return await action();
       } catch {
-        toast.error("Unable to save or load this document. Your draft has been kept.");
+        toast.error("Unable to save or load this document. Your edits are kept, so try again.");
         return false;
       } finally {
         locked.current = false;

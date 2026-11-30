@@ -46,7 +46,7 @@ export const SETTINGS_INDEX = [
   {
     id: "automatic-checks",
     category: "updates",
-    label: "Automatic checks",
+    label: "Automatic update checks",
     description: "Look for new releases when the app starts",
     keywords: "update startup",
   },
@@ -74,8 +74,8 @@ export const SETTINGS_INDEX = [
   {
     id: "copy-report",
     category: "advanced",
-    label: "Copy report",
-    description: "Copy diagnostics to clipboard",
+    label: "Copy diagnostics",
+    description: "Copy the diagnostics report to the clipboard",
     keywords: "debug",
   },
   {
@@ -88,8 +88,8 @@ export const SETTINGS_INDEX = [
   {
     id: "reload-renderer",
     category: "advanced",
-    label: "Reload renderer",
-    description: "Restart the workspace renderer",
+    label: "Reload workspace",
+    description: "Reload this window's interface",
     keywords: "recovery",
   },
   {

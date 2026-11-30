@@ -11,6 +11,10 @@
   /* Windows and Linux draw no native caption buttons, so DragWindowRegion draws three 48px ones. */
   --caption-controls-width: 0px;
   --sidebar-surface: var(--neutral-1);
+  /* Dims the app behind the narrow-width sidebar and details overlays. */
+  --scrim: oklch(0% 0 0 / 0.24);
+  /* Windows' own close-button red, drawn by DragWindowRegion on Windows and Linux. */
+  --caption-close-hover: oklch(58% 0.21 27);
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 

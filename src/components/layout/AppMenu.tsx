@@ -53,7 +53,7 @@ export default function AppMenu({
     try {
       await updatePreferences({ theme });
     } catch {
-      notify.error("Unable to save the appearance setting.");
+      notify.error("Unable to save the theme. Try again.");
     }
   };
 
@@ -61,7 +61,7 @@ export default function AppMenu({
     <div className={styles.footer}>
       <Menu>
         <MenuTrigger asChild>
-          <button type="button" className={styles.profile} aria-label="Open app menu">
+          <button type="button" className={styles.profile} aria-label={`${name} menu`}>
             <span className={styles.avatar} aria-hidden="true">
               {initials}
             </span>

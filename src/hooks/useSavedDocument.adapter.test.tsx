@@ -55,7 +55,8 @@ it("create stays committed after failed list refresh and does not duplicate own 
   expect(x.hook.result.current.document?.id).toBe("a");
   expect(x.api.documents.create).toHaveBeenCalledOnce();
   expect(x.api.documents.list).toHaveBeenCalledOnce();
-  expect(x.toast.error).toHaveBeenCalledWith(expect.stringContaining("refresh the list"));
+  expect(x.hook.result.current.listError).toContain("refresh the list");
+  expect(x.toast.error).not.toHaveBeenCalled();
 });
 it("delete success is retained when subsequent list loading fails", async () => {
   const x = fixture();

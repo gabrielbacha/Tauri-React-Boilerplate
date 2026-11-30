@@ -161,10 +161,10 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(base);
-  const draft = page.getByRole("textbox", { name: "Scratchpad draft" });
+  const draft = page.getByRole("textbox", { name: "Content" });
   await draft.waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "Import text…", exact: true }).click();
-  await page.waitForFunction(() => document.querySelector('[aria-label="Scratchpad draft"]').value.length === 12000);
+  await page.getByRole("button", { name: "Import document…", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector("textarea").value.length === 12000);
   assert.equal(await draft.inputValue(), "😀".repeat(6000));
   await page.evaluate(() => {
     window.reviewFixture.state.failList = true;
@@ -192,7 +192,7 @@ try {
   assert.equal(await page.evaluate(() => window.reviewFixture.state.reloadCount), 0);
   await draft.fill("");
   await page.getByRole("button", { name: "Save document", exact: true }).click();
-  await page.getByRole("button", { name: "Saved documents", exact: true }).click();
+  await page.getByRole("button", { name: /^Saved documents: / }).click();
   const search = page.getByRole("textbox", { name: "Search saved documents" });
   await search.fill("Fixture 1");
   const previous = await page.evaluate(() => window.reviewFixture.state.session.documentId);

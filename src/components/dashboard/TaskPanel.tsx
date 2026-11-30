@@ -27,7 +27,7 @@ export default function TaskPanel({
     >
       <div className={dashboard.actions}>
         <Button size="sm" disabled={pending} onClick={() => void run(() => window.desktop.tasks.startFileHash())}>
-          Choose file to hash
+          Choose file to hash…
         </Button>
         <Button
           size="sm"
@@ -42,14 +42,14 @@ export default function TaskPanel({
         </span>
       </div>
       {tasks.length ? (
-        <div className={styles.feed} aria-label="File task activity">
+        <div className={styles.feed}>
           {tasks.map((task) => (
             <TaskRow key={task.id} task={task} />
           ))}
         </div>
       ) : (
         <EmptyState
-          title="No file tasks yet"
+          title="No background tasks yet"
           description="Choose a file to see progress, cancellation, and digest comparison here."
         />
       )}

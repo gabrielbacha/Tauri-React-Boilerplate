@@ -1,9 +1,9 @@
 .row {
   display: flex;
-  gap: 13px;
+  gap: var(--space-3);
   border-bottom: 1px solid var(--border);
-  padding: 18px var(--space-1);
-  scroll-margin-top: 18px;
+  padding: var(--space-5) var(--space-1);
+  scroll-margin-top: var(--space-5);
 }
 
 /* A deep link focuses the row from script (tabindex="-1"), where Arc's foundation removes outlines,
@@ -50,12 +50,11 @@
   gap: var(--space-1);
 }
 
-.text h2 {
-  overflow: hidden;
+/* Task names are file names: wrap them so the whole name stays readable. */
+.text h3 {
   font-size: var(--text-base);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .text p,
@@ -72,7 +71,7 @@
 .digest {
   display: block;
   border-radius: var(--radius-control);
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   background: var(--surface-muted);
   color: var(--text-secondary);
   font-family: var(--font-mono);

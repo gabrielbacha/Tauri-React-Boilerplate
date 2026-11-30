@@ -29,7 +29,7 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
       <DialogContent
         {...returnFocus}
         title="Share workspace"
-        description="Copy the current text and completed hashes to your clipboard."
+        description="Copy the open document and completed hashes to your clipboard."
       >
         <pre className={styles.summary}>{summary}</pre>
         <DialogActions>
@@ -40,7 +40,7 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
               void window.desktop.sharing
                 .copyWorkspaceSummary({ draft })
                 .then(() => notify.success("Workspace summary copied"))
-                .catch(() => notify.error("Unable to copy the summary."))
+                .catch(() => notify.error("Unable to copy the summary. Try again."))
                 .finally(() => setBusy(false));
             }}
           >

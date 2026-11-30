@@ -35,12 +35,15 @@ type ScratchpadActions = Omit<SessionDraft, keyof ScratchpadState | "pendingWrit
   exportText: () => Promise<void>;
 };
 type Scratchpad = ScratchpadState & ScratchpadActions;
+/** Dirty-state source names; the leave confirmation words its message by which one is set. */
+export const UNSAVED_DOCUMENT = "Unsaved document changes";
+export const SAVE_IN_PROGRESS = "Document save in progress";
 const StateContext = createContext<ScratchpadState | null>(null);
 const ActionsContext = createContext<ScratchpadActions | null>(null);
 export function ScratchpadProvider({ children }: { children: ReactNode }) {
   const draft = useSavedDocument();
-  useDirtyState("Scratchpad draft", draft.dirty);
-  useDirtyState("Document save in progress", draft.pendingWrite);
+  useDirtyState(UNSAVED_DOCUMENT, draft.dirty);
+  useDirtyState(SAVE_IN_PROGRESS, draft.pendingWrite);
   const busy = useRef(false);
   const [incoming, setIncoming] = useState<TextDocument | null>(null);
   const [name, setName] = useState("scratchpad.txt");
@@ -50,12 +53,12 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
   });
   const replace = useCallback((document: TextDocument): void => {
     if (!latest.current.replaceDraft(document.content, document.displayName)) {
-      notify.error("Unable to import the text.");
+      notify.error("Unable to import that document. Try again.");
       return;
     }
     setName(document.displayName);
     setIncoming(null);
-    notify.success("Text imported. Save to keep this document.");
+    notify.success("Document imported. Save to keep it.");
   }, []);
   const importText = useCallback(async (): Promise<void> => {
     if (busy.current || latest.current.busy) return;
@@ -67,7 +70,7 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
         else replace(document);
       }
     } catch {
-      notify.error("Unable to import. Use UTF-8 .txt or .md text, at most 10,000 characters and 40 KB.");
+      notify.error("Unable to import. Choose a UTF-8 .txt or .md file of at most 10,000 characters (40 KB).");
     } finally {
       busy.current = false;
     }
@@ -82,7 +85,7 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
       });
       if (result) notify.success(`Exported ${result.displayName}`);
     } catch {
-      notify.error("Unable to export this text.");
+      notify.error("Unable to export the document. Choose another folder and try again.");
     } finally {
       busy.current = false;
     }
@@ -140,10 +143,10 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
         <ConfirmDialog
           id="replace-draft-dialog"
           open={incoming !== null}
-          title="Replace unsaved text?"
-          description="Importing replaces your scratchpad. Export or save the current text first if you want to keep it."
-          cancelLabel="Keep current text"
-          confirmLabel="Replace text"
+          title="Replace unsaved document?"
+          description="Importing replaces the open document. Save or export it first if you want to keep it."
+          cancelLabel="Keep current document"
+          confirmLabel="Replace document"
           onCancel={() => setIncoming(null)}
           onConfirm={() => incoming && replace(incoming)}
         />

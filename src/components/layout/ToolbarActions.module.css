@@ -20,7 +20,7 @@
 }
 
 .toolbar[data-details-open="true"] {
-  padding-right: 18px;
+  padding-right: var(--space-5);
 }
 
 .title {
@@ -44,9 +44,10 @@
   gap: var(--space-1);
 }
 
+/* The same icon size as the IconButtons beside it. */
 .shareIcon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 @media (max-width: 959px) {

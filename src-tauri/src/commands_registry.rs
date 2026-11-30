@@ -58,7 +58,7 @@ pub enum CommandGroup {
 
 /// The catalogue, in menu and palette order. tauri-specta exports it to TypeScript as `COMMAND_REGISTRY`.
 pub const COMMANDS: [CommandSpec; 20] = [
-    spec(CommandId::NewWindow, "New Window", CommandGroup::Workspace, Some("Mod+N")),
+    spec(CommandId::NewWindow, "New window", CommandGroup::Workspace, Some("Mod+N")),
     spec(CommandId::Workspace, "Workspace", CommandGroup::Workspace, Some("Mod+1")),
     spec(CommandId::Settings, "Settings…", CommandGroup::Workspace, Some("Mod+,")),
     spec(CommandId::Shortcuts, "Keyboard shortcuts", CommandGroup::Workspace, None),
@@ -67,17 +67,17 @@ pub const COMMANDS: [CommandSpec; 20] = [
     spec(CommandId::CommandPalette, "Search commands…", CommandGroup::Workspace, Some("Mod+K")),
     spec(CommandId::About, "About", CommandGroup::Application, None),
     spec(CommandId::Share, "Share workspace", CommandGroup::Application, None),
-    spec(CommandId::ImportText, "Import text…", CommandGroup::Documents, Some("Mod+O")),
-    spec(CommandId::ExportText, "Export text…", CommandGroup::Documents, Some("Mod+Shift+S")),
+    spec(CommandId::ImportText, "Import document…", CommandGroup::Documents, Some("Mod+O")),
+    spec(CommandId::ExportText, "Export document…", CommandGroup::Documents, Some("Mod+Shift+S")),
     spec(CommandId::SaveSession, "Save document", CommandGroup::Documents, Some("Mod+S")),
-    spec(CommandId::HashFile, "Choose file to hash", CommandGroup::Documents, None),
+    spec(CommandId::HashFile, "Choose file to hash…", CommandGroup::Documents, None),
     spec(CommandId::ZoomIn, "Zoom in", CommandGroup::Appearance, Some("Mod+Plus")),
     spec(CommandId::ZoomOut, "Zoom out", CommandGroup::Appearance, Some("Mod+-")),
     spec(CommandId::ZoomReset, "Actual size", CommandGroup::Appearance, Some("Mod+0")),
     spec(CommandId::CheckUpdates, "Check for updates", CommandGroup::Application, None),
     spec(CommandId::CopyDiagnostics, "Copy diagnostics", CommandGroup::Application, None),
     spec(CommandId::OpenLogs, "Open logs", CommandGroup::Application, None),
-    spec(CommandId::Reload, "Reload…", CommandGroup::Development, Some("Mod+R")),
+    spec(CommandId::Reload, "Reload workspace…", CommandGroup::Development, Some("Mod+R")),
 ];
 
 pub fn spec_of(id: CommandId) -> &'static CommandSpec {

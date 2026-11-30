@@ -54,7 +54,7 @@ export default function AboutDialog({
                 onClick={() =>
                   void window.desktop.links
                     .openKnownDestination(id)
-                    .catch(() => notify.error("Unable to open that page."))
+                    .catch(() => notify.error("Unable to open that page. Try again."))
                 }
               >
                 {id[0].toUpperCase() + id.slice(1)}

@@ -5,6 +5,7 @@ import type { PermissionCapability } from "@/shared/desktop-api";
 import { useDesktop } from "../../context/DesktopContext";
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
 import { Button } from "../arc/button/button";
+import { ConfirmDialog } from "../common/ConfirmDialog";
 import MediaPermissionActions from "../layout/MediaPermissionActions";
 import { SettingsSection } from "./SettingsPrimitives";
 
@@ -14,6 +15,7 @@ export default function PermissionSettings(): ReactElement {
   const { permissions } = useDesktop();
   const { run, pending } = useFeedbackAction();
   const [mediaBusy, setMediaBusy] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const busy = pending !== null || mediaBusy;
   const resetPermission = (capability: PermissionCapability): void => {
     void run(capability, () => window.desktop.permissions.reset(capability), "Permission decision reset");
@@ -27,11 +29,9 @@ export default function PermissionSettings(): ReactElement {
           size="sm"
           variant="ghost"
           disabled={busy || permissions.every((permission) => permission.decision === "prompt")}
-          onClick={() =>
-            void run("permissions", () => window.desktop.permissions.reset(), "Permission decisions reset")
-          }
+          onClick={() => setConfirmReset(true)}
         >
-          Reset all
+          Reset all permissions
         </Button>
       }
     >
@@ -60,6 +60,22 @@ export default function PermissionSettings(): ReactElement {
           </MediaPermissionActions>
         </div>
       ))}
+      <ConfirmDialog
+        id="reset-permissions-dialog"
+        open={confirmReset}
+        title="Reset all permissions?"
+        description="The app forgets every decision and asks again the next time it needs notifications, the camera or the microphone."
+        confirmLabel="Reset permissions"
+        destructive
+        busy={pending === "permissions"}
+        busyLabel="Resetting…"
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() =>
+          void run("permissions", () => window.desktop.permissions.reset(), "Permission decisions reset").finally(() =>
+            setConfirmReset(false),
+          )
+        }
+      />
       <p className={styles.note}>
         Reset clears this app’s decisions only. Device tests briefly access your camera or microphone, then stop
         immediately.

@@ -40,7 +40,7 @@ export function useSidebarPreview(enabled: boolean) {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (
-        target.closest("#app-sidebar, .shell-sidebar-toggle, [data-radix-popper-content-wrapper]") ||
+        target.closest("#app-sidebar, #sidebar-toggle, [data-radix-popper-content-wrapper]") ||
         document.activeElement?.closest("#app-sidebar") ||
         isOverlayOpen()
       ) {
@@ -57,7 +57,7 @@ export function useSidebarPreview(enabled: boolean) {
     const outside = (event: PointerEvent): void => {
       if (
         event.target instanceof Element &&
-        !event.target.closest("#app-sidebar, .shell-sidebar-toggle, [data-radix-popper-content-wrapper]")
+        !event.target.closest("#app-sidebar, #sidebar-toggle, [data-radix-popper-content-wrapper]")
       ) {
         clearTimeout(timer.current);
         timer.current = undefined;

@@ -19,9 +19,13 @@
   --radius-surface: 1rem;
 
   /* Keyboard focus keeps the app's blue ring, which reads on every surface in both themes. */
-  --focus-outline: oklch(58% 0.2 255);
+  --focus-outline: oklch(58% 0.19 255);
+  /* Arc's 59% grey is 4.1:1 on white and 3.9:1 on a highlighted menu row: too light for 12px shortcut text. */
+  --text-muted: oklch(55% 0 0);
 }
 
 :root[data-theme="dark"] {
   --focus-outline: oklch(70% 0.15 255);
+  /* Restated because the unlayered light value above would otherwise win over Arc's dark one. */
+  --text-muted: oklch(64% 0 0);
 }

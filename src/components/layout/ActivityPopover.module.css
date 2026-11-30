@@ -7,12 +7,12 @@
   height: 6px;
   border: 1.5px solid var(--sidebar-surface);
   border-radius: var(--radius-pill);
-  background: var(--danger);
+  background: var(--info);
 }
 
 .popover {
   width: 20rem;
-  padding: var(--space-3);
+  padding: var(--space-2);
 }
 
 .heading {
@@ -26,6 +26,10 @@
   font-weight: 600;
 }
 
+.text p:not(.title) {
+  font-variant-numeric: tabular-nums;
+}
+
 .heading p,
 .text p:not(.title) {
   color: var(--text-secondary);
@@ -37,14 +41,14 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   list-style: none;
 }
 
 .item {
   display: flex;
-  gap: 10px;
-  padding: 11px;
+  gap: var(--space-3);
+  padding: var(--space-3);
   border-bottom: 1px solid var(--border);
 }
 
@@ -68,11 +72,10 @@
 }
 
 .title {
-  overflow: hidden;
+  /* Task names are file names: wrap them so the whole name stays readable. */
   font-size: var(--text-xs);
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .indicator {

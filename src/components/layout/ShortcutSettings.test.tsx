@@ -23,20 +23,20 @@ afterEach(cleanup);
 it("records without executing and restores focus after Escape", async () => {
   render(<ShortcutSettings />);
   const group = within(screen.getByRole("group", { name: "Toggle sidebar" }));
-  fireEvent.click(group.getByRole("button", { name: "Edit Toggle sidebar shortcut" }));
+  fireEvent.click(group.getByRole("button", { name: /^Toggle sidebar: .+\. Edit shortcut$/ }));
   await waitFor(() => expect(group.getByRole("status")).toBeTruthy());
   fireEvent.keyDown(window, { key: "b", metaKey: true, shiftKey: true });
   expect(group.getByRole("status").textContent).toBe("⌘⇧B");
   fireEvent.keyDown(window, { key: "Escape" });
   expect(state.set).not.toHaveBeenCalled();
   expect(state.record).toHaveBeenLastCalledWith(false);
-  expect(document.activeElement).toBe(group.getByRole("button", { name: "Edit Toggle sidebar shortcut" }));
+  expect(document.activeElement).toBe(group.getByRole("button", { name: /^Toggle sidebar: .+\. Edit shortcut$/ }));
 });
 it("keeps an unsuccessful edit available for correction and releases capture on unmount", async () => {
   state.set.mockRejectedValue(new Error("Already assigned to Search commands…"));
   const { unmount } = render(<ShortcutSettings />);
   const group = within(screen.getByRole("group", { name: "Toggle sidebar" }));
-  fireEvent.click(group.getByRole("button", { name: "Edit Toggle sidebar shortcut" }));
+  fireEvent.click(group.getByRole("button", { name: /^Toggle sidebar: .+\. Edit shortcut$/ }));
   await waitFor(() => expect(group.getByRole("status")).toBeTruthy());
   fireEvent.keyDown(window, { key: "k", metaKey: true });
   fireEvent.click(group.getByRole("button", { name: "Save shortcut" }));
@@ -48,9 +48,23 @@ it("keeps an unsuccessful edit available for correction and releases capture on 
 });
 it("cancels recording when the window loses focus", async () => {
   render(<ShortcutSettings />);
-  fireEvent.click(screen.getByRole("button", { name: "Edit Toggle sidebar shortcut" }));
-  await waitFor(() => expect(screen.getByRole("status")).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: /^Toggle sidebar: .+\. Edit shortcut$/ }));
+  await waitFor(() => expect(screen.getByText("Press a key combination…")).toBeTruthy());
   fireEvent.blur(window);
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByText("Press a key combination…")).toBeNull();
   expect(state.record).toHaveBeenLastCalledWith(false);
+});
+
+it("asks before resetting every shortcut", async () => {
+  render(<ShortcutSettings />);
+  fireEvent.click(screen.getByRole("button", { name: "Reset all shortcuts" }));
+  expect(state.reset).not.toHaveBeenCalled();
+  const dialog = await screen.findByRole("alertdialog", { name: "Reset all shortcuts?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Reset shortcuts" }));
+  await waitFor(() => expect(state.reset).toHaveBeenCalledWith());
+});
+
+it("names each binding button with its keys", () => {
+  render(<ShortcutSettings />);
+  expect(screen.getByRole("button", { name: "Toggle details: ⌘J. Edit shortcut" })).toBeTruthy();
 });

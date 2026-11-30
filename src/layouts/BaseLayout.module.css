@@ -57,7 +57,7 @@
 .detailsToggle {
   position: fixed;
   top: 0;
-  right: calc(18px + var(--caption-controls-width));
+  right: calc(var(--space-5) + var(--caption-controls-width));
   z-index: 50;
   display: flex;
   height: var(--toolbar-height);
@@ -72,7 +72,7 @@
     display: block;
     border: 0;
     padding: 0;
-    background: oklch(0% 0 0 / 0.3);
+    background: var(--scrim);
     opacity: var(--sidebar-progress, 1);
   }
 

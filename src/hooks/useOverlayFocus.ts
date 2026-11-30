@@ -9,7 +9,15 @@ export function useOverlayFocus(active: boolean, selector: string, trigger: stri
     const getItems = (): HTMLElement[] =>
       Array.from(
         document.querySelectorAll<HTMLElement>(
-          `${trigger}, ${selector} button:not(:disabled), ${selector} a[href], ${selector} [tabindex="0"]`,
+          [
+            trigger,
+            `${selector} button:not(:disabled)`,
+            `${selector} a[href]`,
+            `${selector} input:not(:disabled)`,
+            `${selector} select:not(:disabled)`,
+            `${selector} textarea:not(:disabled)`,
+            `${selector} [tabindex="0"]`,
+          ].join(", "),
         ),
       ).filter((element) => !element.closest("[inert]") && element.getClientRects().length > 0);
     const keydown = (event: KeyboardEvent): void => {

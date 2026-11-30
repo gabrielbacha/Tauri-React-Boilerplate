@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 
 import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
+import { RELOAD_DESCRIPTION } from "@/shared/interruptions";
 import { notify } from "@/utils/notify";
 
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
@@ -61,16 +62,18 @@ export default function AdvancedSettings(): ReactElement {
               id="setting-copy-report"
               size="sm"
               variant="secondary"
-              disabled={busy}
-              onClick={() => void run("copy", () => window.desktop.diagnostics.copyReport(), "Report copied")}
+              loading={pending === "copy"}
+              disabled={busy && pending !== "copy"}
+              onClick={() => void run("copy", () => window.desktop.diagnostics.copyReport(), "Diagnostics copied")}
             >
-              {pending === "copy" ? "Copying…" : "Copy report"}
+              {pending === "copy" ? "Copying…" : "Copy diagnostics"}
             </Button>
             <Button
               id="setting-open-logs"
               size="sm"
               variant="secondary"
-              disabled={busy}
+              loading={pending === "logs"}
+              disabled={busy && pending !== "logs"}
               onClick={() => void run("logs", () => window.desktop.diagnostics.openLogs())}
             >
               Open logs
@@ -86,7 +89,7 @@ export default function AdvancedSettings(): ReactElement {
                 void window.desktop.diagnostics.reload();
               }}
             >
-              Reload renderer
+              Reload workspace…
             </Button>
             <Button
               id="setting-reset-preferences"
@@ -120,7 +123,7 @@ export default function AdvancedSettings(): ReactElement {
           title={confirmation === "reload" ? "Reload this workspace?" : "Reset preferences?"}
           description={
             confirmation === "reload"
-              ? "Unsaved edits will be discarded. Wait for a pending save to finish, or cancel the reload."
+              ? RELOAD_DESCRIPTION
               : "Appearance, sidebar, shortcut, and update settings will return to their defaults."
           }
         >
@@ -142,7 +145,13 @@ export default function AdvancedSettings(): ReactElement {
                 })
               }
             >
-              {busy ? "Working…" : confirmation === "reload" ? "Reload workspace" : "Reset preferences"}
+              {confirmation === "reload"
+                ? busy
+                  ? "Reloading…"
+                  : "Reload workspace"
+                : busy
+                  ? "Resetting…"
+                  : "Reset preferences"}
             </Button>
           </DialogActions>
         </DialogContent>

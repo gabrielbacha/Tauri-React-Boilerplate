@@ -114,7 +114,7 @@ describe("scratchpad action subscriptions", () => {
     await act(() => actions.importText());
     openText.mockResolvedValueOnce({ displayName: "new.txt", content: "replace" });
     await act(() => actions.importText());
-    fireEvent.click(screen.getByRole("button", { name: "Keep current text" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep current document" }));
     expect((screen.getByLabelText("Draft") as HTMLTextAreaElement).value).toBe("keep");
     expect(screen.getByText("dirty")).toBeTruthy();
   });

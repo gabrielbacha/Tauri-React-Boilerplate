@@ -5,10 +5,10 @@ Automated checks cover logic, the bridge, a clean launch on every platform, and 
 ## Every platform
 
 - [ ] First launch opens one window with the correct name, icon, and theme.
-- [ ] Import text and Export text show native dialogs; export overwrites only after confirmation.
-- [ ] Choose file to hash shows progress; cancel, retry, and copy digest work; a notification appears when the app is not focused.
+- [ ] Import document and Export document show native dialogs; export overwrites only after confirmation.
+- [ ] Choose file to hash… shows progress; cancel, retry, and copy digest work; a notification appears when the app is not focused.
 - [ ] Edit a document, then close the window and quit: each asks first; Cancel keeps the draft.
-- [ ] New Window, then edit and save the same document in both: the second window reports the conflict.
+- [ ] New window, then edit and save the same document in both: the second window reports the conflict.
 - [ ] Settings → Keyboard shortcuts: record a new binding; it works, and conflicts or reserved keys are rejected.
 - [ ] `<protocol>://open/settings` opens Settings, whether the app is running or closed.
 - [ ] Settings → Permissions: allow and deny camera and microphone; Test shows the system prompt once and stops the device.

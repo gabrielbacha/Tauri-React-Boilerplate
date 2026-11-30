@@ -53,6 +53,9 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
         <input
           className={`${arcInput.input} ${styles.input}`}
           type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={Boolean(query)}
           aria-label="Search settings"
           placeholder="Search settings"
           value={query}
@@ -96,12 +99,16 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
           </Hint>
         ) : null}
       </div>
+      <p role="status" className="visually-hidden">
+        {query ? (results.length ? `${results.length} matching settings` : "No matching settings") : ""}
+      </p>
       {query ? (
         <div id="settings-search-results" className={styles.results} role="listbox" aria-label="Matching settings">
           {results.map((item, index) => (
             <button
               type="button"
               role="option"
+              tabIndex={-1}
               aria-selected={active === index}
               id={`settings-result-${item.id}`}
               key={item.id}
@@ -112,11 +119,7 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
               <small>{CATEGORY_LABELS[item.category as SettingsCategory]}</small>
             </button>
           ))}
-          {!results.length ? (
-            <p role="status" className={styles.empty}>
-              No matching settings
-            </p>
-          ) : null}
+          {!results.length ? <p className={styles.empty}>No matching settings</p> : null}
         </div>
       ) : (
         <nav aria-label="Settings categories" className={styles.nav}>

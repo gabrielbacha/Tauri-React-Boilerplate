@@ -18,7 +18,7 @@ it.each(["Saved documents", "Interface size"])(
         onValueChange={choose}
       />,
     );
-    fireEvent.pointerDown(screen.getByRole("button", { name: label }), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(screen.getByRole("button", { name: `${label}: Item 1` }), { button: 0, ctrlKey: false });
     const search = screen.getByRole("textbox", { name: `Search ${label.toLowerCase()}` });
     fireEvent.change(search, { target: { value: "Item 9" } });
     expect(screen.getByRole("menuitemradio", { name: "Item 9" })).toBeTruthy();

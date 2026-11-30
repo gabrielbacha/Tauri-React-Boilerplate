@@ -16,6 +16,14 @@
   left: 0;
 }
 
+/* Widens the pointer target to 24px without moving the visible line. */
+.handle::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -9px;
+  content: "";
+}
+
 /* A hairline that appears on hover, keyboard focus and drag. Arc's foundation removes the outline on separators. */
 .handle::after {
   position: absolute;

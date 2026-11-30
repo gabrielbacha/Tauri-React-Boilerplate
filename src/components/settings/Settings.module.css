@@ -4,16 +4,17 @@
   height: 100%;
   margin: 0 auto;
   overflow-y: auto;
-  padding: 40px 20px 72px;
+  padding: var(--space-10) var(--content-gutter) var(--space-24);
 }
 
 .heading {
   display: grid;
-  gap: 7px;
-  margin-bottom: 36px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
 }
 
 .heading h1 {
+  text-wrap: balance;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 600;
@@ -27,7 +28,7 @@
 }
 
 .section + .section {
-  margin-top: 30px;
+  margin-top: var(--space-10);
 }
 
 .sectionActions {
@@ -38,7 +39,7 @@
 }
 
 .rows {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
 
@@ -50,7 +51,7 @@
   justify-content: space-between;
   gap: var(--space-3) var(--space-8);
   border-bottom: 1px solid var(--border);
-  padding: 10px 0;
+  padding: var(--space-3) 0;
   scroll-margin-top: var(--space-8);
 }
 
@@ -65,7 +66,7 @@
   display: grid;
   min-width: 180px;
   flex: 1;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .rowText h3,
@@ -88,16 +89,16 @@
 }
 
 .advanced {
-  padding: 6px 0 20px;
+  padding: var(--space-2) 0 var(--space-6);
 }
 
 .diagnostics {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px 28px;
+  gap: var(--space-5) var(--space-8);
   margin: 0;
   border-radius: var(--radius-panel);
-  padding: 18px;
+  padding: var(--space-5);
   background: var(--surface-muted);
 }
 
@@ -118,7 +119,7 @@
   align-items: center;
   gap: var(--space-3) var(--space-8);
   border-bottom: 1px solid var(--border);
-  padding: 20px 0;
+  padding: var(--space-6) 0;
 }
 
 .permissionText {
@@ -139,12 +140,12 @@
 .feedback {
   grid-column: 1 / -1;
   border-radius: var(--radius-control);
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   background: var(--surface-muted);
 }
 
 .note {
-  padding-top: 18px;
+  padding-top: var(--space-5);
 }
 
 .help {
@@ -170,23 +171,23 @@
 }
 
 .embedded .diagnostics {
-  gap: 14px;
-  padding: 14px;
+  gap: var(--space-3);
+  padding: var(--space-3);
 }
 
 @media (max-width: 959px) {
   .view {
-    padding-top: 28px;
+    padding-top: var(--space-8);
   }
 }
 
 @media (max-width: 640px) {
   .view {
-    padding-inline: 18px;
+    padding-inline: var(--space-5);
   }
 
   .row {
-    gap: 14px;
+    gap: var(--space-3);
   }
 
   .diagnostics,

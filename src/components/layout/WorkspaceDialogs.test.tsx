@@ -34,8 +34,8 @@ it("keeps reload open after failure or a duplicate and closes after successful r
   const reload = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("Reload failed"));
   window.desktop = { diagnostics: { reload } } as unknown as DesktopApi;
   render(<Harness />);
-  fireEvent.click(screen.getByRole("button", { name: "Reload" }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Reload workspace" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Reload workspace" })).toBeTruthy());
   expect(screen.getByRole("alertdialog")).toBeTruthy();
   let finish!: () => void;
   reload.mockImplementationOnce(
@@ -44,7 +44,7 @@ it("keeps reload open after failure or a duplicate and closes after successful r
         finish = resolve;
       }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reload workspace" }));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Reloading…" }));
   });

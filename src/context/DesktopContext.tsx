@@ -83,7 +83,10 @@ function DesktopState({ children }: { children: ReactNode }) {
         setStatus("ready");
       })
       .catch((error: unknown) => {
-        if (active) setStatus(error instanceof Error ? error : new Error("Unable to initialize the desktop bridge."));
+        if (active)
+          setStatus(
+            error instanceof Error ? error : new Error("The window could not connect to the app. Restart the app."),
+          );
       });
     return () => {
       active = false;

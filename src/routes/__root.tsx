@@ -6,7 +6,7 @@ import { APP_ROUTES, restoreRoute } from "@/shared/routes";
 import { notify } from "@/utils/notify";
 
 import { useDirtyRegistry, useDirtySources } from "../context/DirtyStateContext";
-import { useOptionalScratchpadActions } from "../context/ScratchpadContext";
+import { SAVE_IN_PROGRESS, useOptionalScratchpadActions } from "../context/ScratchpadContext";
 import BaseLayout from "../layouts/BaseLayout";
 import { shouldBlockNavigation } from "./navigation-policy";
 
@@ -39,7 +39,8 @@ function Root() {
           element.tabIndex = -1;
           element.focus({ preventScroll: true });
           element.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            // Follows the in-app Motion setting, which already folds in the system preference.
+            behavior: document.documentElement.dataset.reducedMotion === "true" ? "instant" : "smooth",
           });
         });
       });
@@ -56,11 +57,11 @@ function Root() {
             .setSession({
               route: restoreRoute(router.state.location.pathname),
             })
-            .catch(() => notify.error("Unable to save window navigation."));
+            .catch(() => notify.error("Unable to remember this window's page. It reopens on the workspace next time."));
         });
         await window.desktop.deepLinks.ready();
       })
-      .catch(() => notify.error("Unable to restore window session."));
+      .catch(() => notify.error("Unable to reopen this window's last page. Continue from the workspace."));
     return () => {
       active = false;
       unsubscribe();
@@ -76,9 +77,13 @@ function Root() {
       <ConfirmDialog
         open={blocker.status === "blocked"}
         title="Leave with unsaved changes?"
-        description={`Save or clear ${sources.join(", ")} first, or continue and discard those changes.`}
+        description={
+          sources.includes(SAVE_IN_PROGRESS)
+            ? "A document save is still in progress. Stay here until it finishes, or leave and discard your changes."
+            : "This window has unsaved changes. Stay here to save them, or leave and discard them."
+        }
         cancelLabel="Stay here"
-        confirmLabel="Discard and continue"
+        confirmLabel="Discard changes and leave"
         destructive
         onCancel={() => {
           if (blocker.status === "blocked") blocker.reset();

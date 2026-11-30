@@ -21,25 +21,23 @@ export default function UpdateSettings(): ReactElement | null {
     <SettingsSection title="Updates">
       <SettingRow
         settingId="automatic-checks"
-        title="Automatic checks"
+        title="Automatic update checks"
         description="Look for new releases when the app starts."
       >
         <Switch
           aria-label="Automatic update checks"
-          disabled={busy}
           checked={preferences.checkForUpdatesAutomatically}
-          onCheckedChange={(checked) =>
-            void run("updates", () => updatePreferences({ checkForUpdatesAutomatically: checked }))
-          }
+          onCheckedChange={(checked) => {
+            if (!busy) void run("updates", () => updatePreferences({ checkForUpdatesAutomatically: checked }));
+          }}
         />
       </SettingRow>
       <SettingRow settingId="software-update" title="Software update" description={updateDescription(updateState)}>
         <Button
           size="sm"
           variant="secondary"
-          disabled={
-            busy || checkAction.isRunning || updateState.status === "checking" || updateState.status === "downloading"
-          }
+          loading={busy || checkAction.isRunning || updateState.status === "checking"}
+          disabled={updateState.status === "downloading"}
           onClick={() =>
             updateState.status === "ready"
               ? void run("restart", () => window.desktop.updates.restart())

@@ -26,6 +26,8 @@ import styles from "./HomePage.module.css";
 
 export default function HomePage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [titleError, setTitleError] = useState("");
+  const [contentError, setContentError] = useState("");
   const tasks = useTasks();
   const { appInfo } = useDesktop();
   const {
@@ -62,7 +64,7 @@ export default function HomePage() {
         try {
           return await action();
         } catch (caught) {
-          throw caught instanceof Error ? caught : new Error("Unable to complete this action.");
+          throw caught instanceof Error ? caught : new Error("Unable to complete that action. Try again.");
         }
       },
       {
@@ -100,14 +102,15 @@ export default function HomePage() {
       </header>
       {error ? <Alert tone="danger" title={error.message} className={styles.error} /> : null}
       <div className={styles.grid}>
-        <DemoPanel title="Saved documents" description="Write a note, import text, or export a file.">
+        <DemoPanel title="Saved documents" description="Write a document, import one, or export it to a file.">
           <div className={dashboard.actions}>
             <SelectMenu
               data-id="saved-documents-select"
               label="Saved documents"
               value={document?.id ?? ""}
-              disabled={busy}
-              onValueChange={(value) => void selectDocument(value || null)}
+              onValueChange={(value) => {
+                if (!busy) void selectDocument(value || null);
+              }}
               options={[
                 { value: "", label: "New document" },
                 ...(document && !documents.some((item) => item.id === document.id)
@@ -116,7 +119,7 @@ export default function HomePage() {
                 ...documents.map((item) => ({ value: item.id, label: item.title })),
               ]}
             />
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void selectDocument(null)}>
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => void selectDocument(null)}>
               New
             </Button>
             <Button size="sm" variant="secondary" disabled={busy || !document} onClick={() => setDeleteOpen(true)}>
@@ -124,40 +127,47 @@ export default function HomePage() {
             </Button>
           </div>
           {hasMore && (
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void loadMore()}>
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => void loadMore()}>
               Load more documents
             </Button>
           )}
           <div className={styles.editor}>
+            {/* Read-only rather than disabled while a save runs, so the field keeps keyboard focus. */}
             <Input
               id="document-title"
-              label="Document title"
-              aria-label="Document title"
+              label="Title"
+              description="Up to 255 characters"
+              error={titleError || undefined}
               value={title}
-              disabled={busy}
+              readOnly={busy}
               onChange={(event) => {
-                if (textWithinLimits(event.target.value, true)) setTitle(event.target.value);
-                else notify.error("Title is over the 255-character limit.");
+                if (textWithinLimits(event.target.value, true)) {
+                  setTitle(event.target.value);
+                  setTitleError("");
+                } else setTitleError("Shorten the title to 255 characters or fewer.");
               }}
             />
             <Textarea
-              label="Draft"
-              aria-label="Scratchpad draft"
+              label="Content"
+              description="Up to 10,000 characters (40 KB)"
+              error={contentError || undefined}
               aria-describedby="draft-storage-hint"
-              disabled={busy}
+              readOnly={busy}
               className={styles.draft}
               value={draft}
               rows={6}
-              placeholder="Write a document"
+              placeholder="Start writing"
               onChange={(event) => {
-                if (textWithinLimits(event.target.value)) setDraft(event.target.value);
-                else notify.error("Text is over the 10,000-character or 40 KB limit.");
+                if (textWithinLimits(event.target.value)) {
+                  setDraft(event.target.value);
+                  setContentError("");
+                } else setContentError("Shorten the content to 10,000 characters (40 KB) or fewer.");
               }}
             />
           </div>
           {listError && (
             <Alert tone="warning" title={listError} className={styles.alert}>
-              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void refreshDocuments()}>
+              <Button size="sm" variant="secondary" loading={busy} onClick={() => void refreshDocuments()}>
                 Retry list
               </Button>
             </Alert>
@@ -169,10 +179,10 @@ export default function HomePage() {
               className={styles.alert}
             >
               <span className={dashboard.actions}>
-                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void reloadSaved()}>
+                <Button size="sm" variant="secondary" loading={busy} onClick={() => void reloadSaved()}>
                   Reload saved version
                 </Button>
-                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void saveAsNew()}>
+                <Button size="sm" variant="secondary" loading={busy} onClick={() => void saveAsNew()}>
                   Save as a new document
                 </Button>
               </span>
@@ -193,7 +203,8 @@ export default function HomePage() {
           <div className={dashboard.actions}>
             <Button
               size="sm"
-              disabled={busy || (!dirty && Boolean(document))}
+              loading={busy}
+              disabled={!busy && !dirty && Boolean(document)}
               onClick={() => {
                 void saveDraft();
               }}
@@ -201,10 +212,10 @@ export default function HomePage() {
               Save document
             </Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void importText()}>
-              Import text…
+              Import document…
             </Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void exportText()}>
-              Export text…
+              Export document…
             </Button>
           </div>
           {dirty && (
@@ -231,7 +242,7 @@ export default function HomePage() {
         </DemoPanel>
         <DemoPanel
           title="Sharing & app information"
-          description="Preview your draft and completed hashes before copying a summary."
+          description="Preview your document and completed hashes before copying a summary."
         >
           <div className={dashboard.actions}>
             {commandButton("share")}

@@ -84,7 +84,7 @@ describe("shell keyboard focus", () => {
     render(<BaseLayout>Workspace</BaseLayout>);
     fireEvent.click(screen.getByRole("button", { name: "Open sidebar" }));
     expect(document.querySelector("[data-main-frame]")?.hasAttribute("inert")).toBe(true);
-    const menuTrigger = screen.getByRole("button", { name: "Open app menu" });
+    const menuTrigger = screen.getByRole("button", { name: "Test app menu" });
     menuTrigger.focus();
     await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     fireEvent.keyDown(menuTrigger, { key: "Escape" });

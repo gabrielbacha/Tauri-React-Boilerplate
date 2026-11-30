@@ -29,13 +29,14 @@ export default function AppearanceSettings(): ReactElement | null {
         <Switch
           aria-label="Restore previous windows on startup"
           checked={preferences.restoreWindows}
-          disabled={busy}
-          onCheckedChange={(checked) => void run("restore", () => updatePreferences({ restoreWindows: checked }))}
+          onCheckedChange={(checked) => {
+            if (!busy) void run("restore", () => updatePreferences({ restoreWindows: checked }));
+          }}
         />
       </SettingRow>
       <SettingRow settingId="theme" title="Theme" description="Choose how the app looks on this device.">
         <SegmentedControl
-          label="Appearance"
+          label="Theme"
           options={themes}
           value={preferences.theme}
           onValueChange={(theme) => {
@@ -52,8 +53,9 @@ export default function AppearanceSettings(): ReactElement | null {
           data-id="interface-size-select"
           label="Interface size"
           value={String(interfacePreferences.zoom)}
-          disabled={busy}
-          onValueChange={(value) => void run("interface", async () => setInterfacePreferences({ zoom: Number(value) }))}
+          onValueChange={(value) => {
+            if (!busy) void run("interface", async () => setInterfacePreferences({ zoom: Number(value) }));
+          }}
           options={ZOOM_LEVELS.map((zoom) => ({
             value: String(zoom),
             label: `${Math.round(zoom * 100)}%${zoom === 1 ? " (default)" : ""}`,
@@ -69,8 +71,9 @@ export default function AppearanceSettings(): ReactElement | null {
           data-id="motion-select"
           label="Motion"
           value={interfacePreferences.motion}
-          disabled={busy}
-          onValueChange={(motion) => void run("interface", async () => setInterfacePreferences({ motion }))}
+          onValueChange={(motion) => {
+            if (!busy) void run("interface", async () => setInterfacePreferences({ motion }));
+          }}
           options={[
             { value: "system", label: "Follow system" },
             { value: "reduced", label: "Reduced" },

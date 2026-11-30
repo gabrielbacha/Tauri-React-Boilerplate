@@ -43,7 +43,7 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
   const act = async (action: () => Promise<unknown>): Promise<void> => {
     await runAction(task.id, action, {
       onError: () => {
-        notify.error("That task action could not be completed.");
+        notify.error("Unable to update that task. Try again.");
       },
     });
   };
@@ -65,7 +65,7 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
       <div className={styles.body}>
         <div className={styles.top}>
           <div className={styles.text}>
-            <h2 title={name}>{name}</h2>
+            <h3>{name}</h3>
             <p>
               {task.message}
               {task.result ? ` · ${formatBytes(task.result.size)}` : ""}
@@ -139,8 +139,8 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
               value={expected}
               onChange={(event) => setExpected(event.target.value)}
               maxLength={256}
+              description={comparison}
             />
-            <p role="status">{comparison}</p>
           </div>
         ) : null}
       </div>

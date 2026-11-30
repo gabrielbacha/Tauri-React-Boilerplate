@@ -30,7 +30,7 @@ export function useSidebarPreference(saved: boolean, persist: (collapsed: boolea
     } catch {
       desired.current = confirmed.current;
       setCollapsed(confirmed.current);
-      notify.error("Unable to save the sidebar preference.");
+      notify.error("Unable to save the sidebar setting. Try again.");
     } finally {
       saving.current = false;
     }

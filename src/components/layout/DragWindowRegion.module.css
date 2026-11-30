@@ -37,6 +37,6 @@
 }
 
 .button[data-danger="true"]:hover {
-  background: oklch(58% 0.21 27);
-  color: white;
+  background: var(--caption-close-hover);
+  color: var(--neutral-0);
 }

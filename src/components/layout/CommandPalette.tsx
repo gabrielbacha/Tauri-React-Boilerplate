@@ -60,7 +60,7 @@ export default function CommandPalette({
               window.setTimeout(() => {
                 void Promise.resolve()
                   .then(() => command.run())
-                  .catch(() => notify.error("Unable to run that command."));
+                  .catch(() => notify.error("Unable to run that command. Try again."));
               }, 0);
           }}
         >
@@ -80,7 +80,7 @@ export default function CommandPalette({
               aria-controls="command-results"
               aria-activedescendant={selected ? `command-${selected.id}` : undefined}
               value={query}
-              placeholder="Search commands…"
+              placeholder="Search commands"
               onChange={(event) => {
                 setQuery(event.target.value);
                 setIndex(0);
@@ -101,6 +101,9 @@ export default function CommandPalette({
               }}
             />
           </div>
+          <p role="status" className="visually-hidden">
+            {query ? (results.length ? `${results.length} matching commands` : "No matching commands") : ""}
+          </p>
           <div id="command-results" role="listbox" aria-label="Commands" className={styles.results}>
             {results.map((command) => (
               <button
@@ -117,11 +120,7 @@ export default function CommandPalette({
                 {command.shortcut ? <kbd>{command.shortcut}</kbd> : null}
               </button>
             ))}
-            {!results.length ? (
-              <p className={styles.empty} role="status">
-                No matching commands
-              </p>
-            ) : null}
+            {!results.length ? <p className={styles.empty}>No matching commands</p> : null}
           </div>
           <div className={styles.footer}>
             ↑↓ Navigate <span>↵ Run</span>

@@ -107,8 +107,9 @@ const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 const DEBUG_PANEL_SIDE_KEY = "debug-panel-side";
 const DEBUG_PANEL_TAB_KEY = "debug-panel-tab";
 const DEBUG_PANEL_ATTACH_KEY = "debug-panel-attach";
-const SIDE_PANEL_WIDTH = 480;
-const BOTTOM_PANEL_HEIGHT = 360;
+// Capped so the panel never covers most of a narrow or zoomed window.
+const SIDE_PANEL_WIDTH = "min(480px, 60vw)";
+const BOTTOM_PANEL_HEIGHT = "min(360px, 50dvh)";
 function isDebugPanelSide(value: string): value is DebugPanelSide {
   return value === "left" || value === "right" || value === "bottom";
 }
@@ -753,15 +754,15 @@ export function DebugPanel() {
 
     if (open && attached) {
       if (panelSide === "left") {
-        mainElement.style.paddingLeft = `${SIDE_PANEL_WIDTH}px`;
+        mainElement.style.paddingLeft = SIDE_PANEL_WIDTH;
       }
 
       if (panelSide === "right") {
-        mainElement.style.paddingRight = `${SIDE_PANEL_WIDTH}px`;
+        mainElement.style.paddingRight = SIDE_PANEL_WIDTH;
       }
 
       if (panelSide === "bottom") {
-        mainElement.style.paddingBottom = `${BOTTOM_PANEL_HEIGHT}px`;
+        mainElement.style.paddingBottom = BOTTOM_PANEL_HEIGHT;
       }
     }
 
@@ -1188,7 +1189,7 @@ export function DebugPanel() {
         <div
           className={styles.panel}
           data-side={panelSide}
-          style={panelSide === "bottom" ? { height: `${BOTTOM_PANEL_HEIGHT}px` } : { width: `${SIDE_PANEL_WIDTH}px` }}
+          style={panelSide === "bottom" ? { height: BOTTOM_PANEL_HEIGHT } : { width: SIDE_PANEL_WIDTH }}
         >
           {panelContent}
         </div>

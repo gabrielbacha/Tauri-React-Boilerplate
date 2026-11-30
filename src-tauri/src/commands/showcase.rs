@@ -122,7 +122,7 @@ pub async fn documents_open_text(
     window: Window,
 ) -> AppResult<Option<TextDocument>> {
     caller(&state, &window)?;
-    let Some(path) = dialogs::pick_file(&app, &window, "Import text", Some(TEXT_FILTER)).await else {
+    let Some(path) = dialogs::pick_file(&app, &window, "Import document", Some(TEXT_FILTER)).await else {
         return Ok(None);
     };
     tauri::async_runtime::spawn_blocking(move || documents::read_text_document(&path))
@@ -141,7 +141,8 @@ pub async fn documents_save_text(
 ) -> AppResult<Option<SavedText>> {
     caller(&state, &window)?;
     documents::validate_save_input(&input)?;
-    let Some(path) = dialogs::save_file(&app, &window, "Export text", &input.suggested_name, TEXT_FILTER).await else {
+    let Some(path) = dialogs::save_file(&app, &window, "Export document", &input.suggested_name, TEXT_FILTER).await
+    else {
         return Ok(None);
     };
     tauri::async_runtime::spawn_blocking(move || documents::write_text_document(&path, &input.content))

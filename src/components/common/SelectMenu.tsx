@@ -48,6 +48,7 @@ export function SelectMenu<Value extends string>({
   const searchable = searchableProp ?? options.length > SEARCH_THRESHOLD;
   const needle = query.trim().toLowerCase();
   const shown = needle ? options.filter((option) => option.label.toLowerCase().includes(needle)) : options;
+  const shownValue = displayValue ?? selected?.label ?? label;
   const choose = (option: SelectOption<Value>): void => {
     if (option.value !== value) onValueChange(option.value);
   };
@@ -64,7 +65,8 @@ export function SelectMenu<Value extends string>({
           type="button"
           className={`${arc.trigger} ${styles.trigger}`}
           data-id={dataId}
-          aria-label={label}
+          // The name carries the current value too, so it is heard and matches the visible text.
+          aria-label={shownValue === label ? label : `${label}: ${shownValue}`}
           disabled={disabled}
         >
           {icon ? (
@@ -72,7 +74,7 @@ export function SelectMenu<Value extends string>({
               {icon}
             </span>
           ) : null}
-          <span className={styles.value}>{displayValue ?? selected?.label ?? label}</span>
+          <span className={styles.value}>{shownValue}</span>
           <ChevronDown className={arc.chevron} aria-hidden="true" />
         </button>
       </MenuTrigger>

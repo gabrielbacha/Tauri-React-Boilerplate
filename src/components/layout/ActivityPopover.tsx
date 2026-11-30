@@ -34,7 +34,7 @@ export default function ActivityPopover(): ReactElement {
         notify.info("Notification access was not enabled.");
       }
     } catch {
-      notify.error("Unable to request notification access.");
+      notify.error("Unable to request notification access. Try again in Settings, Permissions.");
     } finally {
       setRequestingNotifications(false);
     }
@@ -44,15 +44,15 @@ export default function ActivityPopover(): ReactElement {
     <Popover>
       <Hint label="Activity" side="bottom">
         <PopoverTrigger asChild>
-          <IconButton label="Activity">
+          <IconButton label={hasAttention ? "Activity, needs attention" : "Activity"}>
             <Bell aria-hidden="true" />
-            {hasAttention ? <span className={styles.dot} /> : null}
+            {hasAttention ? <span className={styles.dot} aria-hidden="true" /> : null}
           </IconButton>
         </PopoverTrigger>
       </Hint>
-      <PopoverContent align="end" side="bottom" className={styles.popover}>
+      <PopoverContent align="end" side="bottom" className={styles.popover} aria-labelledby="activity-heading">
         <div className={styles.heading}>
-          <h2>Activity</h2>
+          <h2 id="activity-heading">Activity</h2>
           <p>Background tasks and updates</p>
         </div>
         <ul className={styles.list}>

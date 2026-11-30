@@ -14,10 +14,11 @@
 .header {
   display: grid;
   gap: var(--space-1);
-  margin-bottom: 20px;
+  margin-bottom: var(--space-6);
 }
 
 .header h2 {
+  text-wrap: balance;
   font-size: var(--text-lg);
   font-weight: 600;
 }

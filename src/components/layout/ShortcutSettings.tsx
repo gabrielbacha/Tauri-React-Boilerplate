@@ -15,6 +15,7 @@ import { useDesktop } from "../../context/DesktopContext";
 import { Alert } from "../arc/alert/alert";
 import { Button } from "../arc/button/button";
 import { ShortcutKbd } from "../arc/shortcut-recorder/shortcut-recorder";
+import { ConfirmDialog } from "../common/ConfirmDialog";
 
 import arcInput from "../arc/input/input.module.css";
 import styles from "./ShortcutSettings.module.css";
@@ -26,13 +27,20 @@ export default function ShortcutSettings() {
   const [candidate, setCandidate] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const alive = useRef(true);
   const busy = useRef(false);
   const attempt = useRef(0);
   const returnFocus = useRef<CommandId | null>(null);
   const buttons = useRef<Partial<Record<CommandId, HTMLButtonElement | null>>>({});
+  const cancelButton = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    if (!recording && returnFocus.current) {
+    // The binding button unmounts while recording, so focus moves to Cancel instead of falling to the page.
+    if (recording) {
+      cancelButton.current?.focus();
+      return;
+    }
+    if (returnFocus.current) {
       buttons.current[returnFocus.current]?.focus();
       returnFocus.current = null;
     }
@@ -118,7 +126,7 @@ export default function ShortcutSettings() {
       await action();
       if (alive.current) stop();
     } catch (caught) {
-      if (alive.current) setError(errorMessage(caught, "Unable to save shortcut."));
+      if (alive.current) setError(errorMessage(caught, "Unable to save the shortcut. Try again."));
     } finally {
       busy.current = false;
       if (alive.current) setSaving(false);
@@ -136,17 +144,12 @@ export default function ShortcutSettings() {
         <input
           className={arcInput.input}
           aria-label="Search keyboard shortcuts"
-          placeholder="Search actions or keys…"
+          placeholder="Search actions or keys"
           value={query}
           disabled={!!recording}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={saving || !!recording}
-          onClick={() => void save(() => window.desktop.shortcuts.reset())}
-        >
+        <Button variant="secondary" size="sm" disabled={!!recording} onClick={() => setConfirmReset(true)}>
           Reset all shortcuts
         </Button>
       </div>
@@ -162,7 +165,9 @@ export default function ShortcutSettings() {
           </div>
           {recording === id ? (
             <div className={styles.edit}>
-              <span role="status">{candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}</span>
+              <span role="status" aria-atomic="true">
+                {candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}
+              </span>
               <Button
                 size="sm"
                 disabled={!candidate || saving}
@@ -170,7 +175,7 @@ export default function ShortcutSettings() {
               >
                 Save shortcut
               </Button>
-              <Button size="sm" variant="ghost" disabled={saving} onClick={stop}>
+              <Button size="sm" variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
                 Cancel
               </Button>
             </div>
@@ -184,7 +189,7 @@ export default function ShortcutSettings() {
                 ref={(element) => {
                   buttons.current[id] = element;
                 }}
-                aria-label={`Edit ${COMMANDS[id].label} shortcut`}
+                aria-label={`${COMMANDS[id].label}: ${bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Unassigned"}. Edit shortcut`}
                 onClick={() => void edit(id)}
               >
                 <ShortcutKbd size="sm">
@@ -211,7 +216,25 @@ export default function ShortcutSettings() {
           )}
         </div>
       ))}
-      {!ids.length ? <p role="status">No matching shortcuts.</p> : null}
+      <p role="status" className={ids.length ? "visually-hidden" : undefined}>
+        {ids.length ? "" : "No matching shortcuts."}
+      </p>
+      <ConfirmDialog
+        id="reset-shortcuts-dialog"
+        open={confirmReset}
+        title="Reset all shortcuts?"
+        description="Your custom shortcuts will be removed and every action goes back to its default keys."
+        confirmLabel="Reset shortcuts"
+        destructive
+        busy={saving}
+        busyLabel="Resetting…"
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() =>
+          void save(() => window.desktop.shortcuts.reset()).then(() => {
+            if (alive.current) setConfirmReset(false);
+          })
+        }
+      />
     </section>
   );
 }

@@ -15,7 +15,8 @@ export function connectNotifications(next: Show): () => void {
 }
 
 function send(type: "success" | "info" | "error", title: string): void {
-  const options: ToastOptions = { type, title };
+  // Errors stay until dismissed: they say what to do next, and a timer could take them away mid-read.
+  const options: ToastOptions = type === "error" ? { type, title, duration: Infinity } : { type, title };
   if (show) show(options);
   else waiting.push(options);
 }

@@ -1,7 +1,7 @@
 /* The development-only debug panel: a dense, docked inspector drawn with Arc tokens. */
 
 .panel {
-  --debug-text-meta: calc(var(--text-xs) - 0.0625rem);
+  --debug-text-meta: var(--text-xs);
   position: fixed;
   z-index: 50;
   display: flex;
@@ -76,7 +76,7 @@ button.compactIcon {
   width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   flex-basis: var(--control-height-sm);
-  border-radius: calc(var(--radius-control) * 0.7);
+  border-radius: var(--radius-control);
 }
 
 button.compactIcon svg {
@@ -168,7 +168,7 @@ button.compactIcon svg {
   flex: none;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius-panel) * 0.5);
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -187,7 +187,7 @@ button.compactIcon svg {
   margin-top: 2px;
   color: var(--text-muted);
   font-size: var(--debug-text-meta);
-  line-height: 1rem;
+  line-height: 1.35;
 }
 
 .sectionBody {
@@ -205,7 +205,7 @@ button.compactIcon svg {
   display: grid;
   margin: 0;
   font-size: var(--debug-text-meta);
-  line-height: 1.25rem;
+  line-height: 1.5;
 }
 
 .keyValueRow {
@@ -264,7 +264,7 @@ button.compactIcon svg {
 .entry {
   position: relative;
   border: 1px solid var(--border-subtle);
-  border-radius: calc(var(--radius-control) * 0.5);
+  border-radius: var(--radius-control);
   background: var(--surface-raised);
   padding: 10px;
 }
@@ -291,18 +291,18 @@ button.compactIcon svg {
 
 .meta {
   color: var(--text-muted);
-  font-size: calc(var(--debug-text-meta) - 0.0625rem);
+  font-size: var(--debug-text-meta);
 }
 
 .code {
   margin: 6px 0 0;
   overflow-x: auto;
-  border-radius: calc(var(--radius-control) * 0.5);
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
   padding: var(--space-2);
   font-family: var(--font-mono);
-  font-size: calc(var(--debug-text-meta) - 0.0625rem);
-  line-height: 1rem;
+  font-size: var(--debug-text-meta);
+  line-height: 1.35;
   overflow-wrap: break-word;
   white-space: pre-wrap;
 }
@@ -326,18 +326,17 @@ button.compactIcon svg {
 
 .logTarget {
   min-width: 0;
-  overflow: hidden;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: calc(var(--debug-text-meta) - 0.0625rem);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--debug-text-meta);
+  overflow-wrap: anywhere;
 }
 
 .logTime {
   flex: none;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  font-size: calc(var(--debug-text-meta) - 0.0625rem);
+  font-size: var(--debug-text-meta);
   text-align: right;
 }
 
