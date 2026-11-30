@@ -74,6 +74,23 @@
 }
 
 /* Only the details toggle stays anchored when the panel resizes the workspace. */
+/* A page's second header row (tabs, filters, search). Filled, it takes over the header's bottom rule. */
+.below {
+  flex: 0 0 auto;
+}
+
+.below:not(:empty) {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.main:has(> .below:not(:empty)) > header {
+  border-bottom-color: transparent;
+}
+
+.detailsToggle[hidden] {
+  display: none;
+}
+
 .detailsToggle {
   position: fixed;
   top: var(--shell-inset);

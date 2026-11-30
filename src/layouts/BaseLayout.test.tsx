@@ -21,12 +21,14 @@ function BaseLayout({ children }: { children: ReactNode }) {
 const state = vi.hoisted(() => ({
   collapsed: false,
   pathname: "/",
+  navigate: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined),
   update: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: state.pathname, search: {} }),
-  useRouter: () => ({ navigate: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined) }),
+  useRouter: () => ({ navigate: state.navigate }),
+  useNavigate: () => state.navigate,
 }));
 vi.mock("../context/DesktopContext", () => ({
   useDesktop: () => ({
@@ -53,6 +55,7 @@ beforeEach(() => {
   state.collapsed = false;
   state.pathname = "/";
   state.update.mockClear();
+  state.navigate.mockClear();
   vi.stubGlobal("matchMedia", () => ({
     matches: false,
     addEventListener: vi.fn<() => void>(),
@@ -138,4 +141,37 @@ it("opens settings navigation independently and restores the saved workspace col
   state.pathname = "/";
   rerender(<BaseLayout>Page</BaseLayout>);
   expect(screen.getByRole("button", { name: "Open sidebar" })).toBeTruthy();
+});
+
+describe("Northstar demo", () => {
+  it("offers the demo in the workspace sidebar in development builds", () => {
+    render(<BaseLayout>Workspace</BaseLayout>);
+    fireEvent.click(screen.getByRole("button", { name: "Northstar demo" }));
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/demo/$page", params: { page: "overview" } });
+  });
+
+  it("swaps in the demo sidebar and drops the app's header actions", async () => {
+    state.pathname = "/demo/customers";
+    render(<BaseLayout>Page</BaseLayout>);
+    const nav = await screen.findByRole("navigation", { name: "Demo navigation" });
+    expect(
+      within(nav)
+        .getByRole("button", { name: /Customers/ })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(screen.getByRole("banner").textContent).toContain("Customers");
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open details" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Test app menu" })).toBeNull();
+  });
+
+  it("returns to the app from the workspace menu", async () => {
+    state.pathname = "/demo/overview";
+    render(<BaseLayout>Page</BaseLayout>);
+    const workspace = await screen.findByRole("button", { name: /Northstar/ });
+    fireEvent.keyDown(workspace, { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Back to app" }));
+    await waitFor(() => expect(state.navigate).toHaveBeenCalledWith({ to: "/" }));
+  });
 });

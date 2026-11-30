@@ -2,14 +2,15 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import styles from "./NavItem.module.css";
 
-/** A sidebar row: an icon and a label, highlighted when it is the current page or section. */
+/** A sidebar row: an icon, a label and an optional count, highlighted when it is the current page or section. */
 export default function NavItem({
   icon,
+  trailing,
   active = false,
   children,
   className,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: ReactNode; active?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: ReactNode; trailing?: ReactNode; active?: boolean }) {
   return (
     <button
       type="button"
@@ -24,6 +25,7 @@ export default function NavItem({
         </span>
       ) : null}
       <span className={styles.label}>{children}</span>
+      {trailing === undefined ? null : <span className={styles.trailing}>{trailing}</span>}
     </button>
   );
 }

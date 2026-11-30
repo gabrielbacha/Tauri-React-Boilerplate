@@ -1,5 +1,7 @@
-import { createRoute } from "@tanstack/react-router";
+import { createRoute, redirect } from "@tanstack/react-router";
 
+import { isDemoSlug } from "@/demo/demo-route";
+import { DEMO_PAGE_MODULES } from "@/demo/lazy";
 import { SHOWCASE_ENABLED } from "@/shared/features";
 import { APP_ROUTES } from "@/shared/routes";
 
@@ -35,4 +37,23 @@ const SettingsRoute = createRoute({
   ),
 });
 
-export const rootTree = RootRoute.addChildren([HomeRoute, SettingsRoute]);
+// The Northstar demo, in development builds only: a release build has no page modules and sends the route home.
+const DemoRoute = createRoute({
+  getParentRoute: () => RootRoute,
+  path: "/demo/$page",
+  beforeLoad: ({ params }) => {
+    if (!DEMO_PAGE_MODULES) throw redirect({ to: "/" });
+    if (!isDemoSlug(params.page)) throw redirect({ to: "/demo/$page", params: { page: "overview" } });
+  },
+  component: function DemoPage() {
+    const { page } = DemoRoute.useParams();
+    const Page = DEMO_PAGE_MODULES && isDemoSlug(page) ? DEMO_PAGE_MODULES[page].Component : null;
+    return Page ? (
+      <DeferredSurface>
+        <Page />
+      </DeferredSurface>
+    ) : null;
+  },
+});
+
+export const rootTree = RootRoute.addChildren([HomeRoute, SettingsRoute, DemoRoute]);
