@@ -2,8 +2,10 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.mjs";
 import Settings from "lucide-react/dist/esm/icons/settings.mjs";
 import Shapes from "lucide-react/dist/esm/icons/shapes.mjs";
+import Sparkles from "lucide-react/dist/esm/icons/sparkles.mjs";
 import type { ReactNode } from "react";
 
+import { DEMO_ENABLED, DEMO_LABEL } from "@/demo/demo-route";
 import { PLAYGROUND_LABEL, PLAYGROUND_PATH } from "@/playground/playground-route";
 import { PRODUCT_NAME } from "@/shared/bindings";
 import { APP_ROUTES } from "@/shared/routes";
@@ -28,7 +30,10 @@ interface SidebarProps {
   actions: Record<WorkspaceActionId, WorkspaceAction>;
   onAbout: () => void;
   onShortcuts: () => void;
-  settingsContent?: ReactNode;
+  /** Replaces the app row, search and navigation, as the settings and demo pages do. */
+  content?: ReactNode;
+  /** Replaces the account menu at the foot; `null` leaves the foot empty. */
+  footer?: ReactNode;
 }
 
 export default function Sidebar({
@@ -39,7 +44,8 @@ export default function Sidebar({
   actions,
   onAbout,
   onShortcuts,
-  settingsContent,
+  content,
+  footer,
   chrome,
   resizeHandle,
 }: SidebarProps) {
@@ -66,7 +72,7 @@ export default function Sidebar({
           {chrome}
         </div>
         <div className={styles.inner}>
-          {settingsContent ?? (
+          {content ?? (
             <>
               <div className={styles.header}>
                 <img className={styles.mark} src={appMark} alt="" width={24} height={24} />
@@ -105,11 +111,19 @@ export default function Sidebar({
                     {PLAYGROUND_LABEL}
                   </NavItem>
                 )}
+                {DEMO_ENABLED && (
+                  <NavItem
+                    icon={<Sparkles />}
+                    onClick={() => void navigate({ to: "/demo/$page", params: { page: "overview" } })}
+                  >
+                    {DEMO_LABEL}
+                  </NavItem>
+                )}
               </nav>
             </>
           )}
 
-          <AppMenu actions={actions} onAbout={onAbout} onShortcuts={onShortcuts} />
+          {footer === undefined ? <AppMenu actions={actions} onAbout={onAbout} onShortcuts={onShortcuts} /> : footer}
         </div>
       </aside>
     </div>

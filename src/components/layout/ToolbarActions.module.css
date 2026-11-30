@@ -29,6 +29,11 @@
   padding-right: calc(var(--space-5) + var(--caption-controls-width));
 }
 
+/* No details toggle on these pages, so the right edge only clears the window controls. */
+.toolbar[data-page-controls="true"] {
+  padding-right: calc(var(--space-4) + var(--caption-controls-width));
+}
+
 .title {
   min-width: 0;
   overflow: hidden;

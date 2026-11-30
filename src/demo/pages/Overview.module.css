@@ -1,0 +1,49 @@
+.meter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter > span:last-child {
+  width: 30px;
+  text-align: right;
+}
+
+.events {
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  min-height: 52px;
+}
+
+.eventText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eventText strong {
+  font-weight: 500;
+}
+
+/* An event without a person, such as a declined card: a muted round icon the size of the avatars. */
+.system {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--shell-hover);
+  color: var(--text-secondary);
+}
+
+.system svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
+}

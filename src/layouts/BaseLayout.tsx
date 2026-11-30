@@ -2,7 +2,7 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
 import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
 import { m } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
 import { Hint } from "@/components/common/Hint";
@@ -13,9 +13,12 @@ import PanelResizeHandle from "@/components/layout/PanelResizeHandle";
 import SettingsNavigation from "@/components/layout/SettingsNavigation";
 import Sidebar from "@/components/layout/Sidebar";
 import ToolbarActions from "@/components/layout/ToolbarActions";
+import { ToolbarSlotTarget, ToolbarSlotsProvider } from "@/components/layout/ToolbarSlots";
 import WorkspaceDialogs from "@/components/layout/WorkspaceDialogs";
 import { CommandsContext } from "@/context/CommandsContext";
 import { useDesktop } from "@/context/DesktopContext";
+import { demoTitle, isDemoPath } from "@/demo/demo-route";
+import { DemoSidebar } from "@/demo/lazy";
 import { useCompactSidebar } from "@/hooks/useCompactSidebar";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useOverlayFocus } from "@/hooks/useOverlayFocus";
@@ -39,6 +42,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     await updatePreferences({ sidebarCollapsed });
   });
   const isSettings = location.pathname === APP_ROUTES.settings.path;
+  const isDemo = isDemoPath(location.pathname);
   const workspaceSidebar = useCompactSidebar(sidebarPreference.collapsed);
   const { narrow, setNarrowOverride } = workspaceSidebar;
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
@@ -143,11 +147,27 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     detailsTriggerRef.current?.focus();
   };
   const toggleLabel = collapsed ? "Open sidebar" : "Close sidebar";
-  const pageTitle = isSettings
-    ? CATEGORIES[validateSettingsSearch(location.search).section ?? DEFAULT_SETTINGS_CATEGORY].label
-    : import.meta.env.DEV && location.pathname === PLAYGROUND_PATH
-      ? PLAYGROUND_LABEL
-      : APP_ROUTES.home.label;
+  const pageTitle = isDemo
+    ? demoTitle(location.pathname)
+    : isSettings
+      ? CATEGORIES[validateSettingsSearch(location.search).section ?? DEFAULT_SETTINGS_CATEGORY].label
+      : import.meta.env.DEV && location.pathname === PLAYGROUND_PATH
+        ? PLAYGROUND_LABEL
+        : APP_ROUTES.home.label;
+  const demoSidebar =
+    isDemo && DemoSidebar ? (
+      <Suspense fallback={null}>
+        <DemoSidebar.Component
+          searchShortcut={shortcutLabel("commandPalette", platform === "macos")}
+          onSearch={() => void actions.commandPalette.run()}
+          onExit={() => void actions.workspace.run()}
+          onNavigate={() => {
+            preview.close();
+            if (narrow) setNarrowOverride(true);
+          }}
+        />
+      </Suspense>
+    ) : undefined;
   const sidebarToggle = (
     <Hint label={toggleLabel} shortcut={shortcutLabel("toggleSidebar", platform === "macos")} side="bottom">
       <IconButton
@@ -171,7 +191,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     </Hint>
   );
   return (
-    <>
+    <ToolbarSlotsProvider>
       <m.div
         id="app-shell"
         className={styles.shell}
@@ -224,15 +244,17 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             preview.close();
             executeCommand("shortcuts");
           }}
-          settingsContent={
-            isSettings ? (
+          footer={demoSidebar ? null : undefined}
+          content={
+            demoSidebar ??
+            (isSettings ? (
               <SettingsNavigation
                 onBack={() => void actions.workspace.run()}
                 onNavigate={() => {
                   if (narrow) setSettingsCollapsed(true);
                 }}
               />
-            ) : undefined
+            ) : undefined)
           }
           chrome={null}
           resizeHandle={
@@ -265,7 +287,9 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             packaged={appInfo?.packaged ?? false}
             leadingToggle={collapsed || narrow}
             detailsOpen={detailsOpen}
+            pageControls={isDemo}
           />
+          <ToolbarSlotTarget slot="below" className={styles.below} />
 
           <div className={styles.content}>
             <main id="main-content" inert={detailsOpen && detailsOverlay ? true : undefined}>
@@ -320,6 +344,6 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           runAction,
         }}
       />
-    </>
+    </ToolbarSlotsProvider>
   );
 }
