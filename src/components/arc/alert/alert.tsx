@@ -4,7 +4,7 @@ import { Check, Info as InfoCircle, TriangleAlert as WarningTriangle, CircleX as
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useIsPresent,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
@@ -49,7 +49,7 @@ const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motio
 /** Outgoing copies are hidden from assistive tech while they fade, so the live region reads only the current text. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
+  return <m.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
 }
 
 /** Follows its content height. After `morphKey` changes, the height springs from the old size to the new one and then returns to auto, so passive reflows (a resize, a font swap) follow instantly. It clips only while moving, so focus rings stay visible at rest. */
@@ -99,11 +99,11 @@ function HeightFrame({
     };
   }, [height, reduce]);
   return (
-    <motion.div ref={frame} className={className} style={{ height }}>
+    <m.div ref={frame} className={className} style={{ height }}>
       <div ref={content} className={styles.content}>
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -136,7 +136,7 @@ function AlertBox({
       role={tone === "danger" ? "alert" : "status"}
     >
       {/* A new tone morphs its icon in place; a newly shown alert gives the icon a small settle. */}
-      <motion.span
+      <m.span
         className={styles.icon}
         initial={animateIcon && !reduce ? iconIn : false}
         animate={shown}
@@ -154,7 +154,7 @@ function AlertBox({
             <Icon width={18} height={18} aria-hidden="true" />
           </Swap>
         </AnimatePresence>
-      </motion.span>
+      </m.span>
       {/* The copy column follows its content height, so longer or shorter messages never snap the alert. */}
       <HeightFrame className={styles.copy} reduce={reduce} morphKey={`${title}\n${hasDetails}\n${text ?? ""}`}>
         <strong className={styles.title}>
@@ -166,7 +166,7 @@ function AlertBox({
         </strong>
         <AnimatePresence mode="popLayout" initial={false}>
           {hasDetails && (
-            <motion.p key="details" className={styles.description} {...swap}>
+            <m.p key="details" className={styles.description} {...swap}>
               {text === null ? (
                 children
               ) : (
@@ -176,7 +176,7 @@ function AlertBox({
                   </Swap>
                 </AnimatePresence>
               )}
-            </motion.p>
+            </m.p>
           )}
         </AnimatePresence>
       </HeightFrame>
@@ -219,7 +219,7 @@ export function Alert({ open, onDismiss, ...props }: AlertProps) {
       }}
     >
       {isOpen && (
-        <motion.div
+        <m.div
           key="alert"
           className={styles.presence}
           initial={{ height: 0, opacity: 0 }}
@@ -231,7 +231,7 @@ export function Alert({ open, onDismiss, ...props }: AlertProps) {
           onAnimationComplete={() => setClip("")}
         >
           <AlertBox {...props} reduce={reduce} onDismiss={dismiss} animateIcon />
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

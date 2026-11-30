@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, MoreHorizontal, Trash2 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -92,11 +92,11 @@ export function ContextMenu({ children, items, label = "Context menu" }: Context
       setOpen(false);
     };
     document.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("scroll", closeOnViewportChange, true);
+    window.addEventListener("scroll", closeOnViewportChange, { capture: true, passive: true });
     window.addEventListener("resize", closeOnViewportChange);
     return () => {
       document.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("scroll", closeOnViewportChange, true);
+      window.removeEventListener("scroll", closeOnViewportChange, { capture: true });
       window.removeEventListener("resize", closeOnViewportChange);
     };
   }, [open, point.key]);
@@ -199,7 +199,7 @@ export function ContextMenu({ children, items, label = "Context menu" }: Context
         ? createPortal(
             <AnimatePresence>
               {open && (
-                <motion.div
+                <m.div
                   key={point.key}
                   ref={(node) => {
                     if (node) menuRef.current = node;
@@ -243,7 +243,7 @@ export function ContextMenu({ children, items, label = "Context menu" }: Context
                         }
                   }
                 >
-                  <motion.span
+                  <m.span
                     className={styles.highlight}
                     data-tone={highlight?.danger ? "danger" : undefined}
                     aria-hidden="true"
@@ -289,7 +289,7 @@ export function ContextMenu({ children, items, label = "Context menu" }: Context
                       <span>{item.label}</span>
                     </button>
                   ))}
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>,
             document.body,

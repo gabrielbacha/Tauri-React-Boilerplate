@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import type { HTMLMotionProps, MotionProps, Transition, Variants } from "motion/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
@@ -75,7 +75,7 @@ function Status({ text, reduced }: { text: string; reduced: boolean }) {
       <span className={styles.srOnly}>{text}</span>
       <span className={styles.roll} aria-hidden="true">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
+          <m.span
             key={text}
             className={styles.line}
             variants={lineMotion}
@@ -84,11 +84,11 @@ function Status({ text, reduced }: { text: string; reduced: boolean }) {
             exit={reduced ? undefined : "exit"}
           >
             {text.split(/(\s+)/).map((part, index) => (
-              <motion.span key={index} className={styles.word} custom={index / 2} variants={wordMotion}>
+              <m.span key={index} className={styles.word} custom={index / 2} variants={wordMotion}>
                 {part}
-              </motion.span>
+              </m.span>
             ))}
-          </motion.span>
+          </m.span>
         </AnimatePresence>
       </span>
     </span>
@@ -200,24 +200,24 @@ export function Card({
     avatar || meta || status || action ? (
       <div className={styles.footer}>
         {avatar || meta || status ? (
-          <motion.div className={styles.byline} {...shared("byline", side, "position")}>
+          <m.div className={styles.byline} {...shared("byline", side, "position")}>
             {avatar ? <span className={styles.avatar}>{avatar}</span> : null}
             <span className={styles.bylineText}>
               {meta ? <span className={styles.meta}>{meta}</span> : null}
               {status ? <Status text={status} reduced={reduced} /> : null}
             </span>
-          </motion.div>
+          </m.div>
         ) : null}
         {action ? (
-          <motion.div className={styles.action} {...shared("action", side, "position")}>
+          <m.div className={styles.action} {...shared("action", side, "position")}>
             {action}
-          </motion.div>
+          </m.div>
         ) : null}
       </div>
     ) : null;
 
   const card = (
-    <motion.article
+    <m.article
       {...(props as HTMLMotionProps<"article">)}
       ref={cardRef}
       className={[styles.card, className].filter(Boolean).join(" ")}
@@ -230,19 +230,19 @@ export function Card({
       transition={{ default: spring.snappy, layout: settle }}
     >
       {media ? (
-        <motion.div className={styles.media} {...shared("media", "card")}>
-          <motion.div
+        <m.div className={styles.media} {...shared("media", "card")}>
+          <m.div
             className={styles.zoom}
             initial={false}
             animate={{ scale: hovered && !reduced ? ZOOM : 1 }}
             transition={hovered ? zoomIn : zoomOut}
           >
             {media}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       ) : null}
       <div className={styles.content}>
-        <motion.h3 className={styles.title} {...shared("title", "card")}>
+        <m.h3 className={styles.title} {...shared("title", "card")}>
           {details ? (
             <Dialog.Trigger asChild>
               <button type="button" className={styles.trigger}>
@@ -252,16 +252,16 @@ export function Card({
           ) : (
             title
           )}
-        </motion.h3>
+        </m.h3>
         {description ? (
-          <motion.p ref={descriptionRef} className={styles.description} {...shared("description", "card", "position")}>
+          <m.p ref={descriptionRef} className={styles.description} {...shared("description", "card", "position")}>
             {description}
-          </motion.p>
+          </m.p>
         ) : null}
         {children}
         {footer("card")}
       </div>
-    </motion.article>
+    </m.article>
   );
 
   if (!details) return card;
@@ -277,7 +277,7 @@ export function Card({
               <AnimatePresence>
                 {open && (
                   <Dialog.Overlay key="overlay" asChild forceMount>
-                    <motion.div
+                    <m.div
                       className={styles.overlay}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
@@ -291,7 +291,7 @@ export function Card({
                 )}
               </AnimatePresence>
               <Dialog.Content asChild forceMount {...(description ? {} : { "aria-describedby": undefined })}>
-                <motion.div
+                <m.div
                   className={styles.panel}
                   data-framer-portal-id={group}
                   data-returning={returning || undefined}
@@ -329,25 +329,25 @@ export function Card({
                       })}
                 >
                   {media ? (
-                    <motion.div className={styles.media} {...shared("media", "panel")}>
-                      <motion.div
+                    <m.div className={styles.media} {...shared("media", "panel")}>
+                      <m.div
                         className={styles.zoom}
                         initial={{ scale: hovered && !reduced ? ZOOM : 1 }}
                         animate={{ scale: 1 }}
                         transition={grow}
                       >
                         {media}
-                      </motion.div>
-                    </motion.div>
+                      </m.div>
+                    </m.div>
                   ) : null}
-                  <motion.span
+                  <m.span
                     className={styles.closeSlot}
                     initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                     animate={returning ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: 1 }}
                     transition={returning ? fade : reduced ? fade : closeIn}
                   >
                     <Dialog.Close asChild>
-                      <motion.button
+                      <m.button
                         type="button"
                         className={styles.close}
                         aria-label="Close quick look"
@@ -355,25 +355,25 @@ export function Card({
                         transition={spring.snappy}
                       >
                         <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
-                      </motion.button>
+                      </m.button>
                     </Dialog.Close>
-                  </motion.span>
+                  </m.span>
                   <div className={styles.content}>
                     <Dialog.Title asChild>
-                      <motion.h2 className={styles.title} {...shared("title", "panel")}>
+                      <m.h2 className={styles.title} {...shared("title", "panel")}>
                         {title}
-                      </motion.h2>
+                      </m.h2>
                     </Dialog.Title>
                     {description ? (
                       <Dialog.Description asChild>
-                        <motion.p className={styles.description} {...shared("description", "panel", "position")}>
+                        <m.p className={styles.description} {...shared("description", "panel", "position")}>
                           {description}
-                        </motion.p>
+                        </m.p>
                       </Dialog.Description>
                     ) : null}
                     {children}
                     {footer("panel")}
-                    <motion.div
+                    <m.div
                       className={styles.details}
                       initial={reduced ? false : { opacity: 0, y: 6 }}
                       animate={returning ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
@@ -381,9 +381,9 @@ export function Card({
                       transition={returning || reduced ? fade : reveal}
                     >
                       {details}
-                    </motion.div>
+                    </m.div>
                   </div>
-                </motion.div>
+                </m.div>
               </Dialog.Content>
             </Dialog.Portal>
           )}

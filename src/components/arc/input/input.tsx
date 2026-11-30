@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { InputHTMLAttributes } from "react";
 
@@ -51,7 +51,7 @@ function RollingNumber({ word }: { word: string }) {
   return (
     <AnimatePresence initial={false}>
       {characters.map((character, index) => (
-        <motion.span
+        <m.span
           key={characters.length - index}
           className={styles.column}
           initial={{ width: 0, opacity: 0 }}
@@ -60,7 +60,7 @@ function RollingNumber({ word }: { word: string }) {
           transition={transition}
         >
           <AnimatePresence initial={false} mode="popLayout" custom={shown.direction}>
-            <motion.span
+            <m.span
               key={character}
               custom={shown.direction}
               variants={digit}
@@ -70,9 +70,9 @@ function RollingNumber({ word }: { word: string }) {
               transition={transition}
             >
               {character}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
-        </motion.span>
+        </m.span>
       ))}
     </AnimatePresence>
   );
@@ -88,7 +88,7 @@ function MotionText({ text }: { text: string }) {
       <span className={styles.words} aria-hidden="true">
         <AnimatePresence initial={false} mode="popLayout">
           {words.map((word, index) => (
-            <motion.span
+            <m.span
               key={`${index}:${isNumber(word) ? "#" : word}`}
               className={styles.word}
               initial={
@@ -113,7 +113,7 @@ function MotionText({ text }: { text: string }) {
             >
               {isNumber(word) ? <RollingNumber word={word} /> : word}
               {index < words.length - 1 ? " " : null}
-            </motion.span>
+            </m.span>
           ))}
         </AnimatePresence>
       </span>
@@ -167,7 +167,7 @@ function MessageRow({
   // Reduced motion mounts the row at full height: a zero-duration open would still paint one collapsed frame. The presence starts
   // with initial={false}, so rows present at hydration render the same on server and client either way.
   return (
-    <motion.span
+    <m.span
       className={styles.messageSlot}
       initial={reduced ? false : { height: 0, opacity: 0 }}
       animate={{ height, opacity: 1 }}
@@ -184,7 +184,7 @@ function MessageRow({
           : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
       }
     >
-      <motion.span
+      <m.span
         ref={copyRef}
         id={id}
         className={className}
@@ -194,8 +194,8 @@ function MessageRow({
         transition={{ duration: reduced ? 0 : motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
       >
         <MotionText text={text} />
-      </motion.span>
-    </motion.span>
+      </m.span>
+    </m.span>
   );
 }
 

@@ -2,7 +2,7 @@
 
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, ReactNode } from "react";
 
@@ -47,7 +47,7 @@ function TriggerLabel({ text }: { text: string }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <motion.span
+    <m.span
       className={styles.label}
       initial={false}
       animate={{ width: size.width }}
@@ -57,7 +57,7 @@ function TriggerLabel({ text }: { text: string }) {
         {text}
       </span>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
+        <m.span
           key={text}
           className={styles.labelText}
           initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
@@ -75,9 +75,9 @@ function TriggerLabel({ text }: { text: string }) {
           transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
         >
           {text}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
-    </motion.span>
+    </m.span>
   );
 }
 
@@ -134,7 +134,7 @@ export function DropdownMenu({ label, items, icon }: DropdownMenuProps) {
           }}
         >
           {/* One highlight glides between items for the pointer and jumps instantly for the keyboard. */}
-          <motion.span
+          <m.span
             className={styles.highlight}
             data-tone={highlight?.danger ? "danger" : undefined}
             aria-hidden="true"

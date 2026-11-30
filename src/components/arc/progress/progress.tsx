@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useIsPresent,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
@@ -41,7 +41,7 @@ const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motio
 /** Outgoing copies are hidden from assistive tech while they fade. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
+  return <m.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
 }
 
 export function Progress({ value = 0, max = 100, label, showValue = false, className, ...props }: ProgressProps) {
@@ -104,7 +104,7 @@ export function Progress({ value = 0, max = 100, label, showValue = false, class
               {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
               <AnimatePresence initial={false}>
                 {complete && (
-                  <motion.span
+                  <m.span
                     key="done"
                     className={styles.done}
                     initial={reduce ? { opacity: 0 } : iconIn}
@@ -113,16 +113,16 @@ export function Progress({ value = 0, max = 100, label, showValue = false, class
                     transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: 0.24 }}
                   >
                     <Check size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </motion.span>
+                  </m.span>
                 )}
               </AnimatePresence>
-              <motion.span className={styles.count}>{counted}</motion.span>
+              <m.span className={styles.count}>{counted}</m.span>
             </span>
           ) : null}
         </div>
       ) : null}
       <div className={styles.track}>
-        <motion.span className={styles.fill} style={{ x }} />
+        <m.span className={styles.fill} style={{ x }} />
       </div>
     </div>
   );

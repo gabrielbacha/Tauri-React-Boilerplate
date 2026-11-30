@@ -3,7 +3,7 @@
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useIsPresent,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
@@ -121,7 +121,7 @@ function LabelPhase({
 }) {
   const present = useIsPresent();
   return (
-    <motion.span
+    <m.span
       ref={ref}
       className={styles.labelPhase}
       aria-hidden={present ? undefined : true}
@@ -137,7 +137,7 @@ function LabelPhase({
       }
     >
       {children}
-    </motion.span>
+    </m.span>
   );
 }
 
@@ -169,7 +169,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ");
 
   return (
-    <motion.button
+    <m.button
       ref={setRefs}
       tabIndex={props.tabIndex ?? 0}
       className={classes}
@@ -186,7 +186,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       <AnimatePresence initial={false}>
         {loading ? (
-          <motion.span
+          <m.span
             key="loader"
             className={styles.loader}
             aria-hidden="true"
@@ -196,10 +196,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             transition={reduceMotion ? { duration: motionTokens.duration.instant } : iconEnter}
           >
             <span className={styles.spinner} />
-          </motion.span>
+          </m.span>
         ) : null}
       </AnimatePresence>
-      <motion.span
+      <m.span
         className={[styles.labelSlot, loading ? styles.loadingLabel : ""].filter(Boolean).join(" ")}
         style={{ width }}
       >
@@ -210,8 +210,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             </LabelPhase>
           </AnimatePresence>
         </span>
-      </motion.span>
-    </motion.button>
+      </m.span>
+    </m.button>
   );
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { animate, motion, useMotionValue, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { animate, m, useMotionValue, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, ElementRef } from "react";
@@ -109,7 +109,7 @@ export const Switch = forwardRef<ElementRef<typeof SwitchPrimitive.Root>, Switch
     >
       <span className={styles.track}>
         {/* The thumb stretches like a held finger and keeps its far edge anchored, then travels on a spring. */}
-        <motion.span
+        <m.span
           className={styles.thumb}
           style={{ scaleX }}
           initial={false}

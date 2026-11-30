@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import { motionTokens } from "../lib/motion-tokens";
@@ -80,7 +80,7 @@ export function CopyGlyph({
   return (
     <span className={styles.glyph} style={{ width: size, height: size }} data-state={state} aria-hidden="true">
       <AnimatePresence initial={false}>
-        <motion.span key={key} className={styles.glyphLayer} {...motionProps}>
+        <m.span key={key} className={styles.glyphLayer} {...motionProps}>
           {state === "copied" ? (
             <svg
               width={size}
@@ -92,7 +92,7 @@ export function CopyGlyph({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <motion.path
+              <m.path
                 d="M5 12.5l4.5 4.5L19 7.5"
                 initial={reduced ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
@@ -117,7 +117,7 @@ export function CopyGlyph({
           ) : (
             <CopyIcon size={size} />
           )}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </span>
   );
@@ -159,7 +159,7 @@ export function CopyButton({
 
   return (
     <>
-      <motion.button
+      <m.button
         type="button"
         className={[styles.button, iconOnly && styles.iconOnly, variant === "plain" && styles.plain, className]
           .filter(Boolean)
@@ -181,13 +181,13 @@ export function CopyButton({
               </span>
             ))}
             <AnimatePresence initial={false}>
-              <motion.span key={text} className={styles.word} {...words}>
+              <m.span key={text} className={styles.word} {...words}>
                 {text}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
           </span>
         )}
-      </motion.button>
+      </m.button>
       <span className={styles.srOnly} role="status" aria-live="polite">
         {state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: Copied`}
       </span>

@@ -1,4 +1,4 @@
-import { motion, type MotionValue } from "motion/react";
+import { m, type MotionValue } from "motion/react";
 import { useEffect, useState } from "react";
 
 import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
@@ -44,7 +44,7 @@ export default function DetailsPanel({
 
   return (
     <>
-      <motion.button
+      <m.button
         type="button"
         className={styles.backdrop}
         aria-label="Close details panel"
@@ -54,11 +54,11 @@ export default function DetailsPanel({
         style={{ opacity: progress }}
         onClick={onClose}
       />
-      <motion.aside
+      <m.aside
         id="app-details"
         style={
           { "--details-progress": progress, "--details-width": `${size.width}px` } as React.ComponentProps<
-            typeof motion.aside
+            typeof m.aside
           >["style"]
         }
         className={styles.panel}
@@ -115,7 +115,7 @@ export default function DetailsPanel({
             </PanelSection>
           </div>
         </div>
-      </motion.aside>
+      </m.aside>
     </>
   );
 }

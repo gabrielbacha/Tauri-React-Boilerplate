@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGroup, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { LayoutGroup, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { motionTokens } from "../lib/motion-tokens";
@@ -111,7 +111,7 @@ export default function SegmentedControl({
       data-full-width={fullWidth || undefined}
     >
       <LayoutGroup id={id}>
-        <motion.div ref={track} layoutScroll className={styles.track}>
+        <m.div ref={track} layoutScroll className={styles.track}>
           {options.map((option, index) => (
             <button
               key={option.value}
@@ -127,7 +127,7 @@ export default function SegmentedControl({
               onFocus={onOptionIntent ? () => onOptionIntent(option.value) : undefined}
             >
               {value === option.value && (
-                <motion.span
+                <m.span
                   className={styles.selection}
                   layoutId="selection"
                   layoutDependency={value}
@@ -141,7 +141,7 @@ export default function SegmentedControl({
               </span>
             </button>
           ))}
-        </motion.div>
+        </m.div>
       </LayoutGroup>
     </div>
   );

@@ -3,7 +3,7 @@
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
   type AnimationPlaybackControls,
@@ -72,11 +72,11 @@ function HeightFrame({
     };
   }, [height, reduce]);
   return (
-    <motion.div ref={frame} className={className} aria-busy={busy} style={{ height }}>
+    <m.div ref={frame} className={className} aria-busy={busy} style={{ height }}>
       <div ref={content} className={styles.frame}>
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -106,7 +106,7 @@ export function Skeleton({
     <HeightFrame className={className} busy={loading} reduce={reduce}>
       <AnimatePresence mode="popLayout" initial={false}>
         {loading ? (
-          <motion.div
+          <m.div
             key="placeholder"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -120,9 +120,9 @@ export function Skeleton({
             }}
           >
             {placeholder()}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="content"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -136,7 +136,7 @@ export function Skeleton({
             }}
           >
             {children}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </HeightFrame>

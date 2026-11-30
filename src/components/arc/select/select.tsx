@@ -2,7 +2,7 @@
 
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { forwardRef, useId, useState } from "react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -99,7 +99,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           </span>
           <span className={styles.valueText} aria-hidden="true">
             <AnimatePresence initial={false} custom={direction}>
-              <motion.span
+              <m.span
                 key={currentValue ? `value-${currentValue}` : "placeholder"}
                 data-placeholder={currentValue ? undefined : ""}
                 custom={direction}
@@ -109,7 +109,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                 exit="exit"
               >
                 {shown}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
           </span>
           <SelectPrimitive.Icon className={styles.chevron}>

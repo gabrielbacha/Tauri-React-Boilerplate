@@ -1,7 +1,7 @@
 "use client";
 
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactElement, ReactNode } from "react";
 
@@ -74,7 +74,7 @@ function TooltipText({ text }: { text: string }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <motion.span
+    <m.span
       className={styles.text}
       initial={false}
       animate={size ? { width: size.width, height: size.height } : undefined}
@@ -84,7 +84,7 @@ function TooltipText({ text }: { text: string }) {
         {text}
       </span>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
+        <m.span
           key={text}
           className={styles.line}
           initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
@@ -102,9 +102,9 @@ function TooltipText({ text }: { text: string }) {
           transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
         >
           {text}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
-    </motion.span>
+    </m.span>
   );
 }
 

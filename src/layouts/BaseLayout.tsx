@@ -1,7 +1,7 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
 import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
@@ -160,7 +160,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   );
   return (
     <>
-      <motion.div
+      <m.div
         id="app-shell"
         className={styles.shell}
         data-app-shell
@@ -169,7 +169,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             "--sidebar-progress": sidebarProgress,
             "--sidebar-preview-progress": previewProgress,
             "--sidebar-width": `${sidebarSize.width}px`,
-          } as React.ComponentProps<typeof motion.div>["style"]
+          } as React.ComponentProps<typeof m.div>["style"]
         }
         data-sidebar-collapsed={collapsed}
         data-sidebar-preview={preview.open}
@@ -285,7 +285,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           </Hint>
         </div>
         <DragWindowRegion />
-      </motion.div>
+      </m.div>
 
       <WorkspaceDialogs
         {...{

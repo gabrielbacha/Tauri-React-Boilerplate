@@ -10,6 +10,8 @@ export const ARC_DIRECTORY = "src/components/arc";
 
 const MOTION_IMPORT = /import \{([^}]*)\} from "motion\/react";/g;
 const BARE_HOOK = /(?<!\bas)(^|[\s,])useReducedMotion(?=\s*(,|$))/;
+const FULL_MOTION = /(^|[\s,])motion(?=\s*(,|$))/;
+const FULL_MOTION_USE = /\bmotion\.(?=[a-z])/g;
 const ROW_HEIGHT = "var(--control-height-md)";
 
 /** Each patch names one file, or `files` to match several, and edits it with either find/replace or transform/applied. */
@@ -24,6 +26,19 @@ export const PATCHES = [
           : statement,
       ),
     applied: (source) => [...source.matchAll(MOTION_IMPORT)].every(([, names]) => !BARE_HOOK.test(names)),
+  },
+  {
+    why: "Components use Motion's slim `m` instead of `motion`, so the animation features load after startup through the LazyMotion in InterfacePreferences. LazyMotion is strict: a `motion.*` component throws.",
+    files: (path) => path.endsWith(".tsx"),
+    transform: (source) =>
+      source
+        .replace(MOTION_IMPORT, (statement, names) =>
+          FULL_MOTION.test(names) ? statement.replace(names, names.replace(FULL_MOTION, "$1m")) : statement,
+        )
+        .replace(FULL_MOTION_USE, "m."),
+    applied: (source) =>
+      [...source.matchAll(MOTION_IMPORT)].every(([, names]) => !FULL_MOTION.test(names)) &&
+      source.search(FULL_MOTION_USE) === -1,
   },
   {
     why: "The switch removed its keyboard focus outline and drew nothing instead. Without the rule the foundation's outline shows.",
@@ -45,6 +60,18 @@ export const PATCHES = [
     find: "  animation: context-item-in var(--duration-standard) var(--ease-enter) both;\n  animation-delay: calc(min(var(--i, 0), 4) * 35ms);\n",
     replace: "",
     absent: /animation: context-item-in/,
+  },
+  {
+    why: "The context menu's scroll listener never cancels the scroll, so it is passive and cannot hold up scrolling.",
+    file: "context-menu/context-menu.tsx",
+    find: 'window.addEventListener("scroll", closeOnViewportChange, true);',
+    replace: 'window.addEventListener("scroll", closeOnViewportChange, { capture: true, passive: true });',
+  },
+  {
+    why: "The context menu's scroll listener never cancels the scroll, so it is passive and cannot hold up scrolling.",
+    file: "context-menu/context-menu.tsx",
+    find: 'window.removeEventListener("scroll", closeOnViewportChange, true);',
+    replace: 'window.removeEventListener("scroll", closeOnViewportChange, { capture: true });',
   },
   {
     why: "Menus open many times a session, so the context menu appears at once. The exit stays.",

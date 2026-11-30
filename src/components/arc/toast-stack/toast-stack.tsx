@@ -4,7 +4,7 @@ import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useIsPresent,
   useMotionValue,
   usePresence,
@@ -299,7 +299,7 @@ export function useToastStack(): ToastStackApi & { count: number } {
 /** Outgoing copies are hidden from assistive tech while they fade, so the live region reads only the current text. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
+  return <m.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
 }
 
 type Gesture = {
@@ -550,7 +550,7 @@ function ToastItem({
   const swap = reduce ? fadeOnly : textSwap;
 
   return (
-    <motion.li
+    <m.li
       ref={itemRef}
       className={styles.item}
       style={{ y, scale, height, opacity, zIndex: toast.seq }}
@@ -559,7 +559,7 @@ function ToastItem({
       inert={hidden}
       onKeyDown={onKeyDown}
     >
-      <motion.div
+      <m.div
         ref={cardRef}
         className={styles.card}
         style={{ x, opacity: swipeFade }}
@@ -569,7 +569,7 @@ function ToastItem({
         onPointerCancel={(event) => onPointerEnd(event, true)}
         onClick={onCardClick}
       >
-        <motion.div ref={contentRef} className={styles.content} style={{ opacity: contentOpacity }}>
+        <m.div ref={contentRef} className={styles.content} style={{ opacity: contentOpacity }}>
           {/* A new type morphs its icon in place: the old glyph shrinks into a blur while the new one grows out of it. */}
           <span className={styles.icon} data-type={toast.type} aria-hidden="true">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -598,7 +598,7 @@ function ToastItem({
           {/* The action folds its width away when an update removes it, so the copy widens instead of snapping. */}
           <AnimatePresence initial={false}>
             {toast.action ? (
-              <motion.div
+              <m.div
                 key="action"
                 ref={actionRef}
                 className={styles.actionSlot}
@@ -612,7 +612,7 @@ function ToastItem({
                 <button type="button" className={styles.action} onClick={runAction}>
                   {toast.action.label}
                 </button>
-              </motion.div>
+              </m.div>
             ) : null}
           </AnimatePresence>
           <button
@@ -624,9 +624,9 @@ function ToastItem({
           >
             <X width={16} height={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
-        </motion.div>
-      </motion.div>
-    </motion.li>
+        </m.div>
+      </m.div>
+    </m.li>
   );
 }
 

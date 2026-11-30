@@ -3,7 +3,7 @@
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useIsPresent,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
@@ -52,7 +52,7 @@ const fadeOnly: TargetAndTransition = { opacity: 0, transition: { duration: moti
 /** Outgoing copies are hidden from assistive tech while they fade, so only the current text is read. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
-  return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
+  return <m.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
 }
 
 /** A new icon component crossfades in; re-rendering the same icon stays still. */
@@ -131,7 +131,7 @@ export function Badge({
   // The pill follows its content: text and icon swap in place while the width springs to the new size.
   return (
     <span {...props} className={classes}>
-      <motion.span ref={body} className={styles.body} style={{ width }}>
+      <m.span ref={body} className={styles.body} style={{ width }}>
         <span ref={content} className={styles.content}>
           {!icon && dot ? (
             <span className={styles.icon} aria-hidden="true">
@@ -173,7 +173,7 @@ export function Badge({
             </span>
           )}
         </span>
-      </motion.span>
+      </m.span>
     </span>
   );
 }

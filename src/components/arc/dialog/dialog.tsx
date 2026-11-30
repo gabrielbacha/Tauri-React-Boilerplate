@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
@@ -53,7 +53,7 @@ function SwapText({ text }: { text: string }) {
   const reduced = useReducedMotion();
   return (
     <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span
+      <m.span
         key={text}
         className={styles.swap}
         initial={reduced ? false : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
@@ -71,7 +71,7 @@ function SwapText({ text }: { text: string }) {
         transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
       >
         {text}
-      </motion.span>
+      </m.span>
     </AnimatePresence>
   );
 }
@@ -138,7 +138,7 @@ export function DialogContent({
       {open && (
         <DialogPrimitive.Portal key="dialog" forceMount>
           <DialogPrimitive.Overlay asChild forceMount>
-            <motion.div
+            <m.div
               className={styles.overlay}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -149,7 +149,7 @@ export function DialogContent({
             />
           </DialogPrimitive.Overlay>
           <DialogPrimitive.Content {...props} onPointerDownOutside={pressOutside} asChild forceMount>
-            <motion.div
+            <m.div
               className={classes}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -164,7 +164,7 @@ export function DialogContent({
               }
             >
               {inner}
-            </motion.div>
+            </m.div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw, Search, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig as useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -623,7 +623,7 @@ export function ShortcutRecorder({
             {recording && <span className={styles.dot} data-reduced={reduced || undefined} />}
             <AnimatePresence initial={false} mode="popLayout">
               {tokens.map((token, index) => (
-                <motion.span
+                <m.span
                   key={`${token.id}`}
                   layout={reduced ? false : "position"}
                   custom={recording ? 0 : index}
@@ -640,10 +640,10 @@ export function ShortcutRecorder({
                   >
                     {token.label}
                   </ShortcutKbd>
-                </motion.span>
+                </m.span>
               ))}
               {tokens.length === 0 && (
-                <motion.span
+                <m.span
                   key={recording ? "prompt" : "placeholder"}
                   className={styles.placeholder}
                   data-recording={recording || undefined}
@@ -659,7 +659,7 @@ export function ShortcutRecorder({
                   }
                 >
                   {recording ? "Press keys" : placeholder}
-                </motion.span>
+                </m.span>
               )}
             </AnimatePresence>
           </span>
@@ -668,7 +668,7 @@ export function ShortcutRecorder({
         <span className={styles.actions}>
           <AnimatePresence initial={false}>
             {canReset && (
-              <motion.button
+              <m.button
                 key="reset"
                 type="button"
                 className={styles.action}
@@ -683,10 +683,10 @@ export function ShortcutRecorder({
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-              </motion.button>
+              </m.button>
             )}
             {canClear && (
-              <motion.button
+              <m.button
                 key="clear"
                 type="button"
                 className={styles.action}
@@ -701,7 +701,7 @@ export function ShortcutRecorder({
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />
-              </motion.button>
+              </m.button>
             )}
           </AnimatePresence>
         </span>
@@ -709,7 +709,7 @@ export function ShortcutRecorder({
 
       <AnimatePresence initial={false}>
         {message && (
-          <motion.div
+          <m.div
             key="slot"
             className={styles.messageSlot}
             initial={reduced ? false : { height: 0, opacity: 0 }}
@@ -729,7 +729,7 @@ export function ShortcutRecorder({
           >
             <div ref={measureMessage}>
               <AnimatePresence initial={false} mode="popLayout">
-                <motion.div
+                <m.div
                   key={message.key}
                   id={messageId}
                   className={styles.message}
@@ -772,10 +772,10 @@ export function ShortcutRecorder({
                       </button>
                     </span>
                   )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
       <span className={styles.srOnly} role="status" aria-live="polite">
@@ -896,7 +896,7 @@ export function ShortcutList({
           </span>
           <AnimatePresence initial={false}>
             {query && (
-              <motion.button
+              <m.button
                 key="clear"
                 type="button"
                 className={styles.clear}
@@ -911,7 +911,7 @@ export function ShortcutList({
                 transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
               >
                 <X size={14} strokeWidth={1.75} aria-hidden="true" />
-              </motion.button>
+              </m.button>
             )}
           </AnimatePresence>
         </div>
@@ -920,7 +920,7 @@ export function ShortcutList({
       <div className={styles.groups}>
         <AnimatePresence initial={false}>
           {filtered.map((group) => (
-            <motion.section
+            <m.section
               key={group.label}
               className={styles.group}
               aria-label={group.label}
@@ -938,7 +938,7 @@ export function ShortcutList({
                     const match = held.size > 0 && ids.every((key) => held.has(key));
                     const dim = heldMods.length > 0 && !match && !heldMods.every((mod) => ids.includes(mod));
                     return (
-                      <motion.li
+                      <m.li
                         key={item.label}
                         className={styles.item}
                         data-match={match || undefined}
@@ -952,12 +952,12 @@ export function ShortcutList({
                           <span className={styles.itemLabel}>{item.label}</span>
                           <ShortcutKeys shortcut={item.shortcut} platform={platform} pressed={held} size="sm" />
                         </span>
-                      </motion.li>
+                      </m.li>
                     );
                   })}
                 </AnimatePresence>
               </ul>
-            </motion.section>
+            </m.section>
           ))}
         </AnimatePresence>
         {total === 0 && <p className={styles.empty}>No shortcuts match “{query.trim()}”</p>}

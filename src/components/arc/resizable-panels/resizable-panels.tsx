@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   motionValue,
   useReducedMotionConfig as useReducedMotion,
   useTransform,
@@ -552,7 +552,7 @@ function Pane({
   } as unknown as CSSProperties;
   // The content stays anchored to the moving edge, so a closing pane slides away like a drawer instead of being crushed.
   return (
-    <motion.div
+    <m.div
       ref={paneRef}
       id={config.id}
       className={[styles.panel, config.className].filter(Boolean).join(" ")}
@@ -561,10 +561,10 @@ function Pane({
       data-free={free || undefined}
       data-anchor={anchor}
     >
-      <motion.div className={styles.content} style={{ opacity: fade }} inert={collapsed}>
+      <m.div className={styles.content} style={{ opacity: fade }} inert={collapsed}>
         {config.children}
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 
@@ -630,7 +630,7 @@ function Handle({
       <span className={styles.grip} aria-hidden="true" />
       <AnimatePresence initial={false}>
         {mode !== "open" && (
-          <motion.span
+          <m.span
             key={mode}
             className={styles.restore}
             data-side={mode}
@@ -645,7 +645,7 @@ function Handle({
             ) : (
               <ChevronLeft size={14} strokeWidth={1.75} />
             )}
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </div>
