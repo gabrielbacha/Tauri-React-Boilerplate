@@ -48,6 +48,7 @@ export default function AboutDialog({
           <div className={styles.links}>
             {KNOWN_DESTINATIONS.map((id) => (
               <Button
+                size="sm"
                 key={id}
 
                 variant="secondary"

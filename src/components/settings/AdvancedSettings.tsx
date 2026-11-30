@@ -37,6 +37,7 @@ export default function AdvancedSettings(): ReactElement {
           )}
           <div className={styles.actions}>
             <Button
+              size="sm"
               id="setting-copy-report"
 
               variant="secondary"
@@ -47,6 +48,7 @@ export default function AdvancedSettings(): ReactElement {
               Copy diagnostics
             </Button>
             <Button
+              size="sm"
               id="setting-open-logs"
 
               variant="secondary"
@@ -57,6 +59,7 @@ export default function AdvancedSettings(): ReactElement {
               Open logs
             </Button>
             <Button
+              size="sm"
               id="setting-reload-renderer"
               ref={confirmation === "reload" ? confirmationTrigger : undefined}
 
@@ -70,6 +73,7 @@ export default function AdvancedSettings(): ReactElement {
               Reload workspace…
             </Button>
             <Button
+              size="sm"
               id="setting-reset-preferences"
 
               variant="danger"
@@ -106,10 +110,11 @@ export default function AdvancedSettings(): ReactElement {
           }
         >
           <DialogActions>
-            <Button variant="secondary" disabled={busy} onClick={() => setConfirmation(null)}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setConfirmation(null)}>
               Cancel
             </Button>
             <Button
+              size="sm"
               variant="danger"
               loading={busy}
               onClick={() =>

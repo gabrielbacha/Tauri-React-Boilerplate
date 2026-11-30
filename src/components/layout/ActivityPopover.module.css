@@ -40,7 +40,7 @@
 .list {
   margin: 0;
   padding: 0;
-  border-block: 1px solid var(--border);
+  border-block: 1px solid var(--border-subtle);
   list-style: none;
 }
 
@@ -48,7 +48,7 @@
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .item:last-child {
@@ -90,7 +90,7 @@
 
 .more {
   padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .more:last-child {

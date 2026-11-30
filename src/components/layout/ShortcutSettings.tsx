@@ -149,7 +149,7 @@ export default function ShortcutSettings() {
           disabled={!!recording}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <Button variant="secondary" disabled={!!recording} onClick={() => setConfirmReset(true)}>
+        <Button size="sm" variant="secondary" disabled={!!recording} onClick={() => setConfirmReset(true)}>
           Reset all shortcuts
         </Button>
       </div>
@@ -169,18 +169,20 @@ export default function ShortcutSettings() {
                 {candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}
               </span>
               <Button
+                size="sm"
                 disabled={!candidate || saving}
                 onClick={() => candidate && void save(() => window.desktop.shortcuts.set(id, candidate))}
               >
                 Save shortcut
               </Button>
-              <Button variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
+              <Button size="sm" variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
                 Cancel
               </Button>
             </div>
           ) : (
             <div className={styles.edit}>
               <Button
+                size="sm"
                 variant="ghost"
 
                 className={styles.binding}
@@ -196,6 +198,7 @@ export default function ShortcutSettings() {
                 </ShortcutKbd>
               </Button>
               <Button
+                size="sm"
                 variant="ghost"
 
                 disabled={!!recording || saving || !effectiveBinding(id, preferences?.shortcuts)}
@@ -204,6 +207,7 @@ export default function ShortcutSettings() {
                 Clear
               </Button>
               <Button
+                size="sm"
                 variant="ghost"
 
                 disabled={!!recording || saving || preferences?.shortcuts?.[id] === undefined}

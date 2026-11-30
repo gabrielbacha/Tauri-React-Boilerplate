@@ -3,7 +3,7 @@
   overflow-y: auto;
   /* Windows and Linux scrollbars take width; reserve it so content never re-wraps when the page starts to scroll. */
   scrollbar-gutter: stable;
-  padding: 28px var(--space-8) var(--space-16);
+  padding: var(--page-padding);
 }
 
 /* Sits at the end of the save row, so saving and its result read together. */
@@ -15,9 +15,9 @@
 
 .grid {
   display: grid;
-  max-width: 1200px;
+  max-width: 1760px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-10);
+  gap: var(--section-gap) 40px;
 }
 
 .editor {

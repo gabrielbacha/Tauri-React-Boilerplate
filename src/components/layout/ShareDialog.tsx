@@ -34,6 +34,7 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
         <pre className={styles.summary}>{summary}</pre>
         <DialogActions>
           <Button
+            size="sm"
             loading={busy}
             onClick={() => {
               setBusy(true);

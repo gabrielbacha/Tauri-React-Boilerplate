@@ -22,10 +22,11 @@ export default function UpdateDialog() {
         onPointerDownOutside={(event) => restarting && event.preventDefault()}
       >
         <DialogActions>
-          <Button variant="secondary" disabled={restarting} onClick={() => setDismissedVersion(version)}>
+          <Button size="sm" variant="secondary" disabled={restarting} onClick={() => setDismissedVersion(version)}>
             Later
           </Button>
           <Button
+            size="sm"
             loading={restarting}
             onClick={() => {
               setRestarting(true);

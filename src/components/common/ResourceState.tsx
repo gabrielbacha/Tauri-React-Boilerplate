@@ -14,7 +14,7 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
 export function RecoverableError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <Alert tone="danger" title={message} className={styles.error}>
-      <Button variant="secondary" onClick={onRetry}>
+      <Button size="sm" variant="secondary" onClick={onRetry}>
         Retry
       </Button>
     </Alert>

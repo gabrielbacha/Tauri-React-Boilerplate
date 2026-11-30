@@ -100,7 +100,7 @@ export default function ActivityPopover(): ReactElement {
           )}
           {hiddenTasks > 0 ? (
             <li className={styles.more}>
-              <Button type="button" variant="ghost" className={styles.action} onClick={showTasks}>
+              <Button size="sm" type="button" variant="ghost" className={styles.action} onClick={showTasks}>
                 {hiddenTasks === 1 ? "1 more task" : `${hiddenTasks} more tasks`}
               </Button>
             </li>
@@ -117,11 +117,12 @@ export default function ActivityPopover(): ReactElement {
         </ul>
         {notificationsBlocked ? (
           // Once access is denied the system does not ask again, so the action goes where it can be changed.
-          <Button type="button" variant="ghost" className={styles.action} onClick={openPermissions}>
+          <Button size="sm" type="button" variant="ghost" className={styles.action} onClick={openPermissions}>
             Allow notifications in Permissions
           </Button>
         ) : notificationPermission?.decision === "prompt" ? (
           <Button
+            size="sm"
             type="button"
             variant="ghost"
             className={styles.action}

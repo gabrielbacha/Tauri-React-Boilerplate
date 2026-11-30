@@ -13,7 +13,7 @@ class SurfaceBoundary extends Component<{ children: ReactNode }, { failed: boole
   render() {
     return this.state.failed ? (
       <Alert tone="danger" title="This view could not load." className={styles.failed}>
-        <Button variant="secondary" onClick={() => window.location.reload()}>
+        <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
           Reload workspace
         </Button>
       </Alert>

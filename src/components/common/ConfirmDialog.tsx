@@ -45,10 +45,11 @@ export function ConfirmDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <DialogContent {...focus} id={id} data-id={dataId} role="alertdialog" title={title} description={description}>
         <DialogActions>
-          <Button variant="secondary" onClick={onCancel}>
+          <Button size="sm" variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button
+            size="sm"
             variant={destructive ? "danger" : "primary"}
             loading={busy}
             aria-label={busy && busyLabel ? busyLabel : undefined}

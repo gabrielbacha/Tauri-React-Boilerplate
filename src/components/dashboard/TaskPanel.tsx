@@ -26,10 +26,11 @@ export default function TaskPanel({
       wide
     >
       <div className={dashboard.actions}>
-        <Button disabled={pending} onClick={() => void run(() => window.desktop.tasks.startFileHash())}>
+        <Button size="sm" disabled={pending} onClick={() => void run(() => window.desktop.tasks.startFileHash())}>
           Choose file to hash…
         </Button>
         <Button
+          size="sm"
           variant="secondary"
           disabled={pending || !tasks.some(isCompletedTask)}
           onClick={() => void run(() => window.desktop.tasks.clearCompleted())}

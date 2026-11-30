@@ -1,13 +1,19 @@
-/* Element plus class outranks Arc's single-class size rules, whichever stylesheet loads first. */
+/* Element plus class outranks Arc's single-class size rules, whichever stylesheet loads first.
+   Sized and coloured as the icon buttons in Arc's demo shell: 32px, an 8px radius, grey until hovered. */
 button.icon {
+  --focus-outline-offset: -2px;
   width: var(--icon-button-size);
   flex: 0 0 var(--icon-button-size);
+  border-radius: 8px;
   padding: 0;
+  color: var(--text-secondary);
 }
 
-button.icon[data-size="md"] {
-  width: var(--control-height-md);
-  flex-basis: var(--control-height-md);
+button.icon:hover:not(:disabled),
+button.icon:active:not(:disabled) {
+  background: var(--shell-hover);
+  box-shadow: none;
+  color: var(--foreground);
 }
 
 button.icon svg {
@@ -23,5 +29,5 @@ button.icon[aria-pressed="true"],
 button.icon[aria-haspopup][aria-expanded="true"],
 button.icon[aria-controls="app-details"][aria-expanded="true"] {
   color: var(--foreground);
-  background: var(--surface-muted);
+  background: var(--shell-active);
 }

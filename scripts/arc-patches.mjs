@@ -148,6 +148,12 @@ export const PATCHES = [
     find: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"])',
     replace: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded], [role="combobox"])',
   },
+  ...["secondary", "ghost"].map((variant) => ({
+    why: "Secondary and ghost buttons use the regular weight, as Arc's own demo pages render them; primary keeps 500 so it still reads as the main action.",
+    file: "button/button.module.css",
+    find: `.${variant} {\n  color: `,
+    replace: `.${variant} {\n  font-weight: 400;\n  color: `,
+  })),
   addition(
     "button/button.module.css",
     "A pressed ghost button gets a deeper fill than its hover, so a click on a hovered icon button is visible.",

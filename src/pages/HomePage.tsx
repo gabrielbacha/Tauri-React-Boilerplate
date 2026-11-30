@@ -89,7 +89,7 @@ export default function HomePage() {
       shortcut={shortcutLabel(id, window.desktop.window.platform === "macos")}
       side="top"
     >
-      <Button variant="secondary" onClick={() => command(id)}>
+      <Button size="sm" variant="secondary" onClick={() => command(id)}>
         {COMMANDS[id].label}
       </Button>
     </Hint>
@@ -117,6 +117,7 @@ export default function HomePage() {
               ]}
             />
             <Button
+              size="sm"
               variant="secondary"
               disabled={busy && pendingAction !== "select"}
               loading={pendingAction === "select"}
@@ -127,7 +128,7 @@ export default function HomePage() {
             <Menu>
               <Hint label="More document actions" side="top">
                 <MenuTrigger asChild>
-                  <IconButton label="More document actions" size="md" disabled={busy}>
+                  <IconButton label="More document actions" disabled={busy}>
                     <Ellipsis aria-hidden="true" />
                   </IconButton>
                 </MenuTrigger>
@@ -147,7 +148,12 @@ export default function HomePage() {
             </Menu>
           </div>
           {hasMore && (
-            <Button variant="secondary" loading={pendingAction === "loadMore"} onClick={() => void loadMore()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={pendingAction === "loadMore"}
+              onClick={() => void loadMore()}
+            >
               Load more documents
             </Button>
           )}
@@ -187,7 +193,7 @@ export default function HomePage() {
           </div>
           {listError && (
             <Alert tone="warning" title={listError} className={styles.alert}>
-              <Button variant="secondary" disabled={busy} onClick={() => void refreshDocuments()}>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void refreshDocuments()}>
                 Retry list
               </Button>
             </Alert>
@@ -199,10 +205,20 @@ export default function HomePage() {
               className={styles.alert}
             >
               <span className={dashboard.actions}>
-                <Button variant="secondary" loading={pendingAction === "reload"} onClick={() => void reloadSaved()}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={pendingAction === "reload"}
+                  onClick={() => void reloadSaved()}
+                >
                   Reload saved version
                 </Button>
-                <Button variant="secondary" loading={pendingAction === "saveAsNew"} onClick={() => void saveAsNew()}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={pendingAction === "saveAsNew"}
+                  onClick={() => void saveAsNew()}
+                >
                   Save as a new document
                 </Button>
               </span>
@@ -223,6 +239,7 @@ export default function HomePage() {
           />
           <div className={dashboard.actions}>
             <Button
+              size="sm"
               loading={pendingAction === "save"}
               disabled={pendingAction !== "save" && (busy || (!dirty && Boolean(document)))}
               onClick={() => {
@@ -232,7 +249,7 @@ export default function HomePage() {
               Save document
             </Button>
             {/* Always rendered, so the row never moves when typing starts. */}
-            <Button variant="ghost" disabled={busy || !dirty} onClick={discardDraft}>
+            <Button size="sm" variant="ghost" disabled={busy || !dirty} onClick={discardDraft}>
               Discard edits
             </Button>
             <span className={styles.status} role="status">
@@ -261,6 +278,7 @@ export default function HomePage() {
             {commandButton("share")}
             {commandButton("about")}
             <Button
+              size="sm"
               variant="secondary"
               disabled={pending}
               onClick={() =>
@@ -277,6 +295,7 @@ export default function HomePage() {
           <div className={dashboard.actions}>
             {KNOWN_DESTINATIONS.map((id) => (
               <Button
+                size="sm"
                 key={id}
 
                 variant="ghost"
@@ -305,16 +324,20 @@ export default function HomePage() {
           wide
         >
           <div className={dashboard.actions}>
-            <Button variant="secondary" onClick={() => void run(() => window.desktop.window.minimize())}>
+            <Button size="sm" variant="secondary" onClick={() => void run(() => window.desktop.window.minimize())}>
               Minimize window
             </Button>
-            <Button variant="secondary" onClick={() => void run(() => window.desktop.window.toggleMaximize())}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void run(() => window.desktop.window.toggleMaximize())}
+            >
               Toggle maximize
             </Button>
-            <Button variant="secondary" onClick={() => void run(() => window.desktop.window.close())}>
+            <Button size="sm" variant="secondary" onClick={() => void run(() => window.desktop.window.close())}>
               Close window
             </Button>
-            <Button variant="ghost" onClick={() => void run(() => window.desktop.window.quit())}>
+            <Button size="sm" variant="ghost" onClick={() => void run(() => window.desktop.window.quit())}>
               Quit app
             </Button>
             {commandButton("settings")}

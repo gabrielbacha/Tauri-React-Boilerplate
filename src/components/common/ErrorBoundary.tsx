@@ -33,8 +33,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           </p>
           {import.meta.env.DEV ? <pre className={styles.detail}>{this.state.error.message}</pre> : null}
           <div className={styles.actions}>
-            <Button onClick={() => window.location.reload()}>Reload workspace</Button>
-            <Button variant="secondary" onClick={() => this.setState({ error: null })}>
+            <Button size="sm" onClick={() => window.location.reload()}>
+              Reload workspace
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => this.setState({ error: null })}>
               Try again
             </Button>
           </div>

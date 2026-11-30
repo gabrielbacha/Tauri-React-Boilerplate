@@ -1,10 +1,13 @@
 /* A fixed width, so choosing a longer or shorter option never moves the controls beside the select. */
+/* The height and radius of Arc's small button, so a select lines up with the buttons beside it. */
 button.trigger {
   width: 12rem;
   max-width: 100%;
   min-width: 0;
-  min-height: var(--control-height-md);
+  min-height: var(--control-height-sm);
   justify-content: space-between;
+  border-radius: calc(var(--radius-control) - 2px);
+  padding-inline: var(--space-3);
 }
 
 /* lucide draws 24px when nothing sizes it, which made the chevron larger than the 13px text beside it. */
