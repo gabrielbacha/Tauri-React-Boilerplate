@@ -69,7 +69,6 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
   text-align: right;
-  text-transform: capitalize;
   overflow-wrap: anywhere;
 }
 

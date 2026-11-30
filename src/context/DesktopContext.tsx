@@ -6,6 +6,8 @@ import type { AppInfo, AppPreferences, BackgroundTask, PermissionStatus, UpdateS
 
 import { acceptInterfacePreferences, initializeInterfacePreferences } from "../preferences/interface-preferences";
 
+import styles from "./DesktopContext.module.css";
+
 /** Query keys for the state Rust owns. Rust events keep each one current. */
 export const DESKTOP_KEYS = {
   appInfo: ["desktop", "app-info"],
@@ -124,7 +126,7 @@ function DesktopState({ children }: { children: ReactNode }) {
 
   if (status === "loading" || !preferences)
     return (
-      <div role="status" className="p-6">
+      <div role="status" className={styles.loading}>
         Loading workspace…
       </div>
     );

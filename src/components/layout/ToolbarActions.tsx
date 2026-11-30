@@ -1,9 +1,14 @@
 import Clipboard from "lucide-react/dist/esm/icons/clipboard.mjs";
 import Ellipsis from "lucide-react/dist/esm/icons/ellipsis.mjs";
+import House from "lucide-react/dist/esm/icons/house.mjs";
 import Info from "lucide-react/dist/esm/icons/info.mjs";
+import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
+import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
 import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.mjs";
 import RotateCw from "lucide-react/dist/esm/icons/rotate-cw.mjs";
 import ScrollText from "lucide-react/dist/esm/icons/scroll-text.mjs";
+import Search from "lucide-react/dist/esm/icons/search.mjs";
+import Settings2 from "lucide-react/dist/esm/icons/settings-2.mjs";
 import Upload from "lucide-react/dist/esm/icons/upload.mjs";
 
 import { useShortcutLabel } from "@/actions/workspace-actions";
@@ -15,6 +20,14 @@ import { COMMANDS, commandAvailable, type CommandId } from "@/shared/commands";
 import type { UpdateState } from "@/shared/desktop-api";
 
 import styles from "./ToolbarActions.module.css";
+
+const NAVIGATION = [
+  ["commandPalette", Search],
+  ["workspace", House],
+  ["settings", Settings2],
+  ["toggleSidebar", PanelLeft],
+  ["toggleDetails", PanelRight],
+] as const;
 
 interface Props {
   platform: string;
@@ -67,8 +80,8 @@ export default function ToolbarActions({
             </MenuTrigger>
           </Hint>
           <MenuContent align="end">
-            {(["commandPalette", "workspace", "settings", "toggleSidebar", "toggleDetails"] as const).map((id) => (
-              <MenuItem key={id} shortcut={shortcut(id)} onSelect={() => executeCommand(id)}>
+            {NAVIGATION.map(([id, Icon]) => (
+              <MenuItem key={id} icon={<Icon />} shortcut={shortcut(id)} onSelect={() => executeCommand(id)}>
                 {COMMANDS[id].label}
               </MenuItem>
             ))}

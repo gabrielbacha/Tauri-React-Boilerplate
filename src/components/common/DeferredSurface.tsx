@@ -1,5 +1,10 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 
+import { Alert } from "@/components/arc/alert/alert";
+import { Button } from "@/components/arc/button/button";
+
+import styles from "./DeferredSurface.module.css";
+
 class SurfaceBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError(): { failed: boolean } {
@@ -7,9 +12,11 @@ class SurfaceBoundary extends Component<{ children: ReactNode }, { failed: boole
   }
   render() {
     return this.state.failed ? (
-      <div role="alert" className="p-4">
-        This view could not load. <button onClick={() => window.location.reload()}>Reload window</button>
-      </div>
+      <Alert tone="danger" title="This view could not load." className={styles.failed}>
+        <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
+          Reload window
+        </Button>
+      </Alert>
     ) : (
       this.props.children
     );
@@ -26,7 +33,7 @@ export default function DeferredSurface({ active = true, children }: { active?: 
     <SurfaceBoundary>
       <Suspense
         fallback={
-          <div role="status" className="p-4">
+          <div role="status" className="visually-hidden">
             Loading…
           </div>
         }

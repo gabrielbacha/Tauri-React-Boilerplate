@@ -18,6 +18,10 @@
   --radius-panel: 0.625rem;
   --radius-surface: 1rem;
 
-  /* Keyboard focus keeps the app's blue ring. */
-  --focus-outline: hsl(var(--ring));
+  /* Keyboard focus keeps the app's blue ring, which reads on every surface in both themes. */
+  --focus-outline: oklch(58% 0.2 255);
+}
+
+:root[data-theme="dark"] {
+  --focus-outline: oklch(70% 0.15 255);
 }

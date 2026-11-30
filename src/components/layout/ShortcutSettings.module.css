@@ -59,3 +59,8 @@
   min-width: 74px;
   justify-content: center;
 }
+
+/* The key cap is the visible control; the button around it only adds hover and focus. */
+button.binding {
+  padding-inline: var(--space-1);
+}

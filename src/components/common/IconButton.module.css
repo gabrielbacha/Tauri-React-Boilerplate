@@ -13,8 +13,8 @@ button.icon svg {
   stroke-width: 1.75;
 }
 
+/* A toggle that is on, or a trigger whose menu is open. aria-expanded alone (the sidebar toggle) stays flat. */
 button.icon[aria-pressed="true"],
-button.icon[aria-expanded="true"],
 button.icon[data-state="open"] {
   color: var(--foreground);
   background: var(--surface-muted);

@@ -94,7 +94,7 @@ export default function DetailsPanel({
                 <DetailRow
                   key={permission.capability}
                   label={capitalize(permission.capability)}
-                  value={permission.decision}
+                  value={capitalize(permission.decision)}
                 />
               ))}
             </PanelSection>
@@ -102,7 +102,7 @@ export default function DetailsPanel({
             <PanelSection title="Application">
               <DetailRow label="Version" value={appInfo?.version ?? "—"} />
               <DetailRow label="Updates" value={updateLabel(updateState.status)} />
-              <DetailRow label="Webview" value={diagnostics?.webviewHealth ?? "Checking…"} />
+              <DetailRow label="Webview" value={diagnostics ? capitalize(diagnostics.webviewHealth) : "Checking…"} />
               <DetailRow label="Protocol" value={diagnostics?.protocolRegistered ? "Registered" : "Not registered"} />
             </PanelSection>
 

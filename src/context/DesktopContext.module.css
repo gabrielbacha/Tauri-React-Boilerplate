@@ -1,0 +1,7 @@
+.loading {
+  display: grid;
+  height: 100dvh;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

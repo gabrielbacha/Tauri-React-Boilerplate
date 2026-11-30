@@ -1,0 +1,9 @@
+/* Deferred surfaces are dialogs outside the shell's layout, so a failure floats where it can be seen. */
+.failed {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 100;
+  max-width: 22rem;
+  box-shadow: var(--shadow-floating);
+}

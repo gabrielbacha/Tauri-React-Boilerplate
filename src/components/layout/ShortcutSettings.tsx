@@ -177,8 +177,9 @@ export default function ShortcutSettings() {
           ) : (
             <div className={styles.edit}>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
+                className={styles.binding}
                 disabled={!!recording || saving}
                 ref={(element) => {
                   buttons.current[id] = element;
