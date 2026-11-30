@@ -24,7 +24,7 @@
   height: var(--toolbar-height);
   align-items: center;
   border-bottom: 1px solid var(--border);
-  padding: 0 calc(22px + var(--control-height-md) + var(--caption-controls-width)) 0 20px;
+  padding: 0 calc(22px + var(--icon-button-size) + var(--caption-controls-width)) 0 20px;
 }
 
 .header h2 {
@@ -59,7 +59,7 @@
 
 .row {
   display: flex;
-  min-height: var(--control-height-lg);
+  min-height: var(--row-height);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);

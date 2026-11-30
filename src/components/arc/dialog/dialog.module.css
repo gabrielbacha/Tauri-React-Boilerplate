@@ -83,11 +83,11 @@
 /* A compact icon button: quick press, spring release. The negative margin centres it on the title's first line. */
 .close {
   flex: 0 0 auto;
-  margin-block: calc((var(--text-lg) * var(--leading-body) - var(--control-height-md)) / 2);
+  margin-block: calc((var(--text-lg) * var(--leading-body) - 2rem) / 2);
   display: grid;
   place-items: center;
-  width: var(--control-height-md);
-  height: var(--control-height-md);
+  width: 2rem;
+  height: 2rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--surface-muted) 50%, transparent);

@@ -133,7 +133,7 @@
 .item {
   position: relative;
   display: flex;
-  min-height: var(--control-height-md);
+  min-height: 36px;
   align-items: center;
   gap: 10px;
   padding: 0 11px;

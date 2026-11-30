@@ -14,12 +14,12 @@
 .profile {
   display: flex;
   min-width: 0;
-  height: var(--control-height-lg);
+  height: var(--row-height);
   flex: 1;
   align-items: center;
   gap: var(--space-2);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: calc(var(--radius-control) - 2px);
   padding: 0 var(--space-2);
   background: transparent;
   color: var(--foreground);
@@ -46,9 +46,9 @@
 
 .avatar {
   display: grid;
-  width: var(--control-height-sm);
-  height: var(--control-height-sm);
-  flex: 0 0 var(--control-height-sm);
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 1.5rem;
   place-items: center;
   border-radius: var(--radius-pill);
   background: var(--surface-muted);

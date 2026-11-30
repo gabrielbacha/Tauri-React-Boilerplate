@@ -1,6 +1,6 @@
-/* Desktop values for Arc's tokens. Unlayered, so they win over the foundation in @layer arc.
-   Arc is sized for touch screens and web pages; a desktop app is denser and uses the platform font.
-   Change tokens here rather than editing src/components/arc/foundation.css, which a registry update replaces. */
+/* The app's values for Arc's tokens. Unlayered, so they win over the foundation in @layer arc.
+   Sizes are Arc's own compact scale (15px body; 32, 40 and 44px controls; 14, 20 and 24px radii), so nothing here
+   resizes Arc. Change tokens here rather than editing src/components/arc/foundation.css, which a registry update replaces. */
 :root {
   /* Inter is bundled (src/styles/global.css), because the CSP allows only local fonts and the system fonts differ on
      every platform. cv11 draws a single-storey a; ss03 rounds the quotes. */
@@ -9,17 +9,10 @@
   --font-features: "cv11", "ss03";
   --tracking-display: -0.022em;
 
-  --text-base: 0.875rem;
-  /* Text fields stay 14px at every width: the 16px phone step-up guards against iOS Safari zoom, not a desktop webview. */
+  /* Text fields stay 14px at every width. Arc's 16px step-up below 640px guards against iOS Safari zoom, and a
+     desktop window reaches that width at 150% interface zoom. */
   --text-field: 0.875rem;
   --text-field-floor: 0px;
-
-  --control-height-sm: 1.5rem;
-  --control-height-md: 1.75rem;
-  --control-height-lg: 2rem;
-  --radius-control: 0.5rem;
-  --radius-panel: 0.625rem;
-  --radius-surface: 1rem;
 
   /* Icon sizes by role. Arc has no icon token, and lucide draws 24px when nothing sizes it.
      sm: chevrons, checks and icons inside a field. md: buttons, menu, navigation and row icons, close buttons.

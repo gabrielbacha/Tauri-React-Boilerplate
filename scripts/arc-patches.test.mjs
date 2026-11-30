@@ -38,7 +38,7 @@ test("applies patches once and leaves patched files alone", () => {
   );
   assert.equal(
     read("switch/switch.module.css"),
-    ".track {\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n}\n.thumb {\n  width: 16px;\n  height: 16px;\n}\n",
+    ".track {\n  width: 42px;\n  height: 24px;\n  padding: 3px;\n}\n.thumb {\n  width: 18px;\n  height: 18px;\n}\n",
   );
   assert.deepEqual(applyPatches(root), []);
   assert.deepEqual(patchErrors(root), []);

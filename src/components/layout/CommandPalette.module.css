@@ -46,7 +46,7 @@ div.palette {
 .option {
   display: flex;
   width: 100%;
-  min-height: var(--control-height-lg);
+  min-height: var(--row-height);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);

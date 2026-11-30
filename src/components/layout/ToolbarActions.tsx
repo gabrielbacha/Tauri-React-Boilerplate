@@ -65,7 +65,7 @@ export default function ToolbarActions({
       <div className={styles.actions}>
         {commandAvailable("share", packaged) ? (
           <Hint label="Share" shortcut={shortcut("share")} side="bottom">
-            <Button type="button" variant="ghost" size="md" onClick={() => executeCommand("share")}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => executeCommand("share")}>
               <Upload aria-hidden="true" className={styles.shareIcon} />
               Share
             </Button>

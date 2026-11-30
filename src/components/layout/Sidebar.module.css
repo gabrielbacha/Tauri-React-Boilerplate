@@ -26,7 +26,7 @@
 /* The title-bar strip right of the persistent toggle moves the window. */
 .chrome {
   position: absolute;
-  inset: 0 0 auto calc(var(--safe-header-left) + var(--control-height-md) + var(--space-2));
+  inset: 0 0 auto calc(var(--safe-header-left) + var(--icon-button-size) + var(--space-2));
   height: var(--toolbar-height);
 }
 

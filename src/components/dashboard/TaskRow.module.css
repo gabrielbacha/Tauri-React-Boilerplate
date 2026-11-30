@@ -22,9 +22,9 @@
 
 .icon {
   display: grid;
-  width: var(--control-height-lg);
-  height: var(--control-height-lg);
-  flex: 0 0 var(--control-height-lg);
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  flex: 0 0 var(--control-height-md);
   place-items: center;
   border-radius: var(--radius-control);
   background: var(--surface-muted);

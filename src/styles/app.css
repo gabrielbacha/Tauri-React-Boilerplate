@@ -6,6 +6,10 @@
   --details-width: 320px;
   --content-width: 768px;
   --content-gutter: var(--space-8);
+  /* Sidebar, menu and list rows: the height of Arc's own menu items. */
+  --row-height: 2.25rem;
+  /* Toolbar and row icon buttons use Arc's small control; layout around the toolbar toggles reads this. */
+  --icon-button-size: var(--control-height-sm);
   /* macOS draws its traffic lights over the top-left corner; the clearance shrinks with the interface zoom. */
   --safe-header-left: calc(88px / var(--interface-zoom, 1));
   /* Windows and Linux draw no native caption buttons, so DragWindowRegion draws three 48px ones. */

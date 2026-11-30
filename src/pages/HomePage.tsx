@@ -129,7 +129,7 @@ export default function HomePage() {
             <Menu>
               <Hint label="More document actions" side="top">
                 <MenuTrigger asChild>
-                  <IconButton label="More document actions" disabled={busy}>
+                  <IconButton label="More document actions" size="md" disabled={busy}>
                     <Ellipsis aria-hidden="true" />
                   </IconButton>
                 </MenuTrigger>

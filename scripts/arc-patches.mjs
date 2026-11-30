@@ -12,7 +12,6 @@ const MOTION_IMPORT = /import \{([^}]*)\} from "motion\/react";/g;
 const BARE_HOOK = /(?<!\bas)(^|[\s,])useReducedMotion(?=\s*(,|$))/;
 const FULL_MOTION = /(^|[\s,])motion(?=\s*(,|$))/;
 const FULL_MOTION_USE = /\bmotion\.(?=[a-z])/g;
-const ROW_HEIGHT = "var(--control-height-md)";
 const DELAYED_SPINNER =
   "A button shows its spinner only when the action outlasts a short delay, so quick IPC calls never flash a spinner and hide the label. Input and aria-busy still follow `loading` at once.";
 
@@ -89,16 +88,6 @@ export const PATCHES = [
     find: "initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}",
     replace: "initial={false}",
   },
-  ...[
-    ["dropdown-menu/dropdown-menu.module.css", "36px"],
-    ["context-menu/context-menu.module.css", "34px"],
-    ["select/select.module.css", "36px"],
-  ].map(([file, height]) => ({
-    why: "Desktop density: menu and list rows use the control height token instead of a touch-sized row.",
-    file,
-    find: `  min-height: ${height};\n`,
-    replace: `  min-height: ${ROW_HEIGHT};\n`,
-  })),
   {
     why: "A dialog scales from 0.98 and leaves at 0.99: a calmer entrance for an app that opens dialogs often.",
     file: "dialog/dialog.tsx",
@@ -165,45 +154,6 @@ export const PATCHES = [
     ".danger:active:not(:disabled) {\n",
     ".ghost:active:not(:disabled) {\n  background: color-mix(in oklab, var(--surface-muted), var(--foreground) 7%);\n}\n.danger:active:not(:disabled) {\n",
   ),
-  {
-    why: "The segmented control's items are 20px, so the whole control (3px track padding and a 1px border on each side) matches the 28px controls beside it.",
-    file: "segmented-control/segmented-control.module.css",
-    find: "  min-height: var(--control-height-sm);\n",
-    replace: "  min-height: calc(var(--control-height-md) - 8px);\n",
-  },
-  ...[
-    [
-      "  margin-block: calc((var(--text-lg) * var(--leading-body) - 2rem) / 2);\n",
-      "  margin-block: calc((var(--text-lg) * var(--leading-body) - var(--control-height-md)) / 2);\n",
-    ],
-    ["  width: 2rem;\n  height: 2rem;\n", "  width: var(--control-height-md);\n  height: var(--control-height-md);\n"],
-  ].map(([find, replace]) => ({
-    why: "The dialog close button uses the control height (28px), the same as every other icon button, instead of a fixed 32px.",
-    file: "dialog/dialog.module.css",
-    find,
-    replace,
-  })),
-  ...[
-    ["  width: 42px;\n  height: 24px;\n", "  width: 36px;\n  height: 20px;\n"],
-    ["  padding: 3px;\n", "  padding: 2px;\n"],
-    ["  width: 18px;\n  height: 18px;\n", "  width: 16px;\n  height: 16px;\n"],
-  ].map(([find, replace]) => ({
-    why: "The switch is 36×20 with a 16px thumb, so it sits inside the 28px row height beside the other desktop controls.",
-    file: "switch/switch.module.css",
-    find,
-    replace,
-  })),
-  ...[
-    [
-      "/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with switch.module.css. */\nconst size = 18;\nconst travel = 18;",
-      "/** Track inner width (36 - 4 padding) minus the 16px thumb; keep in sync with switch.module.css. */\nconst size = 16;\nconst travel = 16;",
-    ],
-  ].map(([find, replace]) => ({
-    why: "The switch is 36×20 with a 16px thumb, so it sits inside the 28px row height beside the other desktop controls.",
-    file: "switch/switch.tsx",
-    find,
-    replace,
-  })),
   ...["input/input.module.css", "textarea/textarea.module.css"].map((file) => ({
     why: "Text fields draw their edge from --border-input, a 3:1 border (WCAG 1.4.11), instead of the lighter --border-strong that scrollbars and menus share.",
     file,
@@ -227,12 +177,6 @@ export const PATCHES = [
     find: "  border-radius: inherit;\n  background: var(--surface);\n  box-shadow: var(--shadow-resting);\n",
     replace:
       "  border-radius: inherit;\n  background: var(--control-selected, var(--surface));\n  box-shadow: var(--shadow-resting);\n",
-  },
-  {
-    why: "Desktop tooltips are compact: a hint is one short line next to the pointer, not a touch callout.",
-    file: "tooltip/tooltip.module.css",
-    find: "  padding: var(--space-3) var(--space-4);\n",
-    replace: "  padding: var(--space-2) var(--space-3);\n",
   },
 ];
 

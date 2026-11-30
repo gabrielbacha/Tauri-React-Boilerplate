@@ -12,14 +12,14 @@
      toggle and window controls, and moves with the details panel (--details-progress, on #app-shell) instead of jumping. */
   padding: 0
     calc(
-      var(--space-5) + (22px + var(--control-height-md) + var(--caption-controls-width) - var(--space-5)) *
+      var(--space-5) + (22px + var(--icon-button-size) + var(--caption-controls-width) - var(--space-5)) *
         (1 - var(--details-progress, 0))
     )
     0
     max(
       20px,
       calc(
-        var(--safe-header-left) + var(--control-height-md) + var(--space-3) - var(--sidebar-width) *
+        var(--safe-header-left) + var(--icon-button-size) + var(--space-3) - var(--sidebar-width) *
           var(--sidebar-progress, 1)
       )
     );
@@ -55,6 +55,6 @@
 
 @media (max-width: 959px) {
   .toolbar {
-    padding-left: calc(var(--safe-header-left) + var(--control-height-md) + var(--space-3));
+    padding-left: calc(var(--safe-header-left) + var(--icon-button-size) + var(--space-3));
   }
 }
