@@ -51,7 +51,12 @@
         "oxc/no-accumulating-spread": "off",
         "unicorn/prefer-array-find": "off",
         "react/no-object-type-as-default-prop": "off",
-        "unicorn/consistent-function-scoping": "off"
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-reverse": "off",
+        "unicorn/no-array-sort": "off",
+        "react/immutability": "off",
+        "react/memo-dependencies": "off",
+        "react-hooks/exhaustive-deps": "off"
       }
     }
   ]
