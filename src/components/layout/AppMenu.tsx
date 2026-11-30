@@ -7,10 +7,10 @@ import Moon from "lucide-react/dist/esm/icons/moon.mjs";
 import Settings2 from "lucide-react/dist/esm/icons/settings-2.mjs";
 import Sun from "lucide-react/dist/esm/icons/sun.mjs";
 import type { ReactElement } from "react";
-import { toast } from "sonner";
 
 import { PRODUCT_NAME } from "@/shared/bindings";
 import type { ThemeMode } from "@/shared/desktop-api";
+import { notify } from "@/utils/notify";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../../actions/workspace-actions";
 import { useDesktop } from "../../context/DesktopContext";
@@ -44,7 +44,7 @@ export default function AppMenu({
     try {
       await updatePreferences({ theme });
     } catch {
-      toast.error("Unable to save the appearance setting.");
+      notify.error("Unable to save the appearance setting.");
     }
   };
 

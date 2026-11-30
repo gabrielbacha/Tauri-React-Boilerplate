@@ -1,7 +1,7 @@
 import { useCallback } from "react";
-import { toast } from "sonner";
 
 import { useAsyncAction, type ActionResult } from "@/hooks/useAsyncAction";
+import { notify } from "@/utils/notify";
 
 interface FeedbackAction {
   run: (id: string, action: () => Promise<unknown>, success?: string) => Promise<ActionResult<unknown>>;
@@ -15,11 +15,9 @@ export function useFeedbackAction(): FeedbackAction {
     async (id: string, action: () => Promise<unknown>, success?: string): Promise<ActionResult<unknown>> => {
       return runAction(id, action, {
         onSuccess: () => {
-          if (success) toast.success(success);
+          if (success) notify.success(success);
         },
-        onError: () => {
-          toast.error("Unable to complete that action. Please try again.");
-        },
+        onError: (error) => notify.error(error.message),
       });
     },
     [runAction],

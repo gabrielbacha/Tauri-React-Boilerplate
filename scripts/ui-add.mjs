@@ -1,9 +1,10 @@
 // Copy free Arc UI items (https://uiarc.dev) into src/components/arc/.
 // Usage: pnpm run ui:add <name>... [shadcn flags, such as --overwrite]
-// Re-installing an item overwrites its patches: re-apply the ones listed in src/components/arc/PATCHES.md.
+// After each install it re-applies the template's edits to Arc files, listed in scripts/arc-patches.mjs.
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
+import { applyPatches } from "./arc-patches.mjs";
 import { isMain } from "./project.mjs";
 
 const SHADCN = "shadcn@4.23.1";
@@ -41,6 +42,10 @@ async function main(argv) {
   run("pnpm", ["dlx", SHADCN, "add", ...names.map((name) => `@uiarc/${name}`), "--yes", ...flags]);
   run("pnpm", ["exec", "oxlint", "--fix", "src/components/arc"]);
   run("pnpm", ["exec", "oxfmt", "src/components/arc"]);
+  const patchErrors = applyPatches(root);
+  run("pnpm", ["exec", "oxfmt", "src/components/arc"]);
+  for (const error of patchErrors) console.error(error);
+  if (patchErrors.length > 0) process.exit(1);
 }
 
 if (isMain(import.meta.url)) await main(process.argv.slice(2));

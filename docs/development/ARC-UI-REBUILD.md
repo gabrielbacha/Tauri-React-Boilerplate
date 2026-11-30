@@ -1,6 +1,6 @@
 # Plan: rebuild the interface on Arc UI
 
-Status: phase 1 done; decisions approved as recommended (2026-11-30). Owner: Gabriel. Date: 2026-11-29.
+Status: phases 1 and 2 done; decisions approved as recommended (2026-11-30). Owner: Gabriel. Date: 2026-11-29.
 
 ## Goal
 
@@ -48,7 +48,7 @@ The bridge, data and logic layers stay as they are: `window.desktop`, the TanSta
 
 ## Arc patches the template must carry
 
-These come from the `better-interface` review below. Put each as a token override in `src/styles/arc-overrides.css` (loaded after `foundation.css`) or a small edit in the copied module, with a comment saying why. Record every edited file in `src/components/arc/PATCHES.md`, so an update from the registry can re-apply them.
+These come from the `better-interface` review below. Put each as a token override in `src/styles/arc-overrides.css` (loaded after `foundation.css`) or a small edit in the copied module, with a comment saying why. Every edit to a copied file is a patch in `scripts/arc-patches.mjs`: `ui:add` re-applies them after each install, and `pnpm test` fails when one is missing or no longer matches Arc's source.
 
 1. **Switch focus.** `switch.module.css` sets `.switch:focus-visible { outline: none; }` and draws nothing else, so keyboard users can't see focus. Delete the rule, so the foundation's `:focus-visible` outline applies.
 2. **Reduced motion follows the in-app setting.** Arc reads only the system setting (`useReducedMotion()`). Wrap the root in `<MotionConfig reducedMotion={reduced ? "always" : "user"}>` and switch the copied files to the config-aware hook. Keep the `html[data-reduced-motion]` CSS reset after the Arc modules.
@@ -90,7 +90,7 @@ These come from the `better-interface` review below. Put each as a token overrid
 - **Styling rule.** CSS modules next to the component, with semantic tokens only (`--surface`, `--foreground`, `--accent`…). No raw colours, no Tailwind, no global class names apart from the foundation.
 - **Scaffold.** `scripts/scaffold-feature.mjs` also writes `src/features/<name>/<Name>Panel.tsx` and a `.module.css` that use Arc `card`, `button` and `empty-state` with a `useQuery` call, so a new feature starts in the house style.
 - **Licence.** Add `src/components/arc/LICENSE` (Arc's MIT notice) and a README line: free items only; Pro items are per-seat and must not be committed to the template.
-- **Docs.** AGENTS.md, the README architecture section and `docs/development/EXTENDING.md` describe Arc, the overrides file, `ui:add` and `PATCHES.md`.
+- **Docs.** AGENTS.md, the README architecture section and `docs/development/EXTENDING.md` describe Arc, the overrides file, `ui:add` and `scripts/arc-patches.mjs`.
 
 ## Phases
 
@@ -104,6 +104,15 @@ Every phase ends with `pnpm run check` and the e2e suite green, so the app keeps
 6. **Dev panel.** DebugPanel on tabs, json-viewer and code-block.
 7. **Removal.** Delete `src/components/ui/`, `src/styles/{tokens,shell,controls,settings,dashboard,activity}.css` and the `--legacy-*` layer. Remove these packages: `tailwindcss`, `@tailwindcss/vite`, `tailwind-merge`, `tailwindcss-animate`, `class-variance-authority`, `sonner` and any `@radix-ui/*` that Arc no longer imports. Delete the `sortTailwindcss` block in `.oxfmtrc.json`, the Tailwind plugin in `vite.config.ts` and `src/utils/tailwind.ts`. Update the scaffold and the docs.
 
+### Phase 2 notes
+
+- Installed: button, dialog, dropdown-menu, context-menu, popover, tooltip, select, segmented-control, switch, toast-stack, input, textarea, card, badge, progress, skeleton, empty-state, alert, scroll-area, resizable-panels, shortcut-recorder and copy-button.
+- Patched (see `scripts/arc-patches.mjs`): the config-aware reduced-motion hook in every component, the Switch focus outline, menus that open at once, 28px menu and list rows, and the dialog scale. Toasts pass `hotkey={false}` at the call site, so the toast stack needs no patch.
+- `ConfirmDialog` (`src/components/common/`) is Arc Dialog and Button with `role="alertdialog"`; the busy answer uses Button's `loading`, which keeps focus. Reload now uses the danger button.
+- `notify` (`src/utils/notify.ts`) replaces sonner on Arc's toast stack, mounted once in `App`. Action errors now show the message Rust sent.
+- **Stacking.** Arc's own order is kept (dialog 50 and 51, menus 60, popover 80, tooltip 90, select 1000); the shell stays below 50. Patch 9's `--z-modal` is dropped, because the app's `--z-*` tokens leave with the legacy CSS.
+- **Gap found for phase 3.** Arc's `DropdownMenu` takes a list of items and draws its own text trigger. It has no icon trigger, radio items or shortcut hints, which the app menu, "More actions" and task actions need. Per decision 4, build an app `Menu` on the Radix dropdown primitives that reuses `dropdown-menu.module.css`.
+
 ## Verification
 
 - `pnpm run check` and `pnpm run test:e2e` after every phase, with unit tests rewritten to query by role and name rather than class.
@@ -115,7 +124,7 @@ Every phase ends with `pnpm run check` and the e2e suite green, so the app keeps
 ## Risks
 
 - **Resizable panels.** Arc's version persists nothing itself, and its keyboard resize and drag-to-collapse need checking against the current `PanelResizeHandle`. If they fall short, keep the current handle logic and style it with Arc tokens. That is the one place "Arc only" may not hold.
-- **Owning the copies.** Registry updates won't arrive automatically, and `PATCHES.md` keeps re-applying them manageable.
+- **Owning the copies.** Registry updates won't arrive automatically, and `scripts/arc-patches.mjs` re-applies the patches and fails a test when one stops matching.
 - **Contrast.** Arc's `--text-muted` (`oklch(59% 0 0)` on white) and `--border` (`oklch(93.5% 0 0)`) look low for small text and for input borders. A colours and accessibility review couldn't run, because `better-accessibility` and `better-colors` aren't installed. Measure both in the review fixture before phase 3.
 - **Size.** Arc items are larger than the current wrappers: the command palette alone is 17 KB of TSX. Check the bundle size after phase 2, now that React Compiler is in the build.
 

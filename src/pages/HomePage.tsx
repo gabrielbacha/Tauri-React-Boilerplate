@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { COMMANDS, type CommandId } from "@/shared/commands";
 import { KNOWN_DESTINATIONS } from "@/shared/known-destinations";
+import { notify } from "@/utils/notify";
 
 import { useShortcutLabel } from "../actions/workspace-actions";
 import DemoPanel from "../components/dashboard/DemoPanel";
@@ -68,7 +68,7 @@ export default function HomePage() {
       },
       {
         onError: (failure) => {
-          toast.error(failure.message);
+          notify.error(failure.message);
         },
       },
     );
@@ -146,7 +146,7 @@ export default function HomePage() {
                 disabled={busy}
                 onChange={(event) => {
                   if (textWithinLimits(event.target.value, true)) setTitle(event.target.value);
-                  else toast.error("Title is over the 255-character limit.");
+                  else notify.error("Title is over the 255-character limit.");
                 }}
               />
             </div>
@@ -160,7 +160,7 @@ export default function HomePage() {
               placeholder="Write a document"
               onChange={(event) => {
                 if (textWithinLimits(event.target.value)) setDraft(event.target.value);
-                else toast.error("Text is over the 10,000-character or 40 KB limit.");
+                else notify.error("Text is over the 10,000-character or 40 KB limit.");
               }}
             />
           </div>
@@ -259,7 +259,7 @@ export default function HomePage() {
               onClick={() =>
                 void run(async () => {
                   await window.desktop.sharing.copyWorkspaceSummary({ draft });
-                  toast.success("Workspace summary copied");
+                  notify.success("Workspace summary copied");
                 })
               }
             >

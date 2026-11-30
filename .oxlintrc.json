@@ -42,6 +42,17 @@
       "rules": {
         "unicorn/require-module-specifiers": "off"
       }
+    },
+    {
+      "files": ["src/components/arc/**"],
+      "rules": {
+        "react/no-array-index-key": "off",
+        "no-shadow": "off",
+        "oxc/no-accumulating-spread": "off",
+        "unicorn/prefer-array-find": "off",
+        "react/no-object-type-as-default-prop": "off",
+        "unicorn/consistent-function-scoping": "off"
+      }
     }
   ]
 }

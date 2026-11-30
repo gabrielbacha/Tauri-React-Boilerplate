@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
 import { PRODUCT_NAME } from "@/shared/bindings";
 import { KNOWN_DESTINATIONS } from "@/shared/known-destinations";
+import { notify } from "@/utils/notify";
 
 import { useDesktop } from "../../context/DesktopContext";
 import { useDialogReturnFocus } from "../../hooks/useDialogReturnFocus";
@@ -52,7 +52,9 @@ export default function AboutDialog({
               size="sm"
               variant="outline"
               onClick={() =>
-                void window.desktop.links.openKnownDestination(id).catch(() => toast.error("Unable to open that page."))
+                void window.desktop.links
+                  .openKnownDestination(id)
+                  .catch(() => notify.error("Unable to open that page."))
               }
             >
               {id[0].toUpperCase() + id.slice(1)}

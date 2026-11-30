@@ -7,8 +7,8 @@ import type { SavedDocument } from "@/shared/persistence";
 
 import { useSavedDocument } from "./useSavedDocument";
 
-vi.mock("sonner", () => ({
-  toast: { error: vi.fn<(message: string) => void>(), info: vi.fn<(message: string) => void>() },
+vi.mock("@/utils/notify", () => ({
+  notify: { error: vi.fn<(message: string) => void>(), info: vi.fn<(message: string) => void>() },
 }));
 
 const saved: SavedDocument = {

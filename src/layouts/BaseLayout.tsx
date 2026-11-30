@@ -12,7 +12,6 @@ import SettingsNavigation from "@/components/layout/SettingsNavigation";
 import Sidebar from "@/components/layout/Sidebar";
 import ToolbarActions from "@/components/layout/ToolbarActions";
 import WorkspaceDialogs from "@/components/layout/WorkspaceDialogs";
-import { Toaster } from "@/components/ui/sonner";
 import { Hint } from "@/components/ui/tooltip";
 import { CommandsContext } from "@/context/CommandsContext";
 import { useDesktop } from "@/context/DesktopContext";
@@ -271,7 +270,6 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           </Hint>
         </div>
         <DragWindowRegion />
-        <Toaster position="bottom-right" />
       </motion.div>
 
       <WorkspaceDialogs

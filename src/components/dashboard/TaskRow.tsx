@@ -4,7 +4,6 @@ import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.mjs";
 import Trash2 from "lucide-react/dist/esm/icons/trash-2.mjs";
 import X from "lucide-react/dist/esm/icons/x.mjs";
 import { useState, type ReactElement } from "react";
-import { toast } from "sonner";
 
 import {
   DropdownMenu,
@@ -16,6 +15,7 @@ import { Hint } from "@/components/ui/tooltip";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import type { BackgroundTask } from "@/shared/desktop-api";
 import { isActiveTask } from "@/shared/tasks";
+import { notify } from "@/utils/notify";
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -36,7 +36,7 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
   const act = async (action: () => Promise<unknown>): Promise<void> => {
     await runAction(task.id, action, {
       onError: () => {
-        toast.error("That task action could not be completed.");
+        notify.error("That task action could not be completed.");
       },
     });
   };
@@ -77,7 +77,7 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
                     onSelect={() =>
                       void act(async () => {
                         await window.desktop.tasks.copyDigest(task.id);
-                        toast.success("SHA-256 copied");
+                        notify.success("SHA-256 copied");
                       })
                     }
                   >

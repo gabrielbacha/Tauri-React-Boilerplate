@@ -2,12 +2,12 @@ import Bell from "lucide-react/dist/esm/icons/bell.mjs";
 import CheckCircle2 from "lucide-react/dist/esm/icons/check-circle-2.mjs";
 import Workflow from "lucide-react/dist/esm/icons/workflow.mjs";
 import { useState, type ReactElement } from "react";
-import { toast } from "sonner";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Hint } from "@/components/ui/tooltip";
 import { useDesktop, useTasks } from "@/context/DesktopContext";
 import { isActiveTask } from "@/shared/tasks";
+import { notify } from "@/utils/notify";
 
 export default function ActivityPopover(): ReactElement {
   const { permissions, updateState } = useDesktop();
@@ -25,12 +25,12 @@ export default function ActivityPopover(): ReactElement {
         void new Notification("Notifications are ready", {
           body: "Background work can now notify you when it finishes.",
         });
-        toast.success("Notifications enabled");
+        notify.success("Notifications enabled");
       } else {
-        toast.info("Notification access was not enabled.");
+        notify.info("Notification access was not enabled.");
       }
     } catch {
-      toast.error("Unable to request notification access.");
+      notify.error("Unable to request notification access.");
     } finally {
       setRequestingNotifications(false);
     }

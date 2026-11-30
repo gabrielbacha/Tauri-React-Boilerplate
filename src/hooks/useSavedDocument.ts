@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { toast as sonner } from "sonner";
 
 import type { DocumentSummary, DocumentWriteResult, SavedDocument } from "@/shared/persistence";
 import { textWithinLimits } from "@/shared/text-policy";
+import { notify } from "@/utils/notify";
 
 /** The part of `window.desktop` the hook uses. Tests pass a fake. */
 export interface DocumentAdapter {
@@ -53,7 +53,7 @@ export interface SavedDocumentController {
 
 export function useSavedDocument(
   api: DocumentAdapter = window.desktop,
-  toast: { error: (message: string) => void; info: (message: string) => void } = sonner,
+  toast: { error: (message: string) => void; info: (message: string) => void } = notify,
 ): SavedDocumentController {
   const ready = api.ready;
   const [document, setDocument] = useState<SavedDocument | null>(null);

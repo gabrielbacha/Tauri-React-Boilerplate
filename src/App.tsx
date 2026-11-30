@@ -1,13 +1,14 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { toast } from "sonner";
 
 import type { InterruptionRequest } from "@/shared/desktop-api";
 import { SHOWCASE_ENABLED } from "@/shared/features";
+import { notify } from "@/utils/notify";
 
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { ExternalLinkGuard } from "./components/common/ExternalLinkGuard";
+import { Notifications } from "./components/common/Notifications";
 import InterfacePreferences from "./components/layout/InterfacePreferences";
 import QuitDialog from "./components/layout/QuitDialog";
 import UpdateDialog from "./components/layout/UpdateDialog";
@@ -32,7 +33,7 @@ function App() {
     void window.desktop.lifecycle
       .resolveInterruption(interruption.id, proceed)
       .then(() => setInterruption(null))
-      .catch(() => toast.error("Unable to complete that action. Please try again."));
+      .catch(() => notify.error("Unable to complete that action. Try again."));
   };
 
   return (
@@ -40,21 +41,23 @@ function App() {
       <DirtyStateProvider>
         <DesktopProvider>
           <InterfacePreferences>
-            {SHOWCASE_ENABLED ? (
-              <ScratchpadProvider>
+            <Notifications>
+              {SHOWCASE_ENABLED ? (
+                <ScratchpadProvider>
+                  <RouterProvider router={router} />
+                </ScratchpadProvider>
+              ) : (
                 <RouterProvider router={router} />
-              </ScratchpadProvider>
-            ) : (
-              <RouterProvider router={router} />
-            )}
-            <QuitDialog request={interruption} onResolve={resolveInterruption} />
-            <UpdateDialog />
-            <ExternalLinkGuard />
-            {DebugPanel ? (
-              <Suspense fallback={null}>
-                <DebugPanel />
-              </Suspense>
-            ) : null}
+              )}
+              <QuitDialog request={interruption} onResolve={resolveInterruption} />
+              <UpdateDialog />
+              <ExternalLinkGuard />
+              {DebugPanel ? (
+                <Suspense fallback={null}>
+                  <DebugPanel />
+                </Suspense>
+              ) : null}
+            </Notifications>
           </InterfacePreferences>
         </DesktopProvider>
       </DirtyStateProvider>

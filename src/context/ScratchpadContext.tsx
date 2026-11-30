@@ -8,7 +8,6 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +21,7 @@ import {
 import { useDirtyState } from "@/context/DirtyStateContext";
 import { useSavedDocument } from "@/hooks/useSavedDocument";
 import type { TextDocument } from "@/shared/workspace";
+import { notify } from "@/utils/notify";
 
 type SessionDraft = ReturnType<typeof useSavedDocument>;
 type ScratchpadState = Pick<
@@ -58,12 +58,12 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
   });
   const replace = useCallback((document: TextDocument): void => {
     if (!latest.current.replaceDraft(document.content, document.displayName)) {
-      toast.error("Unable to import the text.");
+      notify.error("Unable to import the text.");
       return;
     }
     setName(document.displayName);
     setIncoming(null);
-    toast.success("Text imported. Save to keep this document.");
+    notify.success("Text imported. Save to keep this document.");
   }, []);
   const importText = useCallback(async (): Promise<void> => {
     if (busy.current || latest.current.busy) return;
@@ -75,7 +75,7 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
         else replace(document);
       }
     } catch {
-      toast.error("Unable to import. Use UTF-8 .txt or .md text, at most 10,000 characters and 40 KB.");
+      notify.error("Unable to import. Use UTF-8 .txt or .md text, at most 10,000 characters and 40 KB.");
     } finally {
       busy.current = false;
     }
@@ -88,9 +88,9 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
         suggestedName: latest.current.name,
         content: latest.current.draft,
       });
-      if (result) toast.success(`Exported ${result.displayName}`);
+      if (result) notify.success(`Exported ${result.displayName}`);
     } catch {
-      toast.error("Unable to export this text.");
+      notify.error("Unable to export this text.");
     } finally {
       busy.current = false;
     }

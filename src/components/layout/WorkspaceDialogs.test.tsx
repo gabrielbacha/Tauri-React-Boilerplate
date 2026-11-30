@@ -41,7 +41,7 @@ it("keeps reload open after failure or a duplicate and closes after successful r
   );
   fireEvent.click(screen.getByRole("button", { name: "Reload" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy());
-  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
   let finish!: () => void;
   reload.mockImplementationOnce(
     () =>
@@ -54,9 +54,9 @@ it("keeps reload open after failure or a duplicate and closes after successful r
     fireEvent.click(screen.getByRole("button", { name: "Reloading…" }));
   });
   expect(reload).toHaveBeenCalledTimes(2);
-  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
   await act(async () => {
     finish();
   });
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 });

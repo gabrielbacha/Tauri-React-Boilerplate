@@ -1,10 +1,10 @@
 import { Outlet, createRootRoute, useBlocker, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { APP_ROUTES, restoreRoute } from "@/shared/routes";
+import { notify } from "@/utils/notify";
 
-import { ConfirmDialog } from "../components/ui/confirm-dialog";
 import { useDirtyRegistry, useDirtySources } from "../context/DirtyStateContext";
 import { useOptionalScratchpadActions } from "../context/ScratchpadContext";
 import BaseLayout from "../layouts/BaseLayout";
@@ -33,7 +33,7 @@ function Root() {
         requestAnimationFrame(() => {
           const element = document.getElementById(`task-${intent.taskId}`);
           if (!element) {
-            toast.info("That task is no longer retained.");
+            notify.info("That task is no longer retained.");
             return;
           }
           element.tabIndex = -1;
@@ -56,11 +56,11 @@ function Root() {
             .setSession({
               route: restoreRoute(router.state.location.pathname),
             })
-            .catch(() => toast.error("Unable to save window navigation."));
+            .catch(() => notify.error("Unable to save window navigation."));
         });
         await window.desktop.deepLinks.ready();
       })
-      .catch(() => toast.error("Unable to restore window session."));
+      .catch(() => notify.error("Unable to restore window session."));
     return () => {
       active = false;
       unsubscribe();

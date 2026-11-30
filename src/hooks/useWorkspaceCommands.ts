@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { toast } from "sonner";
 
 import {
   COMMANDS,
@@ -11,6 +10,7 @@ import {
   type CommandId,
 } from "@/shared/commands";
 import { ZOOM_LEVELS } from "@/shared/interface-options";
+import { notify } from "@/utils/notify";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../actions/workspace-actions";
 import type { PaletteCommand } from "../components/layout/CommandPalette";
@@ -51,7 +51,7 @@ export function useWorkspaceCommands({
       if (!preferences || !commandAvailable(id, appInfo?.packaged ?? false)) return;
       if (id in actions) {
         void Promise.resolve(actions[id as keyof typeof actions].run()).catch(() =>
-          toast.error("Unable to complete that action."),
+          notify.error("Unable to complete that action."),
         );
         return;
       }
@@ -61,7 +61,7 @@ export function useWorkspaceCommands({
           id === "zoomReset"
             ? 1
             : ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, index + (id === "zoomIn" ? 1 : -1)))];
-        void updatePreferences({ zoom }).catch(() => toast.error("Unable to update zoom."));
+        void updatePreferences({ zoom }).catch(() => notify.error("Unable to update zoom."));
       }
       if (id === "shortcuts")
         void router.navigate({ to: "/settings", search: { section: "shortcuts" } }).then(() => {

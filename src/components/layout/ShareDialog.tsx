@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +13,7 @@ import { useDesktop, useTasks } from "@/context/DesktopContext";
 import { useScratchpad } from "@/context/ScratchpadContext";
 import { useDialogReturnFocus } from "@/hooks/useDialogReturnFocus";
 import { isCompletedTask } from "@/shared/tasks";
+import { notify } from "@/utils/notify";
 export default function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const returnFocus = useDialogReturnFocus();
   const { draft } = useScratchpad();
@@ -42,8 +42,8 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
               setBusy(true);
               void window.desktop.sharing
                 .copyWorkspaceSummary({ draft })
-                .then(() => toast.success("Workspace summary copied"))
-                .catch(() => toast.error("Unable to copy the summary."))
+                .then(() => notify.success("Workspace summary copied"))
+                .catch(() => notify.error("Unable to copy the summary."))
                 .finally(() => setBusy(false));
             }}
           >

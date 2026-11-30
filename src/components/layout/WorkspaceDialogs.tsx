@@ -1,8 +1,8 @@
 import { lazy } from "react";
 
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import DeferredSurface from "@/components/common/DeferredSurface";
 import type { PaletteCommand } from "@/components/layout/CommandPalette";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ActionResult } from "@/hooks/useAsyncAction";
 const AboutDialog = lazy(() => import("@/components/layout/AboutDialog"));
 const ShareDialog = lazy(() => import("@/components/layout/ShareDialog"));
@@ -50,6 +50,7 @@ export default function WorkspaceDialogs({
         title="Reload this workspace?"
         description="Saved documents and background tasks remain available. Unsaved edits will be discarded."
         confirmLabel="Reload"
+        destructive
         busy={pendingAction === "reload"}
         busyLabel="Reloading…"
         onConfirm={() =>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useDesktop } from "@/context/DesktopContext";
+import { notify } from "@/utils/notify";
 
 export default function UpdateDialog() {
   const { updateState } = useDesktop();
@@ -37,7 +37,7 @@ export default function UpdateDialog() {
               void window.desktop.updates
                 .restart()
                 .then(() => setDismissedVersion(version))
-                .catch(() => toast.error("Unable to restart for the update. Please try again."))
+                .catch(() => notify.error("Unable to restart for the update. Try again."))
                 .finally(() => setRestarting(false));
             }}
           >

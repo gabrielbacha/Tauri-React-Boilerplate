@@ -44,7 +44,7 @@ export function useAsyncAction<TArgs extends unknown[] = [], TResult = void>(
         setState("success");
         return { status: "success", value: result };
       } catch (caught) {
-        const failure = new Error(errorMessage(caught, "The action failed."));
+        const failure = new Error(errorMessage(caught, "Unable to complete that action. Try again."));
         setError(failure);
         setState("error");
         feedback?.onError?.(failure);

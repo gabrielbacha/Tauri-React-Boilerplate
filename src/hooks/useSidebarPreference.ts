@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+
+import { notify } from "@/utils/notify";
 
 // Coalesce rapid toggles and serialize writes so an older IPC response cannot win.
 export function useSidebarPreference(saved: boolean, persist: (collapsed: boolean) => Promise<void>) {
@@ -29,7 +30,7 @@ export function useSidebarPreference(saved: boolean, persist: (collapsed: boolea
     } catch {
       desired.current = confirmed.current;
       setCollapsed(confirmed.current);
-      toast.error("Unable to save the sidebar preference.");
+      notify.error("Unable to save the sidebar preference.");
     } finally {
       saving.current = false;
     }

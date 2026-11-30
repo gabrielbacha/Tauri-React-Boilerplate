@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
-import { toast } from "sonner";
 
 import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
+import { notify } from "@/utils/notify";
 
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
 import { LoadingState, RecoverableError } from "../common/ResourceState";
@@ -135,7 +135,7 @@ export default function AdvancedSettings(): ReactElement {
                   if (confirmation === "reload") await window.desktop.diagnostics.reload();
                   else {
                     await window.desktop.diagnostics.resetPreferences();
-                    toast.success("Preferences reset");
+                    notify.success("Preferences reset");
                   }
                   setConfirmation(null);
                 })

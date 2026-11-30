@@ -1,9 +1,9 @@
 import Search from "lucide-react/dist/esm/icons/search.mjs";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useDialogReturnFocus } from "@/hooks/useDialogReturnFocus";
+import { notify } from "@/utils/notify";
 
 export interface PaletteCommand {
   id: string;
@@ -55,7 +55,7 @@ export default function CommandPalette({
             window.setTimeout(() => {
               void Promise.resolve()
                 .then(() => command.run())
-                .catch(() => toast.error("Unable to run that command."));
+                .catch(() => notify.error("Unable to run that command."));
             }, 0);
         }}
       >

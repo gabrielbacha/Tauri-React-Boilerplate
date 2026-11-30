@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import type { InterruptionRequest } from "@/shared/desktop-api";
 import { interruptionAction, interruptionDescription } from "@/shared/interruptions";
 

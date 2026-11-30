@@ -184,7 +184,7 @@ try {
   });
   await draft.fill("preserve unacknowledged draft");
   await page.evaluate(() => window.desktop.diagnostics.reload());
-  const dialog = page.getByRole("dialog", { name: "Reload and interrupt current work?" });
+  const dialog = page.getByRole("alertdialog", { name: "Reload and interrupt current work?" });
   await dialog.waitFor();
   assert.match(await dialog.textContent(), /Unsaved edits will be discarded/);
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
