@@ -60,9 +60,8 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const preview = useSidebarPreview(collapsed && !narrow && !paletteOpen);
   const { progress: previewProgress } = usePanelMotion(preview.open);
-  const workspaceSize = usePanelWidth("sidebar", 248, 220);
-  const settingsSize = usePanelWidth("settings", 248, 220);
-  const sidebarSize = isSettings ? settingsSize : workspaceSize;
+  // One width for the workspace and settings sidebars, so switching pages never moves the panel edge.
+  const sidebarSize = usePanelWidth("sidebar", 248, 220);
   const sidebarMotion = usePanelMotion(!collapsed);
   const sidebarProgress = sidebarMotion.progress;
   const [detailsOpen, setDetailsOpen] = useState(false);
