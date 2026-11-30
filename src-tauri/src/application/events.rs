@@ -7,6 +7,8 @@ use tauri::{AppHandle, Manager, RunEvent, Runtime, Webview, Window, WindowEvent}
 
 use super::interruptions::{Scope, deliver_pending_interruptions, request, request_quit};
 use super::links::deliver_deep_links;
+#[cfg(target_os = "macos")]
+use super::workspace::show_workspace;
 use super::workspace::{save_placement, schedule_session_save};
 use crate::interruption::{InterruptionKind, Proceed};
 use crate::menu;

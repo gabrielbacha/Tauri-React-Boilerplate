@@ -4,7 +4,9 @@ use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 
 use super::workspace::show_workspace;
-use crate::app_config::{PROTOCOL, is_development};
+use crate::app_config::PROTOCOL;
+#[cfg(any(windows, target_os = "linux"))]
+use crate::app_config::is_development;
 use crate::deep_links::{self, DeepLinkIntent};
 use crate::events::DeepLinkOpened;
 use crate::state::{AppState, lock};
