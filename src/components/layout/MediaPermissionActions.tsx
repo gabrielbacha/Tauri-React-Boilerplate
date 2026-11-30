@@ -72,7 +72,6 @@ export default function MediaPermissionActions({
     <div className={styles.permissionControls}>
       <div className={styles.permissionActions}>
         <Button
-          size="sm"
           variant="secondary"
           loading={busy}
           disabled={

@@ -38,7 +38,7 @@ export default function AdvancedSettings(): ReactElement {
           <div className={styles.actions}>
             <Button
               id="setting-copy-report"
-              size="sm"
+
               variant="secondary"
               loading={pending === "copy"}
               disabled={busy && pending !== "copy"}
@@ -48,7 +48,7 @@ export default function AdvancedSettings(): ReactElement {
             </Button>
             <Button
               id="setting-open-logs"
-              size="sm"
+
               variant="secondary"
               loading={pending === "logs"}
               disabled={busy && pending !== "logs"}
@@ -59,7 +59,7 @@ export default function AdvancedSettings(): ReactElement {
             <Button
               id="setting-reload-renderer"
               ref={confirmation === "reload" ? confirmationTrigger : undefined}
-              size="sm"
+
               variant="secondary"
               disabled={busy}
               onClick={(event) => {
@@ -71,7 +71,7 @@ export default function AdvancedSettings(): ReactElement {
             </Button>
             <Button
               id="setting-reset-preferences"
-              size="sm"
+
               variant="danger"
               disabled={busy}
               onClick={(event) => {

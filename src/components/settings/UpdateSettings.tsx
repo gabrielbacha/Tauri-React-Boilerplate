@@ -39,7 +39,6 @@ export default function UpdateSettings(): ReactElement | null {
       </SettingRow>
       <SettingRow settingId="software-update" title="Software update" description={updateDescription(updateState)}>
         <Button
-          size="sm"
           variant="secondary"
           loading={pending === "restart" || checkAction.isRunning || updateState.status === "checking"}
           disabled={updateState.status === "downloading"}

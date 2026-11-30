@@ -49,7 +49,7 @@ export default function AboutDialog({
             {KNOWN_DESTINATIONS.map((id) => (
               <Button
                 key={id}
-                size="sm"
+
                 variant="secondary"
                 onClick={() =>
                   void window.desktop.links

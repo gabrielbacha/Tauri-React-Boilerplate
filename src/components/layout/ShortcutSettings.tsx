@@ -149,7 +149,7 @@ export default function ShortcutSettings() {
           disabled={!!recording}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <Button variant="secondary" size="sm" disabled={!!recording} onClick={() => setConfirmReset(true)}>
+        <Button variant="secondary" disabled={!!recording} onClick={() => setConfirmReset(true)}>
           Reset all shortcuts
         </Button>
       </div>
@@ -169,13 +169,12 @@ export default function ShortcutSettings() {
                 {candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}
               </span>
               <Button
-                size="sm"
                 disabled={!candidate || saving}
                 onClick={() => candidate && void save(() => window.desktop.shortcuts.set(id, candidate))}
               >
                 Save shortcut
               </Button>
-              <Button size="sm" variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
+              <Button variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
                 Cancel
               </Button>
             </div>
@@ -183,7 +182,7 @@ export default function ShortcutSettings() {
             <div className={styles.edit}>
               <Button
                 variant="ghost"
-                size="sm"
+
                 className={styles.binding}
                 disabled={!!recording || saving}
                 ref={(element) => {
@@ -198,7 +197,7 @@ export default function ShortcutSettings() {
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
+
                 disabled={!!recording || saving || !effectiveBinding(id, preferences?.shortcuts)}
                 onClick={() => void save(() => window.desktop.shortcuts.set(id, null))}
               >
@@ -206,7 +205,7 @@ export default function ShortcutSettings() {
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
+
                 disabled={!!recording || saving || preferences?.shortcuts?.[id] === undefined}
                 onClick={() => void save(() => window.desktop.shortcuts.reset(id))}
               >

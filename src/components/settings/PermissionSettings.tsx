@@ -26,7 +26,6 @@ export default function PermissionSettings(): ReactElement {
       title="Permissions"
       action={
         <Button
-          size="sm"
           variant="ghost"
           disabled={busy || permissions.every((permission) => permission.decision === "prompt")}
           onClick={() => setConfirmReset(true)}
@@ -49,7 +48,6 @@ export default function PermissionSettings(): ReactElement {
           </div>
           <MediaPermissionActions permission={permission} disabled={busy} onBusyChange={setMediaBusy}>
             <Button
-              size="sm"
               variant="ghost"
               loading={pending === permission.capability}
               disabled={pending !== permission.capability && (busy || permission.decision === "prompt")}

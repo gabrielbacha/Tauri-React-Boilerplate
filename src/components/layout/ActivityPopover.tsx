@@ -91,7 +91,7 @@ export default function ActivityPopover(): ReactElement {
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+
             className={styles.action}
             loading={requestingNotifications}
             onClick={() => void enableNotifications()}

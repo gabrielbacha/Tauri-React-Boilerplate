@@ -1,4 +1,4 @@
-import { focusFromScript } from "@/utils/script-focus";
+import { focusFromScript, focusQuietly, markFound } from "@/utils/script-focus";
 
 export const SETTINGS_CATEGORIES = ["appearance", "updates", "permissions", "shortcuts", "advanced"] as const;
 export type SettingsCategory = (typeof SETTINGS_CATEGORIES)[number];
@@ -130,6 +130,7 @@ export function focusSetting(id: string): void {
   if (!row) return;
   row.scrollIntoView({ block: "nearest" });
   const control = row.querySelector<HTMLElement>('button:not(:disabled), select, input, [tabindex="0"]');
-  if (control) control.focus();
-  else focusFromScript(row);
+  if (!control) return focusFromScript(row);
+  markFound(row);
+  focusQuietly(control);
 }

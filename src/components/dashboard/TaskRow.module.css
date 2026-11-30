@@ -6,12 +6,18 @@
   scroll-margin-top: var(--space-5);
 }
 
-/* A deep link focuses the row from script (see focusFromScript), where Arc's foundation removes outlines,
-   so the ring is a shadow. */
+/* A deep link marks its task with a short tint, not a ring. The tint fades out by itself. */
 .row[data-highlight] {
-  box-shadow:
-    0 0 0 3px var(--background),
-    0 0 0 5px var(--focus-outline);
+  animation: found 1.6s var(--ease-standard) forwards;
+}
+
+@keyframes found {
+  from {
+    background: color-mix(in oklab, var(--focus-outline) 14%, transparent);
+  }
+  to {
+    background: transparent;
+  }
 }
 
 .icon {
