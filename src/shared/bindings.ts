@@ -28,6 +28,7 @@ export const commands = {
 	lifecycleSetDirtyState: (dirty: DirtyState, options?: InvokeOptions) => __TAURI_INVOKE<null>("lifecycle_set_dirty_state", { dirty }, options),
 	lifecycleResolveInterruption: (id: string, proceed: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("lifecycle_resolve_interruption", { id, proceed }, options),
 	updatesGetState: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState>("updates_get_state", undefined, options),
+	updatesGetInfo: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateInfo>("updates_get_info", undefined, options),
 	updatesCheck: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState>("updates_check", undefined, options),
 	updatesRestart: (options?: InvokeOptions) => __TAURI_INVOKE<null>("updates_restart", undefined, options),
 	tasksList: (options?: InvokeOptions) => __TAURI_INVOKE<BackgroundTask[]>("tasks_list", undefined, options),
@@ -43,7 +44,11 @@ export const commands = {
 	deepLinksReady: (options?: InvokeOptions) => __TAURI_INVOKE<null>("deep_links_ready", undefined, options),
 	diagnosticsGet: (options?: InvokeOptions) => __TAURI_INVOKE<DiagnosticsSnapshot>("diagnostics_get", undefined, options),
 	diagnosticsCopyReport: (options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_copy_report", undefined, options),
-	diagnosticsOpenLogs: (options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_open_logs", undefined, options),
+	/**  Where the app keeps its data and logs. Paths only: the folders may not exist yet. */
+	diagnosticsGetFolders: (options?: InvokeOptions) => __TAURI_INVOKE<AppFolders>("diagnostics_get_folders", undefined, options),
+	diagnosticsOpenFolder: (folder: AppFolder, options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_open_folder", { folder }, options),
+	startupGetLaunchAtLogin: (options?: InvokeOptions) => __TAURI_INVOKE<LaunchAtLogin>("startup_get_launch_at_login", undefined, options),
+	startupSetLaunchAtLogin: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<LaunchAtLogin>("startup_set_launch_at_login", { enabled }, options),
 	diagnosticsReload: (options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_reload", undefined, options),
 	diagnosticsResetPreferences: (options?: InvokeOptions) => __TAURI_INVOKE<AppPreferences>("diagnostics_reset_preferences", undefined, options),
 	documentsList: (offset: number | null, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<DocumentSummary[]>("documents_list", { offset, limit }, options),
@@ -93,6 +98,16 @@ export type AppError =
 { kind: "invalid"; message: string } | { kind: "not-found"; message: string } | 
 /**  A dependency such as the updater, a dialog, or the clipboard is not available. */
 { kind: "unavailable"; message: string } | { kind: "storage"; message: string } | { kind: "internal"; message: string };
+
+/**  A folder of the app's profile the interface can show and open. */
+export type AppFolder = 
+/**  The profile: database, preferences and window sessions. */
+"data" | "logs";
+
+export type AppFolders = {
+	data: string,
+	logs: string,
+};
 
 export type AppInfo = {
 	description: string,
@@ -199,6 +214,13 @@ export type InterruptionRequested = InterruptionRequest;
 
 export type KnownDestination = "repository" | "documentation" | "license" | "support";
 
+/**  Whether the app opens when the user logs in. The login item itself is the record, so nothing is stored here. */
+export type LaunchAtLogin = {
+	/**  Development builds never register a login item: it would point at a build folder. */
+	available: boolean,
+	enabled: boolean,
+};
+
 /**  Interface settings that older frontends kept in `localStorage`. */
 export type LegacyInterfacePreferences = {
 	zoom: number | null,
@@ -265,6 +287,12 @@ export type TextDocument = {
 };
 
 export type ThemeMode = "system" | "light" | "dark";
+
+/**  What the Updates settings show beside the state: whether this build can update, and when it last checked. */
+export type UpdateInfo = {
+	configured: boolean,
+	checkedAt: string | null,
+};
 
 export type UpdateState = { status: "idle" } | { status: "checking" } | { status: "downloading"; percent?: number | null; version?: string | null } | { status: "ready"; version: string } | { status: "error"; message: string };
 

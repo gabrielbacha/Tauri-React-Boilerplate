@@ -24,6 +24,11 @@
     );
 }
 
+/* Pages without a details panel have no toggle to clear. */
+[data-details-available="false"] .toolbar {
+  padding-right: calc(var(--space-5) + var(--caption-controls-width));
+}
+
 .title {
   min-width: 0;
   overflow: hidden;

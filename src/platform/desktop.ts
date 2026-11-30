@@ -145,6 +145,7 @@ export function createDesktopApi(): DesktopApi {
     },
     updates: {
       getState: () => finite(commands.updatesGetState()),
+      getInfo: () => commands.updatesGetInfo(),
       check: () => finite(commands.updatesCheck()),
       restart: () => done(commands.updatesRestart()),
       onStateChanged: onFinite(events.updateStateChanged),
@@ -173,13 +174,18 @@ export function createDesktopApi(): DesktopApi {
       },
       onIntent: on(events.deepLinkOpened),
     },
+    startup: {
+      getLaunchAtLogin: () => commands.startupGetLaunchAtLogin(),
+      setLaunchAtLogin: (enabled) => commands.startupSetLaunchAtLogin(enabled),
+    },
     diagnostics: {
       get: async () => {
         const snapshot = await finite(commands.diagnosticsGet());
         return { ...snapshot, app: withPlatform(snapshot.app) };
       },
       copyReport: () => done(commands.diagnosticsCopyReport()),
-      openLogs: () => done(commands.diagnosticsOpenLogs()),
+      getFolders: () => commands.diagnosticsGetFolders(),
+      openFolder: (folder) => done(commands.diagnosticsOpenFolder(folder)),
       reload: () => done(commands.diagnosticsReload()),
       resetPreferences: () => finite(commands.diagnosticsResetPreferences()),
     },

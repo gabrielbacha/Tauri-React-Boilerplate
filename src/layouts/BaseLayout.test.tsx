@@ -49,6 +49,7 @@ vi.mock("../context/ScratchpadContext", () => ({
     exportText: vi.fn<() => void>(),
     saveDraft: () => true,
   }),
+  useOptionalScratchpadState: () => null,
 }));
 beforeEach(() => {
   client = createQueryClient();

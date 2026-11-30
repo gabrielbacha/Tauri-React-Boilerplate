@@ -30,6 +30,10 @@ export type AppPreferences = Finite<Bindings.AppPreferences>;
 export type PreferencesPatch = Finite<Bindings.PreferencesPatch>;
 export type AppInfo = Omit<Bindings.AppInfo, "platform"> & { platform: DesktopPlatform };
 export type DirtyState = Bindings.DirtyState;
+export type AppFolder = Bindings.AppFolder;
+export type AppFolders = Bindings.AppFolders;
+export type LaunchAtLogin = Bindings.LaunchAtLogin;
+export type UpdateInfo = Bindings.UpdateInfo;
 export type InterruptionKind = Bindings.InterruptionKind;
 export type InterruptionRequest = Bindings.InterruptionRequest;
 export type PermissionCapability = Bindings.PermissionCapability;
@@ -98,6 +102,7 @@ export interface DesktopApi {
   };
   updates: {
     getState: () => Promise<UpdateState>;
+    getInfo: () => Promise<UpdateInfo>;
     check: () => Promise<UpdateState>;
     restart: () => Promise<void>;
     onStateChanged: (callback: (state: UpdateState) => void) => () => void;
@@ -123,10 +128,15 @@ export interface DesktopApi {
     ready: () => Promise<void>;
     onIntent: (callback: (intent: DeepLinkIntent) => void) => () => void;
   };
+  startup: {
+    getLaunchAtLogin: () => Promise<LaunchAtLogin>;
+    setLaunchAtLogin: (enabled: boolean) => Promise<LaunchAtLogin>;
+  };
   diagnostics: {
     get: () => Promise<DiagnosticsSnapshot>;
     copyReport: () => Promise<void>;
-    openLogs: () => Promise<void>;
+    getFolders: () => Promise<AppFolders>;
+    openFolder: (folder: AppFolder) => Promise<void>;
     reload: () => Promise<void>;
     resetPreferences: () => Promise<AppPreferences>;
   };

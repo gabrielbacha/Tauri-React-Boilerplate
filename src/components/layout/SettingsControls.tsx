@@ -3,13 +3,26 @@ import { useLayoutEffect } from "react";
 import { LoadingState } from "@/components/common/ResourceState";
 import AdvancedSettings from "@/components/settings/AdvancedSettings";
 import AppearanceSettings from "@/components/settings/AppearanceSettings";
+import GeneralSettings from "@/components/settings/GeneralSettings";
 import PermissionSettings from "@/components/settings/PermissionSettings";
 import UpdateSettings from "@/components/settings/UpdateSettings";
 import { useDesktop } from "@/context/DesktopContext";
-import { CATEGORY_LABELS, focusSetting, type SettingsCategory } from "@/settings/settings-navigation";
+import { CATEGORIES, focusSetting, type SettingsCategory } from "@/settings/settings-navigation";
+
+import ShortcutSettings from "./ShortcutSettings";
 
 import styles from "@/components/settings/Settings.module.css";
 
+const PAGES: Record<SettingsCategory, () => React.ReactElement | null> = {
+  general: GeneralSettings,
+  appearance: AppearanceSettings,
+  shortcuts: ShortcutSettings,
+  permissions: PermissionSettings,
+  updates: UpdateSettings,
+  advanced: AdvancedSettings,
+};
+
+/** One settings category: the Settings page, or the same controls inside an Overview panel (`embedded`). */
 export default function SettingsControls({
   section,
   setting,
@@ -28,36 +41,16 @@ export default function SettingsControls({
     if (!embedded) document.querySelector("[data-settings-view]")?.scrollTo(0, 0);
   }, [section, setting, embedded]);
   const { preferences } = useDesktop();
-  if (!preferences) {
-    return (
-      <div className={embedded ? styles.embedded : styles.view} data-settings-view={embedded ? undefined : ""}>
-        <LoadingState label="Loading preferences…" />
-      </div>
-    );
-  }
+  const Page = PAGES[section];
   return (
     <div className={embedded ? styles.embedded : styles.view} data-settings-view={embedded ? undefined : ""}>
-      {!embedded ? (
+      {embedded ? null : (
         <header className={styles.heading}>
-          <h1>{CATEGORY_LABELS[section]}</h1>
-          <p>
-            {
-              {
-                appearance: "Choose how the app looks and moves.",
-                updates: "Manage software updates and automatic checks.",
-                permissions: "Control access to notifications, camera, and microphone.",
-                shortcuts: "Customize keyboard shortcuts.",
-                advanced: "Inspect diagnostics and recover your workspace.",
-              }[section]
-            }
-          </p>
+          <h1>{CATEGORIES[section].label}</h1>
+          <p>{CATEGORIES[section].description}</p>
         </header>
-      ) : null}
-
-      {section === "appearance" ? <AppearanceSettings /> : null}
-      {section === "updates" ? <UpdateSettings /> : null}
-      {section === "permissions" ? <PermissionSettings /> : null}
-      {section === "advanced" ? <AdvancedSettings /> : null}
+      )}
+      {preferences ? <Page /> : <LoadingState label="Loading settings…" />}
     </div>
   );
 }

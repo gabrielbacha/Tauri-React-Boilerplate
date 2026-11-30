@@ -9,7 +9,7 @@
 
 pub mod showcase;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tauri_plugin_clipboard_manager::ClipboardExt;
@@ -31,7 +31,7 @@ use crate::permissions::{PermissionCapability, PermissionStatus, PromptAnswer};
 use crate::preferences::{AppPreferences, LegacyInterfacePreferences, PreferencesPatch};
 use crate::state::AppState;
 use crate::tasks::BackgroundTask;
-use crate::updater::UpdateState;
+use crate::updater::{UpdateInfo, UpdateState};
 use crate::windows::{WindowSession, WindowSessionPatch};
 
 type Window = WebviewWindow;
@@ -263,6 +263,13 @@ pub fn updates_get_state(state: State<'_, AppState>, window: Window) -> AppResul
 
 #[tauri::command]
 #[specta::specta]
+pub fn updates_get_info(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<UpdateInfo> {
+    state.caller(&window)?;
+    Ok(state.updater.info(&app))
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn updates_check(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<UpdateState> {
     state.caller(&window)?;
     Ok(state.updater.check(&app, true).await)
@@ -427,16 +434,126 @@ pub fn diagnostics_copy_report(app: AppHandle, state: State<'_, AppState>, windo
     app.clipboard().write_text(report).map_err(|_| AppError::unavailable("Unable to copy diagnostics."))
 }
 
+/// A folder of the app's profile the interface can show and open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum AppFolder {
+    /// The profile: database, preferences and window sessions.
+    Data,
+    Logs,
+}
+
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AppFolders {
+    pub data: String,
+    pub logs: String,
+}
+
+fn folder_path(state: &AppState, folder: AppFolder) -> std::path::PathBuf {
+    match folder {
+        AppFolder::Data => state.profile.clone(),
+        AppFolder::Logs => state.profile.join("logs"),
+    }
+}
+
+/// Where the app keeps its data and logs. Paths only: the folders may not exist yet.
 #[tauri::command]
 #[specta::specta]
-pub async fn diagnostics_open_logs(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<()> {
+pub fn diagnostics_get_folders(state: State<'_, AppState>, window: Window) -> AppResult<AppFolders> {
     state.caller(&window)?;
-    blocking(&app, |app, state| {
-        let logs = state.profile.join("logs");
-        std::fs::create_dir_all(&logs).map_err(|_| AppError::unavailable("Unable to open the logs folder."))?;
-        app.opener()
-            .open_path(logs.to_string_lossy(), None::<&str>)
-            .map_err(|_| AppError::unavailable("Unable to open the logs folder."))
+    let text = |folder| folder_path(&state, folder).to_string_lossy().into_owned();
+    Ok(AppFolders { data: text(AppFolder::Data), logs: text(AppFolder::Logs) })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn diagnostics_open_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: Window,
+    folder: AppFolder,
+) -> AppResult<()> {
+    state.caller(&window)?;
+    blocking(&app, move |app, state| {
+        let path = folder_path(state, folder);
+        let failed = || {
+            AppError::unavailable(match folder {
+                AppFolder::Data => "Unable to open the data folder.",
+                AppFolder::Logs => "Unable to open the logs folder.",
+            })
+        };
+        std::fs::create_dir_all(&path).map_err(|_| failed())?;
+        app.opener().open_path(path.to_string_lossy(), None::<&str>).map_err(|_| failed())
+    })
+    .await
+}
+
+/// Whether the app opens when the user logs in. The login item itself is the record, so nothing is stored here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LaunchAtLogin {
+    /// Development builds never register a login item: it would point at a build folder.
+    pub available: bool,
+    pub enabled: bool,
+}
+
+#[cfg(desktop)]
+fn launch_at_login(app: &AppHandle) -> AppResult<LaunchAtLogin> {
+    use tauri_plugin_autostart::ManagerExt;
+
+    if crate::app_config::is_development() {
+        return Ok(LaunchAtLogin { available: false, enabled: false });
+    }
+    let enabled = app.autolaunch().is_enabled().map_err(|error| {
+        log::error!("Unable to read the login item: {error}");
+        AppError::unavailable("Unable to read the login item.")
+    })?;
+    Ok(LaunchAtLogin { available: true, enabled })
+}
+
+#[cfg(not(desktop))]
+fn launch_at_login(_app: &AppHandle) -> AppResult<LaunchAtLogin> {
+    Ok(LaunchAtLogin { available: false, enabled: false })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn startup_get_launch_at_login(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: Window,
+) -> AppResult<LaunchAtLogin> {
+    state.caller(&window)?;
+    blocking(&app, |app, _| launch_at_login(app)).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn startup_set_launch_at_login(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    window: Window,
+    enabled: bool,
+) -> AppResult<LaunchAtLogin> {
+    state.caller(&window)?;
+    blocking(&app, move |app, _| {
+        if !launch_at_login(app)?.available {
+            return Err(AppError::unavailable("Open at login works only in the installed app."));
+        }
+        #[cfg(desktop)]
+        {
+            use tauri_plugin_autostart::ManagerExt;
+
+            let manager = app.autolaunch();
+            if enabled { manager.enable() } else { manager.disable() }.map_err(|error| {
+                log::error!("Unable to change the login item: {error}");
+                AppError::unavailable("Unable to change the login item. Try again.")
+            })?;
+        }
+        #[cfg(not(desktop))]
+        let _ = enabled;
+        launch_at_login(app)
     })
     .await
 }

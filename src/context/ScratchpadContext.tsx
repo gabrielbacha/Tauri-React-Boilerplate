@@ -173,3 +173,8 @@ export function useScratchpad(): Scratchpad {
 export function useOptionalScratchpadActions(): ScratchpadActions | null {
   return useContext(ActionsContext);
 }
+
+/** The document state, or null in the starter variant, which has no scratchpad. */
+export function useOptionalScratchpadState(): ScratchpadState | null {
+  return useContext(StateContext);
+}

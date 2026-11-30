@@ -25,7 +25,7 @@ import { useSidebarPreference } from "@/hooks/useSidebarPreference";
 import { useSidebarPreview } from "@/hooks/useSidebarPreview";
 import { useWorkspaceCommands } from "@/hooks/useWorkspaceCommands";
 import { PLAYGROUND_LABEL, PLAYGROUND_PATH } from "@/playground/playground-route";
-import { CATEGORY_LABELS, validateSettingsSearch } from "@/settings/settings-navigation";
+import { CATEGORIES, DEFAULT_SETTINGS_CATEGORY, validateSettingsSearch } from "@/settings/settings-navigation";
 import { APP_ROUTES, type AppRoutePath } from "@/shared/routes";
 
 import styles from "./BaseLayout.module.css";
@@ -66,6 +66,11 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const sidebarMotion = usePanelMotion(!collapsed);
   const sidebarProgress = sidebarMotion.progress;
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The details panel describes the open document, so only the Overview has one.
+  const detailsAvailable = location.pathname === APP_ROUTES.home.path;
+  useLayoutEffect(() => {
+    if (!detailsAvailable) setDetailsOpen(false);
+  }, [detailsAvailable]);
   const { progress: detailsProgress } = usePanelMotion(detailsOpen);
   const detailsSize = usePanelWidth("details", 320, 280, 400 + (!collapsed && !narrow ? sidebarSize.width : 0));
   const [shareOpen, setShareOpen] = useState(false);
@@ -88,7 +93,9 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     },
     workspace: () => navigate(APP_ROUTES.home.path),
     settings: () => navigate(APP_ROUTES.settings.path),
-    toggleDetails: () => setDetailsOpen((open) => !open),
+    toggleDetails: () => {
+      if (detailsAvailable) setDetailsOpen((open) => !open);
+    },
     toggleSidebar: async () => {
       // Docking the hover preview keeps the sidebar where it is instead of collapsing it and growing it back.
       if (collapsed && preview.open) sidebarMotion.snap(1);
@@ -137,7 +144,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   };
   const toggleLabel = collapsed ? "Open sidebar" : "Close sidebar";
   const pageTitle = isSettings
-    ? CATEGORY_LABELS[validateSettingsSearch(location.search).section ?? "appearance"]
+    ? CATEGORIES[validateSettingsSearch(location.search).section ?? DEFAULT_SETTINGS_CATEGORY].label
     : import.meta.env.DEV && location.pathname === PLAYGROUND_PATH
       ? PLAYGROUND_LABEL
       : APP_ROUTES.home.label;
@@ -181,6 +188,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         data-sidebar-preview={preview.open}
         data-platform={platform}
         data-details-open={detailsOpen}
+        data-details-available={detailsAvailable}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || event.defaultPrevented) return;
           if (preview.open) {
@@ -272,7 +280,11 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           progress={detailsProgress}
           size={detailsSize}
         />
-        <div className={styles.detailsToggle} inert={narrow && !collapsed ? true : undefined}>
+        <div
+          className={styles.detailsToggle}
+          hidden={!detailsAvailable}
+          inert={narrow && !collapsed ? true : undefined}
+        >
           <Hint
             label={detailsOpen ? "Close details" : "Open details"}
             shortcut={shortcutLabel("toggleDetails", platform === "macos")}

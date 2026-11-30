@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PermissionStatus } from "@/shared/desktop-api";
 
 import { Button } from "../arc/button/button";
+import { platformWords } from "../settings/SettingsPrimitives";
 
 import styles from "../settings/Settings.module.css";
 
@@ -28,6 +29,7 @@ export default function MediaPermissionActions({
     };
   }, []);
   const granted = permission.decision === "session" || permission.decision === "always";
+  const device = permission.capability === "camera" ? "camera" : "microphone";
   async function run(): Promise<void> {
     if (pending.current) return;
     pending.current = true;
@@ -37,19 +39,19 @@ export default function MediaPermissionActions({
     try {
       const status = await window.desktop.permissions.request(permission.capability);
       if (status.decision !== "session" && status.decision !== "always") {
-        if (mounted.current) setMessage("Access denied. Reset the app decision to request again.");
+        if (mounted.current) setMessage("Not allowed. Reset this permission to be asked again.");
         return;
       }
       if (!mounted.current) return;
       if (permission.capability === "notifications") {
-        setMessage("Application permission granted.");
+        setMessage("Notifications are allowed.");
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia(
         permission.capability === "camera" ? { video: true } : { audio: true },
       );
       try {
-        if (mounted.current) setMessage("Device access verified. All tracks stopped; nothing recorded.");
+        if (mounted.current) setMessage(`The ${device} works. Nothing was recorded, and it is off again.`);
       } finally {
         stream.getTracks().forEach((track) => track.stop());
       }
@@ -57,10 +59,10 @@ export default function MediaPermissionActions({
       if (mounted.current)
         setMessage(
           error instanceof DOMException && error.name === "NotFoundError"
-            ? "No device was found."
+            ? `No ${device} was found. Connect one and test again.`
             : error instanceof DOMException && error.name === "NotAllowedError"
-              ? "OS access is blocked. Review your system privacy settings; app Reset does not change OS permissions."
-              : "Unable to access the device. Check OS permissions and whether another app is using it.",
+              ? `${platformWords().system} blocks the ${device} for this app. Allow it in your system privacy settings, then test again. Reset here doesn't change that setting.`
+              : `Unable to use the ${device}. Check that no other app is using it, then test again.`,
         );
     } finally {
       pending.current = false;
@@ -68,21 +70,22 @@ export default function MediaPermissionActions({
       if (mounted.current) setBusy(false);
     }
   }
+  // Allowed notifications have nothing to test: the next finished task shows one.
+  const action = granted && permission.capability === "notifications" ? null : granted ? "Test" : "Ask now";
   return (
     <div className={styles.permissionControls}>
       <div className={styles.permissionActions}>
-        <Button
-          size="sm"
-          variant="secondary"
-          loading={busy}
-          disabled={
-            !busy &&
-            (disabled || permission.decision === "denied" || (granted && permission.capability === "notifications"))
-          }
-          onClick={() => void run()}
-        >
-          {granted ? (permission.capability === "notifications" ? "Allowed" : "Test") : "Request"}
-        </Button>
+        {action ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={busy}
+            disabled={!busy && (disabled || permission.decision === "denied")}
+            onClick={() => void run()}
+          >
+            {action}
+          </Button>
+        ) : null}
         {children}
       </div>
       {message ? (

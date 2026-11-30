@@ -49,6 +49,16 @@ type Downloaded = ();
 struct UpdateInner {
     state: UpdateState,
     downloaded: Option<Downloaded>,
+    /// When the last check reached the release feed, as an ISO 8601 UTC string. Kept for this run only.
+    checked_at: Option<String>,
+}
+
+/// What the Updates settings show beside the state: whether this build can update, and when it last checked.
+#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    pub configured: bool,
+    pub checked_at: Option<String>,
 }
 pub struct Updater {
     inner: Mutex<UpdateInner>,
@@ -57,7 +67,7 @@ pub struct Updater {
 impl Default for Updater {
     fn default() -> Self {
         Self {
-            inner: Mutex::new(UpdateInner { state: UpdateState::Idle, downloaded: None }),
+            inner: Mutex::new(UpdateInner { state: UpdateState::Idle, downloaded: None, checked_at: None }),
             operation: tokio::sync::Mutex::new(()),
         }
     }
@@ -79,6 +89,16 @@ pub fn configured<R: Runtime>(app: &AppHandle<R>) -> bool {
 impl Updater {
     pub fn state(&self) -> UpdateState {
         self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner).state.clone()
+    }
+
+    pub fn info<R: Runtime>(&self, app: &AppHandle<R>) -> UpdateInfo {
+        let checked_at = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner).checked_at.clone();
+        UpdateInfo { configured: configured(app), checked_at }
+    }
+
+    fn mark_checked(&self) {
+        self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner).checked_at =
+            Some(crate::app_config::now_iso());
     }
 
     fn set<R: Runtime>(&self, app: &AppHandle<R>, next: UpdateState) -> UpdateState {
@@ -133,6 +153,8 @@ impl Updater {
             Ok(updater) => updater.check().await,
             Err(error) => Err(error),
         };
+        // Set before the state event, so a window that refetches on that event reads the new time.
+        self.mark_checked();
         let update = match update {
             Ok(Some(update)) => update,
             Ok(None) => return self.set(app, UpdateState::Idle),

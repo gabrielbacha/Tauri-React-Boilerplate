@@ -78,7 +78,7 @@ export function useWorkspaceCommands({
       if (id === "checkUpdates") void runAction(id, checkForUpdates);
       if (id === "copyDiagnostics")
         void runAction(id, () => window.desktop.diagnostics.copyReport(), "Diagnostics copied");
-      if (id === "openLogs") void runAction(id, () => window.desktop.diagnostics.openLogs());
+      if (id === "openLogs") void runAction(id, () => window.desktop.diagnostics.openFolder("logs"));
     },
     [
       actions,

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 
+import type { CommandGroup } from "@/shared/bindings";
 import {
   COMMANDS,
   COMMAND_IDS,
@@ -18,7 +19,11 @@ import { ShortcutKbd } from "../arc/shortcut-recorder/shortcut-recorder";
 import { ConfirmDialog } from "../common/ConfirmDialog";
 
 import arcInput from "../arc/input/input.module.css";
+import settings from "../settings/Settings.module.css";
 import styles from "./ShortcutSettings.module.css";
+
+/** The order of the command groups on the page. */
+const GROUPS: CommandGroup[] = ["Workspace", "Documents", "Appearance", "Application", "Development"];
 
 export default function ShortcutSettings() {
   const { preferences, appInfo } = useDesktop();
@@ -134,17 +139,17 @@ export default function ShortcutSettings() {
   }
   const ids = COMMAND_IDS.filter((id) => commandAvailable(id, appInfo?.packaged ?? false)).filter((id) => {
     const binding = effectiveBinding(id, preferences?.shortcuts);
-    return `${COMMANDS[id].label} ${COMMANDS[id].group} ${binding ?? "unassigned"} ${bindingLabel(binding, mac)}`
+    return `${COMMANDS[id].label} ${COMMANDS[id].group} ${binding ?? "not set"} ${bindingLabel(binding, mac)}`
       .toLowerCase()
       .includes(query.toLowerCase().trim());
   });
   return (
-    <section aria-label="Keyboard shortcut bindings">
+    <div id="setting-keyboard-shortcuts">
       <div className={styles.searchRow}>
         <input
           className={arcInput.input}
           aria-label="Search keyboard shortcuts"
-          placeholder="Search actions or keys"
+          placeholder="Search commands or keys"
           value={query}
           disabled={!!recording}
           onChange={(event) => setQuery(event.target.value)}
@@ -154,71 +159,81 @@ export default function ShortcutSettings() {
         </Button>
       </div>
       <p className={styles.help}>
-        Click a binding to record a key combination. Escape cancels. Editing and system shortcuts are reserved.
+        Click a shortcut, then press the keys you want. Escape cancels. Keys for editing text and system shortcuts can't
+        be used.
       </p>
       {error ? <Alert tone="danger" title={error} className={styles.error} /> : null}
-      {ids.map((id) => (
-        <div key={id} className={styles.row} role="group" aria-label={COMMANDS[id].label}>
-          <div className={styles.text}>
-            <h3>{COMMANDS[id].label}</h3>
-            <p>{COMMANDS[id].group}</p>
-          </div>
-          {recording === id ? (
-            <div className={styles.edit}>
-              <span role="status" aria-atomic="true">
-                {candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}
-              </span>
-              <Button
-                size="sm"
-                disabled={!candidate || saving}
-                onClick={() => candidate && void save(() => window.desktop.shortcuts.set(id, candidate))}
-              >
-                Save shortcut
-              </Button>
-              <Button size="sm" variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
-                Cancel
-              </Button>
+      {GROUPS.map((group) => [group, ids.filter((id) => COMMANDS[id].group === group)] as const)
+        .filter(([, groupIds]) => groupIds.length > 0)
+        .map(([group, groupIds]) => (
+          <section key={group} className={settings.section} aria-label={group}>
+            <header className={settings.sectionHeader}>
+              <div className={settings.sectionText}>
+                <h2>{group}</h2>
+              </div>
+            </header>
+            <div className={settings.rows}>
+              {groupIds.map((id) => (
+                <div key={id} className={styles.row} role="group" aria-label={COMMANDS[id].label}>
+                  <div className={styles.text}>
+                    <h3>{COMMANDS[id].label}</h3>
+                  </div>
+                  {recording === id ? (
+                    <div className={styles.edit}>
+                      <span role="status" aria-atomic="true">
+                        {candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}
+                      </span>
+                      <Button
+                        size="sm"
+                        disabled={!candidate || saving}
+                        onClick={() => candidate && void save(() => window.desktop.shortcuts.set(id, candidate))}
+                      >
+                        Save shortcut
+                      </Button>
+                      <Button size="sm" variant="ghost" ref={cancelButton} loading={saving} onClick={stop}>
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className={styles.edit}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className={styles.binding}
+                        disabled={!!recording || saving}
+                        ref={(element) => {
+                          buttons.current[id] = element;
+                        }}
+                        aria-label={`${COMMANDS[id].label}: ${bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Not set"}. Edit shortcut`}
+                        onClick={() => void edit(id)}
+                      >
+                        <ShortcutKbd size="sm">
+                          {bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Not set"}
+                        </ShortcutKbd>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!!recording || saving || !effectiveBinding(id, preferences?.shortcuts)}
+                        onClick={() => void save(() => window.desktop.shortcuts.set(id, null))}
+                      >
+                        Clear
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!!recording || saving || preferences?.shortcuts?.[id] === undefined}
+                        onClick={() => void save(() => window.desktop.shortcuts.reset(id))}
+                      >
+                        Reset
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
-          ) : (
-            <div className={styles.edit}>
-              <Button
-                size="sm"
-                variant="ghost"
-
-                className={styles.binding}
-                disabled={!!recording || saving}
-                ref={(element) => {
-                  buttons.current[id] = element;
-                }}
-                aria-label={`${COMMANDS[id].label}: ${bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Unassigned"}. Edit shortcut`}
-                onClick={() => void edit(id)}
-              >
-                <ShortcutKbd size="sm">
-                  {bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Unassigned"}
-                </ShortcutKbd>
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-
-                disabled={!!recording || saving || !effectiveBinding(id, preferences?.shortcuts)}
-                onClick={() => void save(() => window.desktop.shortcuts.set(id, null))}
-              >
-                Clear
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-
-                disabled={!!recording || saving || preferences?.shortcuts?.[id] === undefined}
-                onClick={() => void save(() => window.desktop.shortcuts.reset(id))}
-              >
-                Reset
-              </Button>
-            </div>
-          )}
-        </div>
-      ))}
+          </section>
+        ))}
       <p role="status" className={ids.length ? "visually-hidden" : undefined}>
         {ids.length ? "" : "No matching shortcuts."}
       </p>
@@ -226,7 +241,7 @@ export default function ShortcutSettings() {
         id="reset-shortcuts-dialog"
         open={confirmReset}
         title="Reset all shortcuts?"
-        description="Your custom shortcuts will be removed and every action goes back to its default keys."
+        description="Every command goes back to its default keys, and commands you cleared get their keys back."
         confirmLabel="Reset shortcuts"
         destructive
         busy={saving}
@@ -238,6 +253,6 @@ export default function ShortcutSettings() {
           })
         }
       />
-    </section>
+    </div>
   );
 }

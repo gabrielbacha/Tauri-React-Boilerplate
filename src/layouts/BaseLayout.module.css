@@ -74,6 +74,10 @@
 }
 
 /* Only the details toggle stays anchored when the panel resizes the workspace. */
+.detailsToggle[hidden] {
+  display: none;
+}
+
 .detailsToggle {
   position: fixed;
   top: var(--shell-inset);

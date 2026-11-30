@@ -1,6 +1,7 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import ArrowLeft from "lucide-react/dist/esm/icons/arrow-left.mjs";
 import Keyboard from "lucide-react/dist/esm/icons/keyboard.mjs";
+import Monitor from "lucide-react/dist/esm/icons/monitor.mjs";
 import Palette from "lucide-react/dist/esm/icons/palette.mjs";
 import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.mjs";
 import Search from "lucide-react/dist/esm/icons/search.mjs";
@@ -12,11 +13,13 @@ import { useState } from "react";
 import { Hint } from "@/components/common/Hint";
 import { IconButton } from "@/components/common/IconButton";
 import {
-  CATEGORY_LABELS,
+  CATEGORIES,
+  DEFAULT_SETTINGS_CATEGORY,
   SETTINGS_CATEGORIES,
   focusSetting,
   searchSettings,
   validateSettingsSearch,
+  type SettingId,
   type SettingsCategory,
 } from "@/settings/settings-navigation";
 
@@ -24,7 +27,8 @@ import NavItem from "./NavItem";
 
 import styles from "./SettingsNavigation.module.css";
 import arcInput from "@/components/arc/input/input.module.css";
-const icons = {
+const icons: Record<SettingsCategory, typeof Keyboard> = {
+  general: Monitor,
   shortcuts: Keyboard,
   appearance: Palette,
   updates: RefreshCw,
@@ -34,11 +38,11 @@ const icons = {
 export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () => void; onNavigate: () => void }) {
   const location = useLocation();
   const router = useRouter();
-  const { section = "appearance" } = validateSettingsSearch(location.search);
+  const { section = DEFAULT_SETTINGS_CATEGORY } = validateSettingsSearch(location.search);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const results = searchSettings(query);
-  const go = async (category: SettingsCategory, setting?: string): Promise<void> => {
+  const go = async (category: SettingsCategory, setting?: SettingId): Promise<void> => {
     await router.navigate({ to: "/settings", search: { section: category, setting } });
     onNavigate();
     if (setting) requestAnimationFrame(() => focusSetting(setting));
@@ -80,7 +84,7 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
             if (event.key === "Enter" && query && results[active]) {
               event.preventDefault();
               const item = results[active];
-              void go(item.category as SettingsCategory, item.id);
+              void go(item.category, item.id);
             }
           }}
         />
@@ -113,10 +117,12 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
               id={`settings-result-${item.id}`}
               key={item.id}
               className={styles.result}
-              onClick={() => void go(item.category as SettingsCategory, item.id)}
+              onClick={() => void go(item.category, item.id)}
             >
               <span>{item.label}</span>
-              <small>{CATEGORY_LABELS[item.category as SettingsCategory]}</small>
+              <small>
+                {CATEGORIES[item.category].label} · {item.description}
+              </small>
             </button>
           ))}
           {!results.length ? <p className={styles.empty}>No matching settings</p> : null}
@@ -127,7 +133,7 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
             const Icon = icons[category];
             return (
               <NavItem key={category} icon={<Icon />} active={section === category} onClick={() => void go(category)}>
-                {CATEGORY_LABELS[category]}
+                {CATEGORIES[category].label}
               </NavItem>
             );
           })}

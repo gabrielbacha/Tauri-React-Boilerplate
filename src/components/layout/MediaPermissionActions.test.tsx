@@ -37,10 +37,11 @@ it("explains when the operating system blocks the device", async () => {
   );
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
   window.desktop = {
+    window: { platform: "macos" },
     permissions: { request: async () => ({ capability: "microphone", decision: "always" }) },
   } as unknown as DesktopApi;
   render(<MediaPermissionActions permission={{ capability: "microphone", decision: "always" }} disabled={false} />);
   fireEvent.click(screen.getByRole("button", { name: "Test" }));
-  await screen.findByText(/OS access is blocked/);
+  await screen.findByText(/blocks the microphone/);
   expect(getUserMedia).toHaveBeenCalledOnce();
 });

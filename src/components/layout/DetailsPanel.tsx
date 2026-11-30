@@ -1,14 +1,24 @@
 import { m, type MotionValue } from "motion/react";
+import type { ReactNode } from "react";
 
-import { useDiagnostics } from "@/hooks/useDiagnostics";
+import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
+import { Progress } from "@/components/arc/progress/progress";
+import { useOptionalScratchpadState } from "@/context/ScratchpadContext";
+import type { BackgroundTask } from "@/shared/desktop-api";
 import { isActiveTask, isCompletedTask } from "@/shared/tasks";
+import { TEXT_LIMITS } from "@/shared/text-policy";
+import { textStats } from "@/shared/text-stats";
+import { absoluteTime, relativeTime } from "@/utils/time";
 
-import { useDesktop, useTasks } from "../../context/DesktopContext";
+import { useTasks } from "../../context/DesktopContext";
 import type { usePanelWidth } from "../../hooks/usePanelWidth";
 import PanelResizeHandle from "./PanelResizeHandle";
 
 import styles from "./DetailsPanel.module.css";
 
+const number = new Intl.NumberFormat();
+
+/** The inspector beside the Overview: the open document, what it holds, and the work running in the background. */
 export default function DetailsPanel({
   open,
   onClose,
@@ -22,12 +32,8 @@ export default function DetailsPanel({
   progress: MotionValue<number>;
   size: ReturnType<typeof usePanelWidth>;
 }) {
-  const { appInfo, permissions, updateState } = useDesktop();
+  const scratchpad = useOptionalScratchpadState();
   const tasks = useTasks();
-  const { data: diagnostics } = useDiagnostics(open);
-
-  const activeTasks = tasks.filter(isActiveTask);
-  const completedTasks = tasks.filter(isCompletedTask);
 
   return (
     <>
@@ -70,39 +76,8 @@ export default function DetailsPanel({
           </div>
 
           <div className={styles.scroll}>
-            <PanelSection title="Activity">
-              <DetailRow label="Running" value={String(activeTasks.length)} />
-              <DetailRow label="Completed" value={String(completedTasks.length)} />
-              <DetailRow label="Total retained" value={String(tasks.length)} />
-            </PanelSection>
-
-            <PanelSection title="Permissions">
-              {permissions.map((permission) => (
-                <DetailRow
-                  key={permission.capability}
-                  label={capitalize(permission.capability)}
-                  value={capitalize(permission.decision)}
-                />
-              ))}
-            </PanelSection>
-
-            <PanelSection title="Application">
-              <DetailRow label="Version" value={appInfo?.version ?? "—"} />
-              <DetailRow label="Updates" value={updateLabel(updateState.status)} />
-              <DetailRow label="Webview" value={diagnostics ? capitalize(diagnostics.webviewHealth) : "—"} />
-              <DetailRow
-                label="Protocol"
-                value={diagnostics ? (diagnostics.protocolRegistered ? "Registered" : "Not registered") : "—"}
-              />
-            </PanelSection>
-
-            <PanelSection title="Deep links">
-              {["home", "settings", "tasks/<uuid>"].map((path) => (
-                <code key={path} className={styles.code}>
-                  {appInfo?.protocol ?? "tauri-app"}://open/{path}
-                </code>
-              ))}
-            </PanelSection>
+            {scratchpad ? <DocumentDetails {...scratchpad} /> : null}
+            <TaskDetails tasks={tasks} />
           </div>
         </div>
       </m.aside>
@@ -110,7 +85,102 @@ export default function DetailsPanel({
   );
 }
 
-function PanelSection({ title, children }: { title: string; children: React.ReactNode }) {
+function DocumentDetails({
+  title,
+  draft,
+  dirty,
+  document,
+}: NonNullable<ReturnType<typeof useOptionalScratchpadState>>) {
+  const stats = textStats(draft);
+  const status: { label: string; tone: BadgeTone } = dirty
+    ? { label: "Unsaved changes", tone: "warning" }
+    : document
+      ? { label: "Saved", tone: "success" }
+      : { label: "Not saved yet", tone: "neutral" };
+  return (
+    <>
+      <PanelSection title="Document">
+        <div className={styles.documentTitle}>
+          <p>{title.trim() || "Untitled"}</p>
+          <Badge tone={status.tone} size="sm">
+            {status.label}
+          </Badge>
+        </div>
+        {document ? (
+          <>
+            <DetailRow label="Created" value={<Time iso={document.createdAt} />} />
+            <DetailRow label="Last saved" value={<Time iso={document.updatedAt} />} />
+            <DetailRow label="Revision" value={number.format(document.revision)} />
+          </>
+        ) : (
+          <p className={styles.empty}>Save the document to keep it on this device.</p>
+        )}
+      </PanelSection>
+
+      <PanelSection title="Content">
+        <DetailRow label="Words" value={number.format(stats.words)} />
+        <DetailRow
+          label="Characters"
+          value={`${number.format(stats.characters)} of ${number.format(TEXT_LIMITS.maxTextUnits)}`}
+        />
+        <DetailRow label="Lines" value={number.format(stats.lines)} />
+        <DetailRow label="Size" value={`${formatBytes(stats.bytes)} of ${formatBytes(TEXT_LIMITS.maxTextBytes)}`} />
+        <DetailRow label="Reading time" value={stats.readingMinutes ? `${stats.readingMinutes} min` : "—"} />
+      </PanelSection>
+    </>
+  );
+}
+
+function TaskDetails({ tasks }: { tasks: BackgroundTask[] }) {
+  const active = tasks.filter(isActiveTask);
+  const completed = tasks.filter(isCompletedTask).length;
+  const failed = tasks.filter((task) => task.status === "failed" || task.status === "interrupted").length;
+  return (
+    <PanelSection title="Background tasks">
+      {active.length ? (
+        <ul className={styles.tasks}>
+          {active.map((task) => (
+            <li key={task.id}>
+              <span className={styles.taskTitle}>{task.title}</span>
+              {task.status === "queued" ? (
+                <span className={styles.taskMeta}>Waiting to start</span>
+              ) : (
+                <Progress
+                  value={task.progress ?? 0}
+                  label={task.message || task.title}
+                  showValue={task.progress != null}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.empty}>Nothing is running.</p>
+      )}
+      {completed || failed ? (
+        <>
+          <DetailRow label="Finished" value={number.format(completed)} />
+          {failed ? <DetailRow label="Failed or stopped" value={number.format(failed)} /> : null}
+        </>
+      ) : null}
+    </PanelSection>
+  );
+}
+
+function Time({ iso }: { iso: string }) {
+  return (
+    <time dateTime={iso} title={absoluteTime(iso)}>
+      {relativeTime(iso)}
+    </time>
+  );
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1000) return `${number.format(bytes)} B`;
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / 1000)} KB`;
+}
+
+function PanelSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={styles.section}>
       <h3>{title}</h3>
@@ -119,21 +189,11 @@ function PanelSection({ title, children }: { title: string; children: React.Reac
   );
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className={styles.row}>
       <span>{label}</span>
       <span>{value}</span>
     </div>
   );
-}
-
-function capitalize(value: string): string {
-  return value.slice(0, 1).toUpperCase() + value.slice(1);
-}
-
-function updateLabel(status: string): string {
-  if (status === "idle") return "Idle";
-  if (status === "ready") return "Ready";
-  return capitalize(status);
 }

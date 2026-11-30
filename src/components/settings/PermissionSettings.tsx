@@ -1,100 +1,127 @@
-import { useState, type ReactElement } from "react";
+import { useId, useState, type ReactElement } from "react";
 
-import type { PermissionCapability } from "@/shared/desktop-api";
+import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
+import { PRODUCT_NAME } from "@/shared/bindings";
+import type { PermissionCapability, PermissionDecision, PermissionStatus } from "@/shared/desktop-api";
 
 import { useDesktop } from "../../context/DesktopContext";
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
 import { Button } from "../arc/button/button";
 import { ConfirmDialog } from "../common/ConfirmDialog";
 import MediaPermissionActions from "../layout/MediaPermissionActions";
-import { SettingsSection } from "./SettingsPrimitives";
+import { SettingsSection, platformWords } from "./SettingsPrimitives";
 
 import styles from "./Settings.module.css";
 
+const CAPABILITIES: Record<PermissionCapability, { label: string; use: string }> = {
+  notifications: { label: "Notifications", use: "Alerts you when a background task finishes." },
+  camera: { label: "Camera", use: "Used only when you test it here." },
+  microphone: { label: "Microphone", use: "Used only when you test it here." },
+};
+
+const DECISIONS: Record<PermissionDecision, { label: string; tone: BadgeTone }> = {
+  prompt: { label: "Asks first", tone: "neutral" },
+  session: { label: "Allowed until quit", tone: "info" },
+  always: { label: "Allowed", tone: "success" },
+  denied: { label: "Not allowed", tone: "danger" },
+};
+
 export default function PermissionSettings(): ReactElement {
-  const { permissions } = useDesktop();
+  const { permissions, appInfo } = useDesktop();
   const { run, pending } = useFeedbackAction();
   const [mediaBusy, setMediaBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const busy = pending !== null || mediaBusy;
+  const name = appInfo?.name ?? PRODUCT_NAME;
   const resetPermission = (capability: PermissionCapability): void => {
-    void run(capability, () => window.desktop.permissions.reset(capability), "Permission decision reset");
+    void run(capability, () => window.desktop.permissions.reset(capability), "Permission reset");
   };
+  const nothingDecided = permissions.every((permission) => permission.decision === "prompt");
 
   return (
     <SettingsSection
-      title="Permissions"
+      title="Device access"
+      description={`${name} asks before it uses any of these. ${platformWords().system} keeps its own privacy settings, which can still block access after you allow it here.`}
       action={
         <Button
+          id="setting-reset-permissions"
           size="sm"
           variant="ghost"
-          disabled={busy || permissions.every((permission) => permission.decision === "prompt")}
+          disabled={busy || nothingDecided}
           onClick={() => setConfirmReset(true)}
         >
-          Reset all permissions
+          Reset all…
         </Button>
       }
     >
       {permissions.map((permission) => (
-        <div
+        <PermissionRow
           key={permission.capability}
-          id={`setting-${permission.capability}`}
-          className={styles.permission}
-          role="group"
-          aria-labelledby={`permission-${permission.capability}`}
-        >
-          <div className={styles.permissionText}>
-            <h3 id={`permission-${permission.capability}`}>{capitalize(permission.capability)}</h3>
-            <p>In this app · {permissionDescription(permission.decision)}</p>
-          </div>
-          <MediaPermissionActions permission={permission} disabled={busy} onBusyChange={setMediaBusy}>
-            <Button
-              size="sm"
-              variant="ghost"
-              loading={pending === permission.capability}
-              disabled={pending !== permission.capability && (busy || permission.decision === "prompt")}
-              onClick={() => resetPermission(permission.capability)}
-            >
-              Reset
-            </Button>
-          </MediaPermissionActions>
-        </div>
+          permission={permission}
+          busy={busy}
+          pending={pending === permission.capability}
+          onBusyChange={setMediaBusy}
+          onReset={() => resetPermission(permission.capability)}
+        />
       ))}
       <ConfirmDialog
         id="reset-permissions-dialog"
         open={confirmReset}
         title="Reset all permissions?"
-        description="The app forgets every decision and asks again the next time it needs notifications, the camera or the microphone."
+        description={`${name} forgets every answer and asks again the next time it needs notifications, the camera or the microphone. Your system privacy settings stay as they are.`}
         confirmLabel="Reset permissions"
         destructive
         busy={pending === "permissions"}
         busyLabel="Resetting…"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() =>
-          void run("permissions", () => window.desktop.permissions.reset(), "Permission decisions reset").finally(() =>
+          void run("permissions", () => window.desktop.permissions.reset(), "Permissions reset").finally(() =>
             setConfirmReset(false),
           )
         }
       />
-      <p className={styles.note}>
-        Reset clears this app’s decisions only. Device tests briefly access your camera or microphone, then stop
-        immediately.
-      </p>
     </SettingsSection>
   );
 }
 
-function capitalize(value: string): string {
-  return value.slice(0, 1).toUpperCase() + value.slice(1);
-}
-
-function permissionDescription(decision: string): string {
+function PermissionRow({
+  permission,
+  busy,
+  pending,
+  onBusyChange,
+  onReset,
+}: {
+  permission: PermissionStatus;
+  busy: boolean;
+  pending: boolean;
+  onBusyChange: (busy: boolean) => void;
+  onReset: () => void;
+}): ReactElement {
+  const id = useId();
+  const capability = CAPABILITIES[permission.capability];
+  const decision = DECISIONS[permission.decision];
   return (
-    {
-      prompt: "Ask when needed",
-      session: "Allowed for this session",
-      always: "Always allowed",
-      denied: "Access blocked",
-    }[decision] ?? decision
+    <div id={`setting-${permission.capability}`} className={styles.row} role="group" aria-labelledby={id}>
+      <div className={styles.rowText}>
+        <h3 id={id}>
+          {capability.label}
+          <Badge tone={decision.tone} size="sm">
+            {decision.label}
+          </Badge>
+        </h3>
+        <p className={styles.description}>{capability.use}</p>
+      </div>
+      <MediaPermissionActions permission={permission} disabled={busy} onBusyChange={onBusyChange}>
+        <Button
+          size="sm"
+          variant="ghost"
+          loading={pending}
+          disabled={!pending && (busy || permission.decision === "prompt")}
+          onClick={onReset}
+        >
+          Reset
+        </Button>
+      </MediaPermissionActions>
+    </div>
   );
 }

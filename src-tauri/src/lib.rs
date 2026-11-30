@@ -38,6 +38,7 @@ pub fn run() {
             .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| application::on_second_instance(app, &argv)))
             .plugin(tauri_plugin_deep_link::init())
             .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_autostart::Builder::new().build())
             .plugin(tauri_plugin_process::init());
     }
 
