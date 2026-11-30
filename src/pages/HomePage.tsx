@@ -1,3 +1,7 @@
+import Ellipsis from "lucide-react/dist/esm/icons/ellipsis.mjs";
+import FileDown from "lucide-react/dist/esm/icons/file-down.mjs";
+import FileUp from "lucide-react/dist/esm/icons/file-up.mjs";
+import Trash2 from "lucide-react/dist/esm/icons/trash-2.mjs";
 import { useState, type ReactNode } from "react";
 
 import { COMMANDS, type CommandId } from "@/shared/commands";
@@ -11,6 +15,8 @@ import { Input } from "../components/arc/input/input";
 import { Textarea } from "../components/arc/textarea/textarea";
 import { ConfirmDialog } from "../components/common/ConfirmDialog";
 import { Hint } from "../components/common/Hint";
+import { IconButton } from "../components/common/IconButton";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "../components/common/Menu";
 import { SelectMenu } from "../components/common/SelectMenu";
 import DemoPanel from "../components/dashboard/DemoPanel";
 import TaskPanel from "../components/dashboard/TaskPanel";
@@ -90,16 +96,8 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <div>
-          <p className={styles.eyebrow}>
-            {appInfo?.name ?? "Tauri app"} · {appInfo?.version}
-          </p>
-          <h1>Everything, in one workspace.</h1>
-          <p>Try the app’s built-in tools. These controls use real files, preferences, and device permissions.</p>
-        </div>
-        <Button variant="secondary" onClick={() => command("commandPalette")}>
-          Search commands…
-        </Button>
+        <h1>Overview</h1>
+        <p>Built-in tools that use real files, preferences and device permissions.</p>
       </header>
       <div className={styles.grid}>
         <DemoPanel title="Saved documents" description="Write a document, import one, or export it to a file.">
@@ -127,9 +125,27 @@ export default function HomePage() {
             >
               New
             </Button>
-            <Button variant="secondary" disabled={busy || !document} onClick={() => setDeleteOpen(true)}>
-              Delete
-            </Button>
+            <Menu>
+              <Hint label="More document actions" side="top">
+                <MenuTrigger asChild>
+                  <IconButton label="More document actions" disabled={busy}>
+                    <Ellipsis aria-hidden="true" />
+                  </IconButton>
+                </MenuTrigger>
+              </Hint>
+              <MenuContent align="start">
+                <MenuItem icon={<FileDown />} onSelect={() => void importText()}>
+                  Import document…
+                </MenuItem>
+                <MenuItem icon={<FileUp />} onSelect={() => void exportText()}>
+                  Export document…
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem icon={<Trash2 />} destructive disabled={!document} onSelect={() => setDeleteOpen(true)}>
+                  Delete document…
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           </div>
           {hasMore && (
             <Button variant="secondary" loading={pendingAction === "loadMore"} onClick={() => void loadMore()}>
@@ -216,20 +232,14 @@ export default function HomePage() {
             >
               Save document
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={() => void importText()}>
-              Import document…
-            </Button>
-            <Button variant="secondary" disabled={busy} onClick={() => void exportText()}>
-              Export document…
-            </Button>
-            {/* Always rendered, so the status line below never moves when typing starts. */}
-            <Button variant="secondary" disabled={busy || !dirty} onClick={discardDraft}>
+            {/* Always rendered, so the row never moves when typing starts. */}
+            <Button variant="ghost" disabled={busy || !dirty} onClick={discardDraft}>
               Discard edits
             </Button>
+            <span className={styles.status} role="status">
+              {statusLabel}
+            </span>
           </div>
-          <p className={dashboard.note} role="status">
-            {statusLabel}
-          </p>
           <p id="draft-storage-hint" className={dashboard.note}>
             Save keeps this document on this device across restarts. Export writes a separate file.
           </p>

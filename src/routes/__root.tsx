@@ -20,6 +20,8 @@ const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimation
  */
 async function revealWhenDrawn(pathname: string): Promise<void> {
   await (pathname === APP_ROUTES.settings.path ? loadSettingsPage() : loadHomePage()).catch(() => undefined);
+  // The bundled font loads from disk in milliseconds; waiting for it keeps the first paint from swapping fonts.
+  await document.fonts.ready.catch(() => undefined);
   // One frame commits the page; the next one has painted it.
   await nextFrame();
   await nextFrame();

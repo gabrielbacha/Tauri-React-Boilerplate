@@ -1,10 +1,10 @@
 .panel {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  padding: var(--space-8);
+  /* A white sheet on the tinted canvas. The hairline only separates it in light mode; the fill does the rest. */
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-surface);
+  padding: var(--space-6) var(--space-8) var(--space-8);
   background: var(--surface);
-  box-shadow: var(--shadow-resting);
 }
 
 .panel[data-wide] {
@@ -19,8 +19,9 @@
 
 .header h2 {
   text-wrap: balance;
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: 600;
+  letter-spacing: var(--tracking-body);
 }
 
 .header p {

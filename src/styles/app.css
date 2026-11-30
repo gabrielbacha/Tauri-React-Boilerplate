@@ -24,7 +24,7 @@
 }
 
 :root[data-theme="dark"] {
-  --sidebar-surface: oklch(17% 0 0);
+  --sidebar-surface: oklch(15.5% 0.006 var(--brand-hue));
 }
 
 html,
@@ -41,6 +41,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-body);
+  font-feature-settings: var(--font-features);
   -webkit-font-smoothing: antialiased;
 }
 
