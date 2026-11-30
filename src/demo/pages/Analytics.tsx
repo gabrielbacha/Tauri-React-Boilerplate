@@ -82,7 +82,7 @@ export default function Analytics() {
         <LineChart
           label="Recurring revenue by plan"
           categoryLabel="Week"
-          height={280}
+          height={260}
           data={PLAN_DATA}
           series={PLAN_SERIES}
           formatValue={(value) => money(value)}
@@ -147,7 +147,7 @@ export default function Analytics() {
         </Section>
       </Columns>
 
-      <Section title="Top expansion" meta="Added MRR this quarter">
+      <Section title="Top expansion" meta={period}>
         <div className={ui.tableWrap}>
           <table className={ui.table}>
             <thead>

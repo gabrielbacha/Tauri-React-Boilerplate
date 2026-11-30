@@ -27,7 +27,12 @@ export const COMPANIES = {
 } satisfies Record<string, Company>;
 export type CompanyId = keyof typeof COMPANIES;
 
-export const ACCOUNT = { name: "Emma Collins", email: "emma@northstar.studio", workspace: "Northstar" };
+export const ACCOUNT = {
+  name: "Emma Collins",
+  email: "emma@northstar.studio",
+  billingEmail: "billing@northstar.studio",
+  workspace: "Northstar",
+};
 export const SEATS = { used: 12, total: 15 };
 
 // A small deterministic generator, so generated series look the same on every run.
@@ -514,11 +519,35 @@ export const LATENCY: [string, string, number, number][] = [
   ["Tue, Nov 24", "Nov 24", 102, 240],
 ];
 
-export const INCIDENTS: { title: string; service: string; date: string; duration: string }[] = [
-  { title: "Delayed payroll exports", service: "Payroll exports", date: "Nov 21", duration: "48 min" },
-  { title: "Webhook deliveries retried", service: "Webhooks", date: "Nov 13", duration: "1 h 12 min" },
-  { title: "API errors in Europe", service: "API", date: "Oct 28", duration: "23 min" },
-  { title: "Mobile sync slow on Android", service: "Mobile sync", date: "Oct 3", duration: "2 h 5 min" },
+export const INCIDENTS: {
+  title: string;
+  service: string;
+  date: string;
+  duration: string;
+  severity: "degraded" | "outage";
+}[] = [
+  {
+    title: "Delayed payroll exports",
+    service: "Payroll exports",
+    date: "Nov 21",
+    duration: "48 min",
+    severity: "degraded",
+  },
+  {
+    title: "Webhook deliveries retried",
+    service: "Webhooks",
+    date: "Nov 13",
+    duration: "1 h 12 min",
+    severity: "degraded",
+  },
+  { title: "API errors in Europe", service: "API", date: "Oct 28", duration: "23 min", severity: "outage" },
+  {
+    title: "Mobile sync slow on Android",
+    service: "Mobile sync",
+    date: "Oct 3",
+    duration: "2 h 5 min",
+    severity: "degraded",
+  },
 ];
 
 // Integrations

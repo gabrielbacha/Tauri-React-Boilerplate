@@ -346,7 +346,7 @@ export function SettingRow({ label, hint, children }: { label: string; hint?: Re
     <div className={styles.setting}>
       <div className={styles.settingText}>
         <span className={styles.settingLabel}>{label}</span>
-        {hint ? <span className={styles.muted}>{hint}</span> : null}
+        {hint ? <span className={styles.settingHint}>{hint}</span> : null}
       </div>
       <div className={styles.settingControl}>{children}</div>
     </div>

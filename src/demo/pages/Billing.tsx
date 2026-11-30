@@ -10,7 +10,7 @@ import { IconButton } from "@/components/common/IconButton";
 import { notify } from "@/utils/notify";
 
 import { ACCOUNT, API_USE, PLAN, SEAT_USE } from "../data";
-import { DemoFrame, Section, SettingRow, Tabs, money, ui } from "../ui";
+import { Columns, DemoFrame, Section, Tabs, money, ui } from "../ui";
 
 import styles from "./pages.module.css";
 
@@ -28,7 +28,6 @@ export default function Billing() {
 
   return (
     <DemoFrame
-      className={ui.narrow}
       below={
         <Tabs
           label="Billing"
@@ -43,18 +42,13 @@ export default function Billing() {
     >
       {tab === "overview" ? (
         <>
-          <div className={styles.plan}>
-            <span className={ui.cellText}>
-              <span className={styles.inline}>
-                <span className={styles.planName}>{PLAN.name} plan</span>
-                <Badge size="sm" tone="success">
-                  Active
-                </Badge>
+          <section className={styles.plan}>
+            <div className={styles.planText}>
+              <span className={styles.planName}>{PLAN.name} plan</span>
+              <span className={styles.planMeta}>
+                {money(PLAN.price)} a month · {PLAN.seats} seats at {money(PLAN.seatPrice)} · renews {PLAN.renews}
               </span>
-              <span className={ui.muted}>
-                {money(PLAN.price)} a month plus {money(PLAN.seatPrice)} a seat · Renews {PLAN.renews}
-              </span>
-            </span>
+            </div>
             <Button
               type="button"
               variant="secondary"
@@ -63,47 +57,49 @@ export default function Billing() {
             >
               Change plan
             </Button>
-          </div>
+          </section>
 
-          <Section title="Usage" meta="This billing period">
-            <div className={styles.meters}>
-              <UsageMeter label="Seats" segments={SEAT_USE} limit={PLAN.seats} decimals={0} freeLabel="Open" />
-              <UsageMeter
-                label="API requests until Dec 14"
-                segments={API_USE}
-                limit={2.5}
-                unit="M"
-                decimals={2}
-                freeLabel="Remaining"
-                warnAt={0.8}
-              />
-            </div>
-          </Section>
+          <Columns>
+            <UsageMeter label="Seats" segments={SEAT_USE} limit={PLAN.seats} decimals={0} freeLabel="free" />
+            <UsageMeter
+              label="API requests until Dec 14"
+              segments={API_USE}
+              limit={2.5}
+              unit="M"
+              decimals={2}
+              freeLabel="free"
+              warnAt={0.8}
+            />
+          </Columns>
 
           <Section title="Payment">
-            <div className={ui.settings}>
-              <SettingRow label="Payment method" hint="Charged on the 14th of each month">
-                <span className={styles.inline}>
-                  <CreditCard aria-hidden="true" className={styles.cardIcon} />
-                  Visa ending 4242
+            <div className={styles.billingRows}>
+              <div className={styles.billingRow}>
+                <CreditCard aria-hidden="true" className={styles.cardIcon} />
+                <span className={styles.billingRowText}>
+                  <span>Visa ending 4242</span>
+                  <span className={ui.muted}>Expires 08/28 · {ACCOUNT.billingEmail}</span>
                 </span>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   onClick={() => notify.info("Cards are not part of the demo.")}
                 >
                   Update
                 </Button>
-              </SettingRow>
-              <SettingRow label="Billing email" hint="Invoices and receipts go here">
-                {ACCOUNT.email}
-              </SettingRow>
-              <SettingRow label="Cancel subscription" hint="Your workspace stays readable until the period ends">
-                <Button type="button" variant="danger" size="sm" onClick={() => setCancelling(true)}>
-                  Cancel plan
+              </div>
+              <div className={styles.billingRow}>
+                <span className={styles.billingRowText}>
+                  <span>Cancel subscription</span>
+                  <span className={ui.muted}>
+                    Your workspace stays open until Dec 14 and you can export everything first.
+                  </span>
+                </span>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setCancelling(true)}>
+                  Cancel
                 </Button>
-              </SettingRow>
+              </div>
             </div>
           </Section>
         </>

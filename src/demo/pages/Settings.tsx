@@ -17,6 +17,7 @@ import styles from "./pages.module.css";
 type Tab = "general" | "profile" | "preferences" | "notifications";
 
 const TIME_ZONES = [
+  { value: "Europe/Zurich", label: "Zurich (UTC+1)" },
   { value: "Europe/London", label: "London (GMT)" },
   { value: "Europe/Berlin", label: "Berlin (CET)" },
   { value: "America/New_York", label: "New York (EST)" },
@@ -37,9 +38,9 @@ export default function Settings() {
   const [tab, setTab] = useState<Tab>("general");
   const [workspace, setWorkspace] = useState(ACCOUNT.workspace);
   const [name, setName] = useState(ACCOUNT.name);
-  const [timeZone, setTimeZone] = useState("Europe/London");
+  const [timeZone, setTimeZone] = useState("Europe/Zurich");
   const [deleting, setDeleting] = useState(false);
-  const address = `${workspace.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.northstar.app`;
+  const address = `app.northstar.studio/${workspace.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
   return (
     <DemoFrame
@@ -62,7 +63,7 @@ export default function Settings() {
         <>
           <Section title="Workspace">
             <div className={ui.settings}>
-              <SettingRow label="Name" hint="Shown in the sidebar and on invoices">
+              <SettingRow label="Name" hint="Shown in the sidebar and on invites.">
                 <InlineEdit
                   label="Workspace name"
                   variant="body"
@@ -74,11 +75,11 @@ export default function Settings() {
                   }}
                 />
               </SettingRow>
-              <SettingRow label="Address" hint="People sign in here">
-                <code className={styles.code}>{address}</code>
+              <SettingRow label="Address">
+                <span>{address}</span>
                 <CopyButton value={`https://${address}`} label="Copy address" iconOnly variant="plain" />
               </SettingRow>
-              <SettingRow label="Time zone" hint="Rotas and reports use this time">
+              <SettingRow label="Time zone" hint="Rotas and reports use this zone.">
                 <span className={styles.select}>
                   <Select label="Time zone" options={TIME_ZONES} value={timeZone} onValueChange={setTimeZone} />
                 </span>
@@ -90,9 +91,9 @@ export default function Settings() {
             <div className={ui.settings}>
               <SettingRow
                 label="Delete workspace"
-                hint="Removes every customer, project and person. You can't undo this."
+                hint="Removes every rota, timesheet and integration. This can't be undone."
               >
-                <Button type="button" variant="danger" size="sm" onClick={() => setDeleting(true)}>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setDeleting(true)}>
                   Delete workspace
                 </Button>
               </SettingRow>

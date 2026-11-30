@@ -53,7 +53,10 @@ export default function Overview() {
     axisLabel,
     values: { current, previous },
   }));
-  const inFlight = PROJECTS.filter((project) => project.status === "In progress" || project.status === "In review");
+  // The four in-flight projects due soonest, as the demo lists them.
+  const inFlight = PROJECTS.filter((project) => project.status === "In progress" || project.status === "In review")
+    .toSorted((a, b) => Date.parse(`${a.due} 2026`) - Date.parse(`${b.due} 2026`))
+    .slice(0, 4);
 
   return (
     <DemoFrame
@@ -113,7 +116,6 @@ export default function Overview() {
       <Columns>
         <Section
           title="Projects in flight"
-          count={inFlight.length}
           actions={<SectionLink onClick={() => go("projects")}>All projects</SectionLink>}
         >
           <div className={ui.list}>

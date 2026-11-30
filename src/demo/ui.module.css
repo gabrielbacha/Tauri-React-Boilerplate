@@ -174,6 +174,10 @@
   list-style: none;
 }
 
+.list > * + * {
+  border-top: 1px solid var(--border-subtle);
+}
+
 .row {
   --focus-outline-offset: -2px;
   display: flex;
@@ -189,11 +193,30 @@
   color: var(--foreground);
   text-align: left;
   cursor: default;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition:
+    background-color var(--duration-instant) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
 }
 
-button.row:hover {
-  background: var(--shell-hover);
+button.row {
+  cursor: pointer;
+}
+
+button.row:active {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.row:hover {
+    background: color-mix(in oklab, var(--foreground) 3.5%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.row:active {
+    transform: none;
+  }
 }
 
 .rowText {
@@ -477,7 +500,7 @@ button.row:hover {
 /* Header row controls */
 
 .search {
-  width: min(260px, 100%);
+  width: min(200px, 100%);
 }
 
 .search label {
@@ -505,31 +528,39 @@ button.row:hover {
 
 .settings {
   display: grid;
-  border-top: 1px solid var(--border-subtle);
 }
 
+/* A setting, as Arc's demo settings row: name and hint on the left, the control at most 60% wide on the right. */
 .setting {
-  display: grid;
+  display: flex;
+  min-width: 0;
   min-height: 64px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: center;
-  gap: 8px 32px;
+  gap: 12px 32px;
   border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 0;
+  padding: 14px 0;
 }
 
 .settingText {
   display: grid;
-  gap: 2px;
+  min-width: 0;
+  flex: 1 1 0;
+  gap: 4px;
 }
 
 .settingLabel {
   font-weight: 500;
+  line-height: 1.1;
+}
+
+.settingHint {
+  color: var(--text-secondary);
 }
 
 .settingControl {
   display: flex;
   min-width: 0;
+  max-width: 60%;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
@@ -537,17 +568,18 @@ button.row:hover {
 
 @container (max-width: 620px) {
   .setting {
-    grid-template-columns: minmax(0, 1fr);
+    flex-wrap: wrap;
   }
 
   .settingControl {
+    max-width: none;
     justify-content: flex-start;
   }
 }
 
-/* Forms read better in a narrower column, as on the demo's billing and settings pages. */
+/* Forms read better in a narrower column: the demo's settings panel is 760px inside the page padding. */
 .narrow {
-  max-width: 880px;
+  max-width: calc(760px + 64px);
 }
 
 /* A header button's label, which leaves only its icon in a narrow window, as in Arc's demo. */

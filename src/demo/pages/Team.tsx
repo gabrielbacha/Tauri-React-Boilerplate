@@ -1,5 +1,6 @@
 import Check from "lucide-react/dist/esm/icons/check.mjs";
 import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.mjs";
+import Minus from "lucide-react/dist/esm/icons/minus.mjs";
 import Shield from "lucide-react/dist/esm/icons/shield.mjs";
 import UserPlus from "lucide-react/dist/esm/icons/user-plus.mjs";
 import { useState } from "react";
@@ -171,14 +172,16 @@ export default function Team() {
         {rows.length === 0 ? <p className={ui.empty}>No one matches these filters.</p> : null}
       </div>
 
-      <Section title="Roles" meta="What each role can do">
-        <div className={ui.tableWrap}>
-          <table className={ui.table}>
+      <Section title="Roles">
+        <div className={styles.matrixWrap}>
+          <table className={styles.matrix}>
             <thead>
               <tr>
-                <th>Permission</th>
+                <th scope="col">
+                  <span className={styles.srOnly}>Permission</span>
+                </th>
                 {ROLES.map((role) => (
-                  <th key={role} className={styles.roleColumn}>
+                  <th key={role} scope="col">
                     {role}
                   </th>
                 ))}
@@ -187,15 +190,13 @@ export default function Team() {
             <tbody>
               {PERMISSIONS.map(([permission, holders]) => (
                 <tr key={permission}>
-                  <td>{permission}</td>
+                  <th scope="row">{permission}</th>
                   {ROLES.map((role) => (
-                    <td key={role} className={styles.roleColumn}>
+                    <td key={role}>
                       {holders.includes(role) ? (
-                        <Check aria-label={`${role} can`} className={styles.allowed} />
+                        <Check aria-label="Allowed" className={styles.yes} />
                       ) : (
-                        <span className={ui.muted} aria-label={`${role} cannot`}>
-                          –
-                        </span>
+                        <Minus aria-label="Not allowed" className={styles.no} />
                       )}
                     </td>
                   ))}

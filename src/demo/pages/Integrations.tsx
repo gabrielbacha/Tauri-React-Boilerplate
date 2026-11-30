@@ -1,3 +1,4 @@
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.mjs";
 import { useState } from "react";
 
 import { Button } from "@/components/arc/button/button";
@@ -49,12 +50,23 @@ export default function Integrations() {
         {cards.map((item) => {
           const state = sync[item.name];
           return (
-            <article key={item.name} className={styles.integration}>
+            <article key={item.name} className={styles.integration} data-connected={state ? true : undefined}>
               <div className={styles.integrationHead}>
                 <span className={styles.appMark} style={{ background: toneColor(item.tone) }} aria-hidden="true">
                   {item.name[0]}
                 </span>
-                <span className={styles.cardTitle}>{item.name}</span>
+                {state ? (
+                  <button
+                    type="button"
+                    className={styles.appName}
+                    onClick={() => notify.info(`${item.name} settings are not part of the demo.`)}
+                  >
+                    {item.name}
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className={styles.appTitle}>{item.name}</span>
+                )}
               </div>
               <p className={styles.integrationText}>{item.description}</p>
               <div className={styles.integrationFoot}>

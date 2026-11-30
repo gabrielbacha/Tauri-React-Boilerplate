@@ -9,9 +9,9 @@
   line-height: var(--leading-body);
 }
 
-/* Arc's demo header row is 56px, which leaves room for the bell's badge above its 42px button. */
+/* Arc's demo header row is 56px plus its 1px rule, which leaves room for the bell's badge above its 42px button. */
 .shell[data-demo] {
-  --header-row: 56px;
+  --header-row: 57px;
 }
 
 /* As in Arc's demo shell: buttons and controls take the shell's 13px regular text and tracking instead of Arc's
@@ -89,7 +89,8 @@
 }
 
 .main:has(> .below:not(:empty)) > header {
-  border-bottom-color: transparent;
+  height: calc(var(--header-row) - 1px);
+  border-bottom: 0;
 }
 
 .detailsToggle[hidden] {
