@@ -3,6 +3,10 @@
   height: 100dvh;
   overflow: hidden;
   background: var(--sidebar-surface);
+  /* The window's text is 13px, as in Arc's demo shell; titles set their own size. Dialogs and menus render outside
+     the shell and keep Arc's sizes. */
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .shell:has([data-resize-handle][data-dragging="true"]) {

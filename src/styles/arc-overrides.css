@@ -3,11 +3,10 @@
    Only the values below differ from Arc, each for a reason given beside it. Change tokens here rather than editing
    src/components/arc/foundation.css, which a registry update replaces. */
 :root {
-  /* Both fonts are bundled (src/styles/global.css), because the CSP allows only local fonts. cv11 draws a
-     single-storey a; ss03 rounds the quotes. */
+  /* Both fonts are bundled (src/styles/global.css), because the CSP allows only local fonts. No font features, as in
+     Arc's demo: Inter's default letterforms. */
   --font-body: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Geist Variable", var(--font-body);
-  --font-features: "cv11", "ss03";
   --tracking-display: -0.03em;
 
   /* Text fields stay 14px at every width. Arc's 16px step-up below 640px guards against iOS Safari zoom, and a

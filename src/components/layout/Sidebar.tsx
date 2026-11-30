@@ -1,18 +1,18 @@
 import { useLocation } from "@tanstack/react-router";
-import Search from "lucide-react/dist/esm/icons/search.mjs";
-import Workflow from "lucide-react/dist/esm/icons/workflow.mjs";
+import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.mjs";
+import Settings from "lucide-react/dist/esm/icons/settings.mjs";
 import type { ReactNode } from "react";
 
 import { PRODUCT_NAME } from "@/shared/bindings";
 import { APP_ROUTES } from "@/shared/routes";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../../actions/workspace-actions";
+import appMark from "../../assets/app-mark.png";
 import { useDesktop } from "../../context/DesktopContext";
-import { Hint } from "../common/Hint";
-import { IconButton } from "../common/IconButton";
 import ActivityPopover from "./ActivityPopover";
 import AppMenu from "./AppMenu";
 import NavItem from "./NavItem";
+import SidebarSearch from "./SidebarSearch";
 
 import styles from "./Sidebar.module.css";
 
@@ -66,26 +66,32 @@ export default function Sidebar({
           {settingsContent ?? (
             <>
               <div className={styles.header}>
+                <img className={styles.mark} src={appMark} alt="" width={24} height={24} />
                 <span className={styles.product}>{appInfo?.name ?? PRODUCT_NAME}</span>
-                <Hint
-                  label="Search commands"
-                  shortcut={shortcutLabel("commandPalette", window.desktop.window.platform === "macos")}
-                  side="bottom"
-                >
-                  <IconButton label="Search commands" onClick={() => void actions.commandPalette.run()}>
-                    <Search aria-hidden="true" />
-                  </IconButton>
-                </Hint>
-                <ActivityPopover />
+                <span className={styles.headerAction}>
+                  <ActivityPopover />
+                </span>
               </div>
+
+              <SidebarSearch
+                shortcut={shortcutLabel("commandPalette", window.desktop.window.platform === "macos")}
+                onOpen={() => void actions.commandPalette.run()}
+              />
 
               <nav className={styles.nav} aria-label="Primary navigation">
                 <NavItem
-                  icon={<Workflow />}
+                  icon={<LayoutGrid />}
                   active={location.pathname === APP_ROUTES.home.path}
                   onClick={() => void actions.workspace.run()}
                 >
                   {APP_ROUTES.home.label}
+                </NavItem>
+                <NavItem
+                  icon={<Settings />}
+                  active={location.pathname === APP_ROUTES.settings.path}
+                  onClick={() => void actions.settings.run()}
+                >
+                  {APP_ROUTES.settings.label}
                 </NavItem>
               </nav>
             </>

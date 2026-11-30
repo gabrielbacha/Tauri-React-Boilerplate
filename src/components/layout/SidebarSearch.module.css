@@ -1,0 +1,60 @@
+.row {
+  flex: 0 0 auto;
+  padding-bottom: var(--space-2);
+}
+
+.search {
+  --focus-outline-offset: -2px;
+  display: flex;
+  width: 100%;
+  height: var(--row-height);
+  align-items: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 5px 0 9px;
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: default;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.search:hover {
+  border-color: var(--border-strong);
+}
+
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: 0 0 auto;
+  stroke-width: var(--icon-stroke);
+}
+
+.placeholder {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A key cap: a hairline box with a 1px shadow under it. */
+.key {
+  display: inline-flex;
+  height: 18px;
+  flex: 0 0 auto;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 11%, var(--surface));
+  border-radius: 5px;
+  padding: 0 4px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 14%, var(--surface));
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1;
+}

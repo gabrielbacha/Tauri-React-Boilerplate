@@ -1,4 +1,4 @@
-import CircleHelp from "lucide-react/dist/esm/icons/circle-help.mjs";
+import ChevronsUpDown from "lucide-react/dist/esm/icons/chevrons-up-down.mjs";
 import Info from "lucide-react/dist/esm/icons/info.mjs";
 import Keyboard from "lucide-react/dist/esm/icons/keyboard.mjs";
 import LogOut from "lucide-react/dist/esm/icons/log-out.mjs";
@@ -14,8 +14,6 @@ import { notify } from "@/utils/notify";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../../actions/workspace-actions";
 import { useDesktop } from "../../context/DesktopContext";
-import { Hint } from "../common/Hint";
-import { IconButton } from "../common/IconButton";
 import {
   Menu,
   MenuContent,
@@ -65,7 +63,11 @@ export default function AppMenu({
             <span className={styles.avatar} aria-hidden="true">
               {initials}
             </span>
-            <span className={styles.name}>{name}</span>
+            <span className={styles.text}>
+              <span className={styles.name}>{name}</span>
+              <span className={styles.detail}>{appInfo ? `Version ${appInfo.version}` : "\u00a0"}</span>
+            </span>
+            <ChevronsUpDown aria-hidden="true" className={styles.chevron} />
           </button>
         </MenuTrigger>
         <MenuContent side="top" align="start" className={styles.menu}>
@@ -105,29 +107,15 @@ export default function AppMenu({
               </MenuRadioGroup>
             </MenuSubContent>
           </MenuSub>
+          <MenuItem icon={<Keyboard />} onSelect={onShortcuts}>
+            Keyboard shortcuts
+          </MenuItem>
           <MenuItem icon={<Info />} onSelect={onAbout}>
             About
           </MenuItem>
           <MenuSeparator />
           <MenuItem icon={<LogOut />} onSelect={() => void window.desktop.window.quit()}>
             Quit
-          </MenuItem>
-        </MenuContent>
-      </Menu>
-      <Menu>
-        <Hint label="Help" side="top">
-          <MenuTrigger asChild>
-            <IconButton label="Help">
-              <CircleHelp aria-hidden="true" />
-            </IconButton>
-          </MenuTrigger>
-        </Hint>
-        <MenuContent side="top" align="end">
-          <MenuItem icon={<Keyboard />} onSelect={onShortcuts}>
-            Keyboard shortcuts
-          </MenuItem>
-          <MenuItem icon={<Info />} onSelect={onAbout}>
-            About
           </MenuItem>
         </MenuContent>
       </Menu>

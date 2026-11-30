@@ -1,47 +1,65 @@
+/* A sidebar row, sized and coloured as in Arc's demo shell: grey until hovered or current. */
 .item {
+  --focus-outline-offset: -2px;
   display: flex;
   width: 100%;
+  min-width: 0;
   min-height: var(--row-height);
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
   border: 0;
   border-radius: 8px;
-  padding: 0 10px;
+  padding: 0 10px 0 12px;
   background: transparent;
-  color: var(--foreground);
-  /* The same size as menu and button text, so the sidebar and the menus beside it read as one scale. */
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   text-align: left;
   cursor: default;
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.icon {
+  display: grid;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: 0 0 auto;
+  place-items: center;
 }
 
 .item svg {
   display: block;
   width: var(--icon-md);
   height: var(--icon-md);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   stroke-width: var(--icon-stroke);
 }
 
-/* Tints of the text colour, so rows show on the grey sidebar in both themes. */
 .item:hover,
 .item:active {
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  background: var(--shell-hover);
+  color: var(--foreground);
 }
 
-/* The current page differs from a hovered row by more than fill: a darker icon and a heavier label. */
-.item[data-active="true"] {
-  background: color-mix(in oklab, var(--foreground) 6.5%, transparent);
-  font-weight: 500;
+.item:hover svg {
+  color: var(--text-secondary);
+}
+
+/* The current page: ink text and icon on a firmer fill, which hovering leaves as it is. */
+.item[data-active="true"],
+.item[data-active="true"]:hover {
+  background: var(--shell-active);
+  color: var(--foreground);
 }
 
 .item[data-active="true"] svg {
-  color: var(--foreground);
+  color: var(--accent);
 }
 
 .label {
   min-width: 0;
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

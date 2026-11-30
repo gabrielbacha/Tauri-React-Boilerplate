@@ -18,7 +18,7 @@
   width: var(--sidebar-width);
   height: 100%;
   flex-direction: column;
-  padding: var(--toolbar-height) var(--space-2) 6px;
+  padding: var(--toolbar-height) var(--shell-inset) var(--shell-inset);
   opacity: var(--sidebar-progress, 1);
 }
 
@@ -29,27 +29,43 @@
   height: var(--toolbar-height);
 }
 
+/* The app row: mark, name, and the activity bell at the right, as Arc's demo lays out its workspace row. */
 .header {
+  position: relative;
   display: flex;
-  height: 40px;
+  height: 36px;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
-  padding: 0 var(--space-2);
+  gap: 10px;
+  margin: 2px 0 6px;
+  padding: 0 40px 0 9px;
+}
+
+.mark {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
 }
 
 .product {
   min-width: 0;
-  flex: 1;
   overflow: hidden;
   font-weight: 500;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.headerAction {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
 .nav {
   display: grid;
-  gap: 2px;
-  margin-top: var(--space-2);
+  gap: 1px;
 }
 
 .sidebar[data-floating="true"] {

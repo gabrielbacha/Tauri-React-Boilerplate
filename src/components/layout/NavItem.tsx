@@ -18,7 +18,11 @@ export default function NavItem({
       aria-current={active ? "page" : undefined}
       {...props}
     >
-      {icon ? <span aria-hidden="true">{icon}</span> : null}
+      {icon ? (
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
       <span className={styles.label}>{children}</span>
     </button>
   );

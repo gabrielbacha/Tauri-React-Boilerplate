@@ -101,6 +101,12 @@ describe("shell keyboard focus", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open sidebar" }));
   });
 
+  it("opens the command palette from the sidebar search field", async () => {
+    render(<BaseLayout>Workspace</BaseLayout>);
+    fireEvent.click(screen.getByRole("button", { name: "Search commands" }));
+    expect(await screen.findByRole("combobox", { name: "Search commands" })).toBeTruthy();
+  });
+
   it("returns focus to the details trigger after keyboard dismissal", async () => {
     render(<BaseLayout>Workspace</BaseLayout>);
     const toggle = screen.getByRole("button", { name: "Open details" });

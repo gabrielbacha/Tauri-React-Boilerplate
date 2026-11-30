@@ -303,7 +303,7 @@ pub fn build<R: Runtime>(
     let label = label_for(id);
     // The grey behind the content panel (--sidebar-surface in src/styles/app.css).
     let background =
-        if dark { tauri::window::Color(13, 13, 13, 255) } else { tauri::window::Color(250, 250, 250, 255) };
+        if dark { tauri::window::Color(24, 24, 24, 255) } else { tauri::window::Color(250, 250, 250, 255) };
     let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
         .title(PRODUCT_NAME)
         .inner_size(placement.width, placement.height)

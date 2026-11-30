@@ -7,18 +7,24 @@
   --shell-radius: 12px;
   --sidebar-width: 248px;
   --details-width: 320px;
-  --content-width: 768px;
-  --content-gutter: var(--space-8);
+  /* The readable width of a settings page, as the row width of Arc's demo settings. */
+  --content-width: 640px;
   /* Sidebar and list rows, as in Arc's demo shell. */
   --row-height: 2rem;
+  /* Page padding and the space between sections, as in Arc's demo pages. */
+  --page-padding: 28px 32px 64px;
+  --section-gap: 36px;
   /* Toolbar and row icon buttons use Arc's small control; layout around the toolbar toggles reads this. */
   --icon-button-size: var(--control-height-sm);
   /* macOS draws its traffic lights over the top-left corner; the clearance shrinks with the interface zoom. */
   --safe-header-left: calc(88px / var(--interface-zoom, 1));
   /* Windows and Linux draw no native caption buttons, so DragWindowRegion draws three 48px ones. */
   --caption-controls-width: 0px;
-  /* The window behind the content panel, shared by the sidebar and the details panel. */
-  --sidebar-surface: oklch(98.4% 0 0);
+  /* The window behind the content panel, shared by the sidebar and the details panel: 98.4% in light mode. */
+  --sidebar-surface: color-mix(in oklab, var(--surface-muted) 72%, var(--background));
+  /* Hover and current-row fills for the shell: tints of the text colour, so they show on the grey and on the panel. */
+  --shell-hover: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --shell-active: color-mix(in oklab, var(--foreground) 7%, transparent);
   /* Dims the app behind the narrow-width sidebar and details overlays. */
   --scrim: oklch(0% 0 0 / 0.24);
   /* Windows' own close-button red, drawn by DragWindowRegion on Windows and Linux. */
@@ -32,7 +38,9 @@
 }
 
 :root[data-theme="dark"] {
-  --sidebar-surface: oklch(16% 0 0);
+  --sidebar-surface: var(--background);
+  --shell-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --shell-active: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
 html,
@@ -49,7 +57,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-body);
-  font-feature-settings: var(--font-features);
+  letter-spacing: var(--tracking-body);
   -webkit-font-smoothing: antialiased;
 }
 
