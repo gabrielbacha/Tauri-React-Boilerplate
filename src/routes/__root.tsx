@@ -9,7 +9,7 @@ import { focusFromScript } from "@/utils/script-focus";
 import { useDirtyRegistry, useDirtySources } from "../context/DirtyStateContext";
 import { SAVE_IN_PROGRESS, useOptionalScratchpadActions } from "../context/ScratchpadContext";
 import BaseLayout from "../layouts/BaseLayout";
-import { loadHomePage, loadSettingsPage, preloadLazyModules } from "./lazy-modules";
+import { HomePage, SettingsPage, preloadLazyModules } from "./lazy-modules";
 import { shouldBlockNavigation } from "./navigation-policy";
 
 const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -19,7 +19,7 @@ const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimation
  * loading text, the default page and the default theme never flash before the saved ones.
  */
 async function revealWhenDrawn(pathname: string): Promise<void> {
-  await (pathname === APP_ROUTES.settings.path ? loadSettingsPage() : loadHomePage()).catch(() => undefined);
+  await (pathname === APP_ROUTES.settings.path ? SettingsPage : HomePage).load().catch(() => undefined);
   // The bundled font loads from disk in milliseconds; waiting for it keeps the first paint from swapping fonts.
   await document.fonts.ready.catch(() => undefined);
   // One frame commits the page; the next one has painted it.

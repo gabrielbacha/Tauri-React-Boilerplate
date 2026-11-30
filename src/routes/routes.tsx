@@ -1,5 +1,4 @@
 import { createRoute } from "@tanstack/react-router";
-import { lazy } from "react";
 
 import { SHOWCASE_ENABLED } from "@/shared/features";
 import { APP_ROUTES } from "@/shared/routes";
@@ -8,10 +7,10 @@ import DeferredSurface from "../components/common/DeferredSurface";
 import StarterPage from "../pages/StarterPage";
 import { validateSettingsSearch } from "../settings/settings-navigation";
 import { RootRoute } from "./__root";
-import { loadHomePage, loadSettingsPage } from "./lazy-modules";
+import { HomePage, SettingsPage as SettingsModule } from "./lazy-modules";
 
-const ShowcasePage = lazy(loadHomePage);
-const SettingsPage = lazy(loadSettingsPage);
+const ShowcasePage = HomePage.Component;
+const SettingsPage = SettingsModule.Component;
 
 const HomeRoute = createRoute({
   getParentRoute: () => RootRoute,
