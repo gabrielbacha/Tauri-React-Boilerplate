@@ -22,11 +22,13 @@ const state = vi.hoisted(() => ({
   collapsed: false,
   pathname: "/",
   update: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined),
+  navigate: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: state.pathname, search: {} }),
   useRouter: () => ({ navigate: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined) }),
+  useNavigate: () => state.navigate,
 }));
 vi.mock("../context/DesktopContext", () => ({
   useDesktop: () => ({
@@ -53,6 +55,7 @@ beforeEach(() => {
   state.collapsed = false;
   state.pathname = "/";
   state.update.mockClear();
+  state.navigate.mockClear();
   vi.stubGlobal("matchMedia", () => ({
     matches: false,
     addEventListener: vi.fn<() => void>(),
@@ -105,6 +108,12 @@ describe("shell keyboard focus", () => {
     render(<BaseLayout>Workspace</BaseLayout>);
     fireEvent.click(screen.getByRole("button", { name: "Search commands" }));
     expect(await screen.findByRole("combobox", { name: "Search commands" })).toBeTruthy();
+  });
+
+  it("opens the component playground from the sidebar in development builds", () => {
+    render(<BaseLayout>Workspace</BaseLayout>);
+    fireEvent.click(screen.getByRole("button", { name: "Playground" }));
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/playground", search: {} });
   });
 
   it("returns focus to the details trigger after keyboard dismissal", async () => {

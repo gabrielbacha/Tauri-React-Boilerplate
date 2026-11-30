@@ -24,6 +24,7 @@ import { usePanelWidth } from "@/hooks/usePanelWidth";
 import { useSidebarPreference } from "@/hooks/useSidebarPreference";
 import { useSidebarPreview } from "@/hooks/useSidebarPreview";
 import { useWorkspaceCommands } from "@/hooks/useWorkspaceCommands";
+import { PLAYGROUND_LABEL, PLAYGROUND_PATH } from "@/playground/playground-route";
 import { CATEGORY_LABELS, validateSettingsSearch } from "@/settings/settings-navigation";
 import { APP_ROUTES, type AppRoutePath } from "@/shared/routes";
 
@@ -137,7 +138,9 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const toggleLabel = collapsed ? "Open sidebar" : "Close sidebar";
   const pageTitle = isSettings
     ? CATEGORY_LABELS[validateSettingsSearch(location.search).section ?? "appearance"]
-    : APP_ROUTES.home.label;
+    : import.meta.env.DEV && location.pathname === PLAYGROUND_PATH
+      ? PLAYGROUND_LABEL
+      : APP_ROUTES.home.label;
   const sidebarToggle = (
     <Hint label={toggleLabel} shortcut={shortcutLabel("toggleSidebar", platform === "macos")} side="bottom">
       <IconButton

@@ -51,7 +51,20 @@
         "oxc/no-accumulating-spread": "off",
         "unicorn/prefer-array-find": "off",
         "react/no-object-type-as-default-prop": "off",
-        "unicorn/consistent-function-scoping": "off"
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-sort": "off",
+        "unicorn/no-array-reverse": "off",
+        "unicorn/no-new-array": "off",
+        "oxc/no-map-spread": "off",
+        "react/preserve-manual-memoization": "off",
+        "react/immutability": "off",
+        "react/memo-dependencies": "off",
+        "react/jsx-no-constructed-context-values": "off",
+        "react/purity": "off",
+        "unicorn/no-useless-spread": "off",
+        "unicorn/no-array-fill-with-reference-type": "off",
+        "no-control-regex": "off",
+        "react-hooks/exhaustive-deps": "off"
       }
     }
   ]

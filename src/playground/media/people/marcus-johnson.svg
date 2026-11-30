@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <circle cx="310" cy="90" r="110" fill="#db2777" fill-opacity="0.08"/>
+  <circle cx="90" cy="340" r="140" fill="#db2777" fill-opacity="0.06"/>
+  <text x="200" y="220" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="112" font-weight="500" fill="#db2777" letter-spacing="-2">MJ</text>
+</svg>

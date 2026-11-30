@@ -1,0 +1,62 @@
+.stage {
+  scroll-margin-top: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.titleRow h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.3;
+}
+
+.text p {
+  color: var(--text-secondary);
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.body {
+  border-radius: 0 0 var(--radius-surface) var(--radius-surface);
+  padding: 24px;
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+}
+
+.body[data-full-bleed="true"] {
+  overflow: hidden;
+  padding: 0;
+  background: var(--background);
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#111113"/>
+  <rect x="48" y="48" width="864" height="64" rx="14" fill="#1a1a1d" stroke="#2c2c31"/>
+  <rect x="76" y="72" width="140" height="16" rx="8" fill="#f4f4f5"/>
+  <rect x="736" y="66" width="148" height="28" rx="14" fill="#8b5cf6"/>
+  <rect x="48" y="136" width="272" height="356" rx="16" fill="#1a1a1d" stroke="#2c2c31"/>
+  <rect x="344" y="136" width="568" height="168" rx="16" fill="#1a1a1d" stroke="#2c2c31"/>
+  <rect x="344" y="328" width="272" height="164" rx="16" fill="#1a1a1d" stroke="#2c2c31"/>
+  <rect x="640" y="328" width="272" height="164" rx="16" fill="#1a1a1d" stroke="#2c2c31"/>
+  <text x="76" y="182" font-family="system-ui, sans-serif" font-size="18" font-weight="500" fill="#f4f4f5">Dark tokens</text>
+  <rect x="76" y="206" width="180" height="12" rx="6" fill="#3f3f46"/>
+  <rect x="76" y="232" width="140" height="12" rx="6" fill="#27272a"/>
+  <path d="M380 264 L460 220 L540 242 L620 184 L700 212 L780 174 L870 198" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

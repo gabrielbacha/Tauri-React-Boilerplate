@@ -1,8 +1,10 @@
-import { useLocation } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.mjs";
 import Settings from "lucide-react/dist/esm/icons/settings.mjs";
+import Shapes from "lucide-react/dist/esm/icons/shapes.mjs";
 import type { ReactNode } from "react";
 
+import { PLAYGROUND_LABEL, PLAYGROUND_PATH } from "@/playground/playground-route";
 import { PRODUCT_NAME } from "@/shared/bindings";
 import { APP_ROUTES } from "@/shared/routes";
 
@@ -43,6 +45,7 @@ export default function Sidebar({
 }: SidebarProps) {
   const shortcutLabel = useShortcutLabel();
   const location = useLocation();
+  const navigate = useNavigate();
   const { appInfo } = useDesktop();
 
   return (
@@ -93,6 +96,15 @@ export default function Sidebar({
                 >
                   {APP_ROUTES.settings.label}
                 </NavItem>
+                {import.meta.env.DEV && (
+                  <NavItem
+                    icon={<Shapes />}
+                    active={location.pathname === PLAYGROUND_PATH}
+                    onClick={() => void navigate({ to: PLAYGROUND_PATH, search: {} })}
+                  >
+                    {PLAYGROUND_LABEL}
+                  </NavItem>
+                )}
               </nav>
             </>
           )}

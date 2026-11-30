@@ -1,0 +1,51 @@
+.page {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: var(--page-padding);
+}
+
+.page h1,
+.page h2,
+.page h3,
+.page h4 {
+  font-family: var(--font-display);
+}
+
+.header {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: var(--section-gap);
+}
+
+.description {
+  max-width: var(--content-width);
+  color: var(--text-secondary);
+}
+
+.index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Two classes, to win over the shell's `button { font: inherit }`. */
+.index button.jump {
+  min-height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  cursor: default;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.index button.jump:hover {
+  border-color: var(--border-strong);
+  color: var(--foreground);
+}

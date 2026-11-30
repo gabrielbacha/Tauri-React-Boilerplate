@@ -10,8 +10,8 @@ export const ARC_DIRECTORY = "src/components/arc";
 
 const MOTION_IMPORT = /import \{([^}]*)\} from "motion\/react";/g;
 const BARE_HOOK = /(?<!\bas)(^|[\s,])useReducedMotion(?=\s*(,|$))/;
-const FULL_MOTION = /(^|[\s,])motion(?=\s*(,|$))/;
-const FULL_MOTION_USE = /\bmotion\.(?=[a-z])/g;
+// `motion` imported on its own, not `m as motion`.
+const FULL_MOTION = /(^|[\s,])(?<!\bas\s)motion(?=\s*(,|$))/;
 const DELAYED_SPINNER =
   "A button shows its spinner only when the action outlasts a short delay, so quick IPC calls never flash a spinner and hide the label. Input and aria-busy still follow `loading` at once.";
 
@@ -37,17 +37,13 @@ export const PATCHES = [
     applied: (source) => [...source.matchAll(MOTION_IMPORT)].every(([, names]) => !BARE_HOOK.test(names)),
   },
   {
-    why: "Components use Motion's slim `m` instead of `motion`, so the animation features load after startup through the LazyMotion in InterfacePreferences. LazyMotion is strict: a `motion.*` component throws.",
+    why: "Components use Motion's slim `m` instead of `motion`, so the animation features load after startup through the LazyMotion in InterfacePreferences. LazyMotion is strict: a `motion.*` component throws. The import is `m as motion`, so `motion.div` stays as Arc wrote it and a local variable named `m` cannot shadow it.",
     files: (path) => path.endsWith(".tsx"),
     transform: (source) =>
-      source
-        .replace(MOTION_IMPORT, (statement, names) =>
-          FULL_MOTION.test(names) ? statement.replace(names, names.replace(FULL_MOTION, "$1m")) : statement,
-        )
-        .replace(FULL_MOTION_USE, "m."),
-    applied: (source) =>
-      [...source.matchAll(MOTION_IMPORT)].every(([, names]) => !FULL_MOTION.test(names)) &&
-      source.search(FULL_MOTION_USE) === -1,
+      source.replace(MOTION_IMPORT, (statement, names) =>
+        FULL_MOTION.test(names) ? statement.replace(names, names.replace(FULL_MOTION, "$1m as motion")) : statement,
+      ),
+    applied: (source) => [...source.matchAll(MOTION_IMPORT)].every(([, names]) => !FULL_MOTION.test(names)),
   },
   {
     why: "The switch removed its keyboard focus outline and drew nothing instead. Without the rule the foundation's outline shows.",
