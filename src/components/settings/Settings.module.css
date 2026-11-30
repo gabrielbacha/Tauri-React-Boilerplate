@@ -1,6 +1,6 @@
 /* The settings pages, and the same controls embedded in the showcase panels. */
-/* Left-aligned in the panel with the page padding of the Overview, as Arc's demo settings page. The view scrolls
-   across the whole panel; its content keeps a readable width. */
+/* The view scrolls across the whole panel; its content keeps a readable width, centred so a wide window
+   splits the spare space evenly instead of leaving it all on the right. */
 .view {
   height: 100%;
   overflow-y: auto;
@@ -10,6 +10,7 @@
 
 .view > * {
   max-width: var(--content-width);
+  margin-inline: auto;
 }
 
 .heading {
