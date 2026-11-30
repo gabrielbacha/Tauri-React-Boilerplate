@@ -4,9 +4,11 @@ import type { PermissionCapability } from "@/shared/desktop-api";
 
 import { useDesktop } from "../../context/DesktopContext";
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
+import { Button } from "../arc/button/button";
 import MediaPermissionActions from "../layout/MediaPermissionActions";
-import { Button } from "../ui/button";
 import { SettingsSection } from "./SettingsPrimitives";
+
+import styles from "./Settings.module.css";
 
 export default function PermissionSettings(): ReactElement {
   const { permissions } = useDesktop();
@@ -38,11 +40,11 @@ export default function PermissionSettings(): ReactElement {
           key={permission.capability}
           id={`setting-${permission.capability}`}
           tabIndex={-1}
-          className="permission-row"
+          className={styles.permission}
           role="group"
           aria-labelledby={`permission-${permission.capability}`}
         >
-          <div className="permission-details">
+          <div className={styles.permissionText}>
             <h3 id={`permission-${permission.capability}`}>{capitalize(permission.capability)}</h3>
             <p>In this app · {permissionDescription(permission.decision)}</p>
           </div>
@@ -58,7 +60,7 @@ export default function PermissionSettings(): ReactElement {
           </MediaPermissionActions>
         </div>
       ))}
-      <p className="permission-note">
+      <p className={styles.note}>
         Reset clears this app’s decisions only. Device tests briefly access your camera or microphone, then stop
         immediately.
       </p>

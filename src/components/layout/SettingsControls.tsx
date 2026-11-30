@@ -8,6 +8,8 @@ import UpdateSettings from "@/components/settings/UpdateSettings";
 import { useDesktop } from "@/context/DesktopContext";
 import { CATEGORY_LABELS, focusSetting, type SettingsCategory } from "@/settings/settings-navigation";
 
+import styles from "@/components/settings/Settings.module.css";
+
 export default function SettingsControls({
   section,
   setting,
@@ -22,20 +24,20 @@ export default function SettingsControls({
       const frame = requestAnimationFrame(() => focusSetting(setting));
       return () => cancelAnimationFrame(frame);
     }
-    if (!embedded) document.querySelector(".settings-view")?.scrollTo(0, 0);
+    if (!embedded) document.querySelector("[data-settings-view]")?.scrollTo(0, 0);
   }, [section, setting, embedded]);
   const { preferences } = useDesktop();
   if (!preferences) {
     return (
-      <div className={embedded ? "embedded-settings" : "settings-view"}>
+      <div className={embedded ? styles.embedded : styles.view} data-settings-view={embedded ? undefined : ""}>
         <LoadingState label="Loading preferences…" />
       </div>
     );
   }
   return (
-    <div className={embedded ? "embedded-settings" : "settings-view"}>
+    <div className={embedded ? styles.embedded : styles.view} data-settings-view={embedded ? undefined : ""}>
       {!embedded ? (
-        <header className="settings-heading">
+        <header className={styles.heading}>
           <h1>{CATEGORY_LABELS[section]}</h1>
           <p>
             {

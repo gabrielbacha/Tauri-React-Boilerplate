@@ -1,11 +1,17 @@
-import { Hint } from "@/components/ui/tooltip";
+import type { ReactNode } from "react";
+
+import { Hint } from "@/components/common/Hint";
+
+import styles from "./DragWindowRegion.module.css";
+
+/** The title-bar corner that moves the window, and the caption buttons on Windows and Linux. */
 export default function DragWindowRegion() {
   const isMac = window.desktop.window.platform === "macos";
 
   return (
-    <div className="drag-region window-drag-region">
+    <div className={styles.region} data-drag-region>
       {!isMac ? (
-        <div className="no-drag window-controls">
+        <div className={styles.controls} data-no-drag>
           <WindowButton label="Minimize" onClick={() => void window.desktop.window.minimize()}>
             <path d="M3 8h10" />
           </WindowButton>
@@ -30,18 +36,11 @@ function WindowButton({
   label: string;
   danger?: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <Hint label={label} side="bottom">
-      <button
-        type="button"
-        aria-label={label}
-        onClick={onClick}
-        className={`grid w-12 place-items-center text-muted-foreground transition-colors ${
-          danger ? "hover:bg-red-500 hover:text-white" : "hover:bg-muted hover:text-foreground"
-        }`}
-      >
+      <button type="button" aria-label={label} onClick={onClick} className={styles.button} data-danger={danger}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2">
           {children}
         </svg>

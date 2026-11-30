@@ -5,10 +5,10 @@ import { isDragTarget } from "./window-drag";
 
 it("drags from title-bar regions but not from controls inside them", () => {
   document.body.innerHTML = `
-    <div class="drag-region" id="bar"><span id="label">Title</span><button id="button">Menu</button>
-      <div class="no-drag"><span id="nested">Search</span></div>
+    <div data-drag-region id="bar"><span id="label">Title</span><button id="button">Menu</button>
+      <div data-no-drag><span id="nested">Search</span></div>
     </div>
-    <header class="details-panel-header" id="details"></header>
+    <header data-drag-region id="details"></header>
     <main id="content"></main>`;
   const byId = (id: string) => document.getElementById(id);
   expect(isDragTarget(byId("bar"))).toBe(true);

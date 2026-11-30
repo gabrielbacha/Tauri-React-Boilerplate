@@ -1,19 +1,16 @@
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Button } from "@/components/arc/button/button";
+import { Dialog, DialogContent } from "@/components/arc/dialog/dialog";
+import { DialogActions } from "@/components/common/DialogActions";
 import { useDesktop, useTasks } from "@/context/DesktopContext";
 import { useScratchpad } from "@/context/ScratchpadContext";
 import { useDialogReturnFocus } from "@/hooks/useDialogReturnFocus";
 import { isCompletedTask } from "@/shared/tasks";
 import { notify } from "@/utils/notify";
+
+import styles from "./ShareDialog.module.css";
+
 export default function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const returnFocus = useDialogReturnFocus();
   const { draft } = useScratchpad();
@@ -29,15 +26,15 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
   ].join("\n\n");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent {...returnFocus}>
-        <DialogHeader>
-          <DialogTitle>Share workspace</DialogTitle>
-          <DialogDescription>Copy the current text and completed hashes to your clipboard.</DialogDescription>
-        </DialogHeader>
-        <pre className="max-h-72 overflow-auto text-xs break-all whitespace-pre-wrap">{summary}</pre>
-        <DialogFooter>
+      <DialogContent
+        {...returnFocus}
+        title="Share workspace"
+        description="Copy the current text and completed hashes to your clipboard."
+      >
+        <pre className={styles.summary}>{summary}</pre>
+        <DialogActions>
           <Button
-            disabled={busy}
+            loading={busy}
             onClick={() => {
               setBusy(true);
               void window.desktop.sharing
@@ -49,7 +46,7 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
           >
             {busy ? "Copying…" : "Copy workspace summary"}
           </Button>
-        </DialogFooter>
+        </DialogActions>
       </DialogContent>
     </Dialog>
   );

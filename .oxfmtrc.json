@@ -8,10 +8,6 @@
   "printWidth": 120,
   "sortImports": true,
   "sortPackageJson": false,
-  "sortTailwindcss": {
-    "stylesheet": "./src/styles/global.css",
-    "functions": ["cn", "clsx", "cva"]
-  },
   "ignorePatterns": [
     "/.vscode",
     "/dist",

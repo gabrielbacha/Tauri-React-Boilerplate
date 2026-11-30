@@ -4,7 +4,7 @@ import { Button } from "@/components/arc/button/button";
 import { Dialog, DialogContent } from "@/components/arc/dialog/dialog";
 import { useDialogReturnFocus } from "@/hooks/useDialogReturnFocus";
 
-import styles from "./ConfirmDialog.module.css";
+import { DialogActions } from "./DialogActions";
 
 /**
  * A question with Cancel and one confirming answer. Focus returns to the control that opened it,
@@ -44,14 +44,14 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <DialogContent {...focus} id={id} data-id={dataId} role="alertdialog" title={title} description={description}>
-        <div className={styles.actions}>
+        <DialogActions>
           <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button variant={destructive ? "danger" : "primary"} loading={busy} onClick={onConfirm}>
             {busy && busyLabel ? busyLabel : confirmLabel}
           </Button>
-        </div>
+        </DialogActions>
       </DialogContent>
     </Dialog>
   );

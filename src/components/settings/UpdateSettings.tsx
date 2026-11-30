@@ -3,9 +3,9 @@ import { useCallback, type ReactElement } from "react";
 import { useDesktop } from "../../context/DesktopContext";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
+import { Button } from "../arc/button/button";
+import { Switch } from "../arc/switch/switch";
 import { RecoverableError } from "../common/ResourceState";
-import { Button } from "../ui/button";
-import { Switch } from "../ui/switch";
 import { SettingRow, SettingsSection } from "./SettingsPrimitives";
 
 export default function UpdateSettings(): ReactElement | null {
@@ -36,7 +36,7 @@ export default function UpdateSettings(): ReactElement | null {
       <SettingRow settingId="software-update" title="Software update" description={updateDescription(updateState)}>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={
             busy || checkAction.isRunning || updateState.status === "checking" || updateState.status === "downloading"
           }

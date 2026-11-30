@@ -2,14 +2,11 @@ import ChevronDown from "lucide-react/dist/esm/icons/chevron-down.mjs";
 import Search from "lucide-react/dist/esm/icons/search.mjs";
 import { useState, type ReactElement, type ReactNode } from "react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/components/common/Menu";
 import { isComposingInput } from "@/utils/composition";
+
+import styles from "./SelectMenu.module.css";
+import arc from "@/components/arc/dropdown-menu/dropdown-menu.module.css";
 
 interface SelectOption<Value extends string> {
   value: Value;
@@ -33,6 +30,7 @@ interface SelectMenuProps<Value extends string> {
 /** Lists longer than this get a search field, so a property is found by typing rather than scrolling. */
 const SEARCH_THRESHOLD = 8;
 
+/** A single choice from a list, drawn as Arc's menu trigger. Long lists get a search field, which Arc's Select lacks. */
 export function SelectMenu<Value extends string>({
   "data-id": dataId,
   label,
@@ -54,27 +52,33 @@ export function SelectMenu<Value extends string>({
     if (option.value !== value) onValueChange(option.value);
   };
   return (
-    <DropdownMenu
+    <Menu
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
         if (next) setQuery("");
       }}
     >
-      <DropdownMenuTrigger asChild>
-        <button type="button" className="select-trigger" data-id={dataId} aria-label={label} disabled={disabled}>
+      <MenuTrigger asChild>
+        <button
+          type="button"
+          className={`${arc.trigger} ${styles.trigger}`}
+          data-id={dataId}
+          aria-label={label}
+          disabled={disabled}
+        >
           {icon ? (
-            <span className="select-icon" aria-hidden="true">
+            <span className={arc.triggerIcon} aria-hidden="true">
               {icon}
             </span>
           ) : null}
-          <span className="select-value">{displayValue ?? selected?.label ?? label}</span>
-          <ChevronDown aria-hidden="true" />
+          <span className={styles.value}>{displayValue ?? selected?.label ?? label}</span>
+          <ChevronDown className={arc.chevron} aria-hidden="true" />
         </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="select-menu" aria-label={label}>
+      </MenuTrigger>
+      <MenuContent align="start" className={styles.menu} aria-label={label}>
         {searchable ? (
-          <label className="select-search">
+          <label className={styles.search}>
             <Search aria-hidden="true" />
             <input
               aria-label={`Search ${label.toLowerCase()}`}
@@ -99,7 +103,7 @@ export function SelectMenu<Value extends string>({
             />
           </label>
         ) : null}
-        <DropdownMenuRadioGroup
+        <MenuRadioGroup
           value={value}
           onValueChange={(next) => {
             const option = options.find((item) => item.value === next);
@@ -107,13 +111,13 @@ export function SelectMenu<Value extends string>({
           }}
         >
           {shown.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value} textValue={option.label}>
-              <span className="select-option-label">{option.label}</span>
-            </DropdownMenuRadioItem>
+            <MenuRadioItem key={option.value} value={option.value} textValue={option.label}>
+              {option.label}
+            </MenuRadioItem>
           ))}
-        </DropdownMenuRadioGroup>
-        {searchable && !shown.length ? <p className="select-empty">No matches</p> : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </MenuRadioGroup>
+        {searchable && !shown.length ? <p className={styles.empty}>No matches</p> : null}
+      </MenuContent>
+    </Menu>
   );
 }

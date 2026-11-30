@@ -1,21 +1,28 @@
+import CircleStop from "lucide-react/dist/esm/icons/circle-stop.mjs";
 import File from "lucide-react/dist/esm/icons/file.mjs";
 import MoreHorizontal from "lucide-react/dist/esm/icons/more-horizontal.mjs";
 import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.mjs";
-import Trash2 from "lucide-react/dist/esm/icons/trash-2.mjs";
 import X from "lucide-react/dist/esm/icons/x.mjs";
 import { useState, type ReactElement } from "react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Hint } from "@/components/ui/tooltip";
+import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
+import { Input } from "@/components/arc/input/input";
+import { Progress } from "@/components/arc/progress/progress";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/common/Menu";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import type { BackgroundTask } from "@/shared/desktop-api";
 import { isActiveTask } from "@/shared/tasks";
 import { notify } from "@/utils/notify";
+
+import styles from "./TaskRow.module.css";
+
+const STATUS_TONES: Partial<Record<BackgroundTask["status"], BadgeTone>> = {
+  completed: "success",
+  failed: "danger",
+  running: "info",
+};
 
 const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -42,37 +49,43 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
   };
   const running = isActiveTask(task);
   const name = task.result?.fileName ?? task.title.replace(/^Hash /, "");
+  const percent = Math.round(task.progress * 100);
+  const comparison = !expected
+    ? "Paste a digest to compare."
+    : !/^[0-9a-f]{64}$/i.test(expected.trim())
+      ? "Enter 64 hexadecimal characters."
+      : expected.trim().toLowerCase() === task.result?.sha256
+        ? "Digests match"
+        : "Digests do not match";
   return (
-    <article id={`task-${task.id}`} className="task-feed-item" aria-busy={pending}>
-      <div className="task-file-icon">
+    <article id={`task-${task.id}`} className={styles.row} aria-busy={pending}>
+      <div className={styles.icon}>
         <File aria-hidden="true" />
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate" title={name}>
-              {name}
-            </h2>
+      <div className={styles.body}>
+        <div className={styles.top}>
+          <div className={styles.text}>
+            <h2 title={name}>{name}</h2>
             <p>
               {task.message}
               {task.result ? ` · ${formatBytes(task.result.size)}` : ""}
             </p>
           </div>
-          <span className="task-status" data-status={task.status}>
+          <Badge size="sm" tone={STATUS_TONES[task.status] ?? "neutral"} className={styles.status}>
             {task.status}
-          </span>
-          <DropdownMenu>
+          </Badge>
+          <Menu>
             <Hint label="Task actions" side="top">
-              <DropdownMenuTrigger asChild>
-                <button type="button" className="task-menu-button" aria-label={`Actions for ${name}`}>
+              <MenuTrigger asChild>
+                <IconButton label={`Actions for ${name}`}>
                   <MoreHorizontal aria-hidden="true" />
-                </button>
-              </DropdownMenuTrigger>
+                </IconButton>
+              </MenuTrigger>
             </Hint>
-            <DropdownMenuContent align="end" className="w-40">
+            <MenuContent align="end">
               {task.result ? (
                 <>
-                  <DropdownMenuItem
+                  <MenuItem
                     disabled={pending}
                     onSelect={() =>
                       void act(async () => {
@@ -82,75 +95,52 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
                     }
                   >
                     Copy SHA-256
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setCompare((open) => !open)}>Compare digest</DropdownMenuItem>
+                  </MenuItem>
+                  <MenuItem onSelect={() => setCompare((open) => !open)}>Compare digest</MenuItem>
                 </>
               ) : null}
               {task.canCancel ? (
-                <DropdownMenuItem
+                <MenuItem
+                  icon={<CircleStop />}
                   disabled={pending}
                   onSelect={() => void act(() => window.desktop.tasks.cancel(task.id))}
                 >
-                  <X /> Cancel
-                </DropdownMenuItem>
+                  Cancel
+                </MenuItem>
               ) : null}
               {task.canRetry ? (
-                <DropdownMenuItem
+                <MenuItem
+                  icon={<RefreshCw />}
                   disabled={pending}
                   onSelect={() => void act(() => window.desktop.tasks.retry(task.id))}
                 >
-                  <RefreshCw /> Retry
-                </DropdownMenuItem>
+                  Retry
+                </MenuItem>
               ) : null}
               {!task.canCancel ? (
-                <DropdownMenuItem
+                <MenuItem
+                  icon={<X />}
                   disabled={pending}
                   onSelect={() => void act(() => window.desktop.tasks.dismiss(task.id))}
                 >
-                  <Trash2 /> Dismiss
-                </DropdownMenuItem>
+                  Dismiss
+                </MenuItem>
               ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </MenuContent>
+          </Menu>
         </div>
 
-        {running ? (
-          <div className="task-progress-row">
-            <div
-              role="progressbar"
-              aria-label="File hash progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(task.progress * 100)}
-              className="task-progress"
-            >
-              <span style={{ width: `${Math.round(task.progress * 100)}%` }} />
-            </div>
-            <span>{Math.round(task.progress * 100)}%</span>
-          </div>
-        ) : null}
-        {task.result ? <code className="task-digest">{task.result.sha256}</code> : null}
+        {running ? <Progress className={styles.progress} value={percent} label="File hash progress" showValue /> : null}
+        {task.result ? <code className={styles.digest}>{task.result.sha256}</code> : null}
         {compare && task.result ? (
-          <div>
-            <label>
-              Expected SHA-256
-              <input
-                aria-label="Expected SHA-256"
-                value={expected}
-                onChange={(event) => setExpected(event.target.value)}
-                maxLength={256}
-                className="w-full"
-              />
-            </label>
-            <p role="status">
-              {!expected
-                ? "Paste a digest to compare."
-                : !/^[0-9a-f]{64}$/i.test(expected.trim())
-                  ? "Enter 64 hexadecimal characters."
-                  : expected.trim().toLowerCase() === task.result.sha256
-                    ? "Digests match"
-                    : "Digests do not match"}
-            </p>
+          <div className={styles.compare}>
+            <Input
+              label="Expected SHA-256"
+              value={expected}
+              onChange={(event) => setExpected(event.target.value)}
+              maxLength={256}
+            />
+            <p role="status">{comparison}</p>
           </div>
         ) : null}
       </div>

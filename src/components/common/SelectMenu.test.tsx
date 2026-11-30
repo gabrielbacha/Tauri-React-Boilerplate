@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { SelectMenu } from "./select-menu";
+import { SelectMenu } from "./SelectMenu";
 
 afterEach(cleanup);
 

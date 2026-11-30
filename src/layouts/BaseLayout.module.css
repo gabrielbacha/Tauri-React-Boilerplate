@@ -1,0 +1,82 @@
+.shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.shell:has([data-resize-handle][data-dragging="true"]) {
+  user-select: none;
+  cursor: col-resize;
+}
+
+/* The sidebar toggle stays in the title bar whether the sidebar is open or not. */
+.toggle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  height: var(--toolbar-height);
+  align-items: center;
+  padding-left: var(--safe-header-left);
+  pointer-events: none;
+}
+
+.toggle button {
+  pointer-events: auto;
+}
+
+.backdrop {
+  display: none;
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.content > main {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Only the details toggle stays anchored when the panel resizes the workspace. */
+.detailsToggle {
+  position: fixed;
+  top: 0;
+  right: calc(18px + var(--caption-controls-width));
+  z-index: 50;
+  display: flex;
+  height: var(--toolbar-height);
+  align-items: center;
+}
+
+@media (max-width: 959px) {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: oklch(0% 0 0 / 0.3);
+    opacity: var(--sidebar-progress, 1);
+  }
+
+  .backdrop[data-open="false"] {
+    pointer-events: none;
+  }
+}

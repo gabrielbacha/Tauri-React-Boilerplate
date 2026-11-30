@@ -9,5 +9,6 @@ document.documentElement.style.colorScheme = dark ? "dark" : "light";
 
 installErrorLog();
 installDesktopApi();
+document.documentElement.dataset.platform = window.desktop.window.platform === "macos" ? "macos" : "other";
 installWindowDrag();
 void import("./App");

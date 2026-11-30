@@ -1,0 +1,40 @@
+/* Pieces the showcase panels share. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.alert .actions,
+.actions:first-child {
+  margin-top: 0;
+}
+
+.note,
+.empty {
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  padding: var(--space-8) 0;
+}
+
+.subheading {
+  margin-top: var(--space-8);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.link {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+  user-select: text;
+}

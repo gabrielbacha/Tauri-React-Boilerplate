@@ -1,0 +1,105 @@
+.slot {
+  width: calc(var(--sidebar-width) * var(--sidebar-progress, 1));
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.sidebar {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sidebar-surface);
+  box-shadow: inset -1px 0 var(--border-subtle);
+}
+
+.inner {
+  display: flex;
+  width: var(--sidebar-width);
+  height: 100%;
+  flex-direction: column;
+  padding: var(--toolbar-height) var(--space-2) 6px;
+  opacity: var(--sidebar-progress, 1);
+}
+
+/* The title-bar strip right of the persistent toggle moves the window. */
+.chrome {
+  position: absolute;
+  inset: 0 0 auto calc(var(--safe-header-left) + var(--control-height-md) + var(--space-2));
+  height: var(--toolbar-height);
+}
+
+.header {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--space-2);
+}
+
+.product {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-2);
+}
+
+.sidebar[data-floating="true"] {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 45;
+  width: var(--sidebar-width);
+  border-radius: 0 12px 12px 0;
+  box-shadow: var(--shadow-floating);
+  opacity: var(--sidebar-preview-progress, 0);
+  transform: translateX(calc(-8px * (1 - var(--sidebar-preview-progress, 0))));
+}
+
+.sidebar[data-floating="true"] .inner {
+  opacity: 1;
+}
+
+.sidebar[data-floating="true"] [data-resize-handle] {
+  display: none;
+}
+
+.sidebar[data-floating="true"][data-preview="false"] {
+  pointer-events: none;
+}
+
+@media (max-width: 959px) {
+  .slot {
+    width: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 45;
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-floating);
+    opacity: var(--sidebar-progress, 1);
+    transform: translateX(calc(-8px * (1 - var(--sidebar-progress, 1))));
+  }
+
+  .sidebar[data-collapsed="true"] {
+    pointer-events: none;
+  }
+
+  .inner {
+    opacity: 1;
+  }
+
+  .sidebar [data-resize-handle] {
+    display: none;
+  }
+}

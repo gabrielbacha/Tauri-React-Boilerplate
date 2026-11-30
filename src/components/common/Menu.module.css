@@ -1,0 +1,54 @@
+.menu {
+  min-width: 13.75rem;
+}
+
+/* Arc draws its highlight as a sliding element in its own menu; these items highlight in place. */
+.item[data-highlighted],
+.item[data-state="open"] {
+  background: var(--surface-muted);
+}
+
+.item[data-disabled] {
+  pointer-events: none;
+}
+
+.icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcut {
+  margin-left: auto;
+  padding-left: var(--space-4);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--text-xs);
+}
+
+.indicator {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+.indicator svg {
+  width: 14px;
+  height: 14px;
+}
+
+.heading {
+  padding: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}

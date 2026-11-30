@@ -4,7 +4,6 @@ import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
 // @vitest-environment jsdom
-import { TooltipProvider } from "../ui/tooltip";
 import CommandPalette, { filterCommands } from "./CommandPalette";
 
 afterEach(cleanup);
@@ -38,5 +37,5 @@ it("executes the selected result once after closing and supports empty results",
 });
 
 function render(ui: ReactElement) {
-  return renderUi(ui, { wrapper: TooltipProvider });
+  return renderUi(ui);
 }

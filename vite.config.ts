@@ -1,7 +1,6 @@
 import { resolve } from "node:path";
 
 import babel from "@rolldown/plugin-babel";
-import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -13,7 +12,7 @@ const debug = Boolean(process.env.TAURI_ENV_DEBUG);
 export default defineConfig({
   envDir: process.env.TAURI_TEST_ENV_DIR,
   // React Compiler memoizes components and hooks, so code needs no hand-written useMemo or useCallback.
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "src"),

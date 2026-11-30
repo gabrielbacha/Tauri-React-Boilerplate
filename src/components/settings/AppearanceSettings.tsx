@@ -1,21 +1,18 @@
-import Monitor from "lucide-react/dist/esm/icons/monitor.mjs";
-import Moon from "lucide-react/dist/esm/icons/moon.mjs";
-import Sun from "lucide-react/dist/esm/icons/sun.mjs";
 import type { ReactElement } from "react";
 
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Switch } from "@/components/arc/switch/switch";
+import { SelectMenu } from "@/components/common/SelectMenu";
 import { SettingRow, SettingsSection } from "@/components/settings/SettingsPrimitives";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { SelectMenu } from "@/components/ui/select-menu";
-import { Switch } from "@/components/ui/switch";
 import { useDesktop } from "@/context/DesktopContext";
 import { useFeedbackAction } from "@/hooks/useFeedbackAction";
 import { setInterfacePreferences, useInterfacePreferences, ZOOM_LEVELS } from "@/preferences/interface-preferences";
 import type { ThemeMode } from "@/shared/desktop-api";
 
-const themes: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "system", label: "System", icon: Monitor },
-  { value: "dark", label: "Dark", icon: Moon },
+const themes: Array<{ value: ThemeMode; label: string }> = [
+  { value: "light", label: "Light" },
+  { value: "system", label: "System" },
+  { value: "dark", label: "Dark" },
 ];
 export default function AppearanceSettings(): ReactElement | null {
   const { preferences, updatePreferences } = useDesktop();
@@ -37,21 +34,14 @@ export default function AppearanceSettings(): ReactElement | null {
         />
       </SettingRow>
       <SettingRow settingId="theme" title="Theme" description="Choose how the app looks on this device.">
-        <RadioGroup
-          aria-label="Appearance"
-          className="theme-segment"
+        <SegmentedControl
+          label="Appearance"
+          options={themes}
           value={preferences.theme}
-          disabled={busy}
-          onValueChange={(theme) => void run("theme", () => updatePreferences({ theme: theme as ThemeMode }))}
-        >
-          {themes.map(({ value, label, icon: Icon }) => (
-            <label key={value} className="theme-option" data-active={preferences.theme === value}>
-              <RadioGroupItem className="sr-only" value={value} />
-              <Icon aria-hidden="true" />
-              <span>{label}</span>
-            </label>
-          ))}
-        </RadioGroup>
+          onValueChange={(theme) => {
+            if (!busy) void run("theme", () => updatePreferences({ theme: theme as ThemeMode }));
+          }}
+        />
       </SettingRow>
       <SettingRow
         settingId="interface-size"

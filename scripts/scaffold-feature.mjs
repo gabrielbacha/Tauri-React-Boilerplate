@@ -147,6 +147,34 @@ mod tests {
 5. Replace the bounded example with product behaviour. Keep the \`state.caller\` check and input validation in Rust.
 6. Call it from the interface through TanStack Query: read with \`useQuery({ queryKey: ["${camel}", input], queryFn: () => window.desktop.${camel}.describe(input) })\`, change data with \`useMutation\`. For state Rust pushes to every window through an event, use \`bridgeEvent\` and \`useBridged\` from \`src/platform/query.ts\`, as \`src/context/DesktopContext.tsx\` does.
 
+7. Show it with Arc components and a CSS module next to the panel. A starting point for \`src/features/${name}/${pascal}Panel.tsx\`:
+
+\`\`\`tsx
+import { useQuery } from "@tanstack/react-query";
+
+import { Alert } from "@/components/arc/alert/alert";
+import { Button } from "@/components/arc/button/button";
+import { EmptyState } from "@/components/arc/empty-state/empty-state";
+
+import styles from "./${pascal}Panel.module.css";
+
+export function ${pascal}Panel({ label }: { label: string }) {
+  const query = useQuery({ queryKey: ["${camel}", label], queryFn: () => window.desktop.${camel}.describe({ label }) });
+  if (query.isError)
+    return (
+      <Alert tone="danger" title={query.error.message}>
+        <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
+          Retry
+        </Button>
+      </Alert>
+    );
+  if (!query.data) return <EmptyState title="${pascal}" description="Loading…" />;
+  return <section className={styles.panel}>{query.data.message}</section>;
+}
+\`\`\`
+
+\`${pascal}Panel.module.css\` uses Arc's tokens, such as \`.panel { padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-panel); }\`. Add more Arc components with \`pnpm run ui:add <name>\`.
+
 Run \`pnpm run fix\` and \`pnpm run check\`.
 `;
   fs.mkdirSync(join(root, "src/features"), { recursive: true });

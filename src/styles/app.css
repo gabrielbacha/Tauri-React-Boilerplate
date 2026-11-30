@@ -1,0 +1,100 @@
+/* The app's own layout tokens and page defaults. Colours, type, spacing and motion come from Arc's tokens
+   (src/components/arc/foundation.css, tuned in arc-overrides.css); component styles live in CSS modules. */
+:root {
+  --toolbar-height: 46px;
+  --sidebar-width: 275px;
+  --details-width: 320px;
+  --content-width: 768px;
+  --content-gutter: var(--space-8);
+  /* macOS draws its traffic lights over the top-left corner; the clearance shrinks with the interface zoom. */
+  --safe-header-left: calc(88px / var(--interface-zoom, 1));
+  /* Windows and Linux draw no native caption buttons, so DragWindowRegion draws three 48px ones. */
+  --caption-controls-width: 0px;
+  --sidebar-surface: var(--neutral-1);
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-platform="other"] {
+  --safe-header-left: 12px;
+  --caption-controls-width: 144px;
+}
+
+:root[data-theme="dark"] {
+  --sidebar-surface: oklch(17% 0 0);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+::selection {
+  background: var(--accent-subtle);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Text that only assistive technology reads. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The in-app Motion setting. "System" follows the OS, unless the user chose full motion in the app. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduced-motion="false"]) *,
+  html:not([data-reduced-motion="false"]) *::before,
+  html:not([data-reduced-motion="false"]) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

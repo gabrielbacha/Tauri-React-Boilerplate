@@ -12,7 +12,12 @@ import {
 import { errorMessage } from "@/shared/errors";
 
 import { useDesktop } from "../../context/DesktopContext";
-import { Button } from "../ui/button";
+import { Alert } from "../arc/alert/alert";
+import { Button } from "../arc/button/button";
+import { ShortcutKbd } from "../arc/shortcut-recorder/shortcut-recorder";
+
+import arcInput from "../arc/input/input.module.css";
+import styles from "./ShortcutSettings.module.css";
 
 export default function ShortcutSettings() {
   const { preferences, appInfo } = useDesktop();
@@ -126,9 +131,10 @@ export default function ShortcutSettings() {
       .includes(query.toLowerCase().trim());
   });
   return (
-    <section aria-label="Keyboard shortcut bindings" className="shortcut-settings">
-      <div className="shortcut-search-row">
+    <section aria-label="Keyboard shortcut bindings">
+      <div className={styles.searchRow}>
         <input
+          className={arcInput.input}
           aria-label="Search keyboard shortcuts"
           placeholder="Search actions or keys…"
           value={query}
@@ -136,7 +142,7 @@ export default function ShortcutSettings() {
           onChange={(event) => setQuery(event.target.value)}
         />
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={saving || !!recording}
           onClick={() => void save(() => window.desktop.shortcuts.reset())}
@@ -144,22 +150,18 @@ export default function ShortcutSettings() {
           Reset all shortcuts
         </Button>
       </div>
-      <p className="shortcut-help">
+      <p className={styles.help}>
         Click a binding to record a key combination. Escape cancels. Editing and system shortcuts are reserved.
       </p>
-      {error ? (
-        <p role="alert" className="shortcut-error">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert tone="danger" title={error} className={styles.error} /> : null}
       {ids.map((id) => (
-        <div key={id} className="shortcut-row" role="group" aria-label={COMMANDS[id].label}>
-          <div>
+        <div key={id} className={styles.row} role="group" aria-label={COMMANDS[id].label}>
+          <div className={styles.text}>
             <h3>{COMMANDS[id].label}</h3>
             <p>{COMMANDS[id].group}</p>
           </div>
           {recording === id ? (
-            <div className="shortcut-edit">
+            <div className={styles.edit}>
               <span role="status">{candidate ? bindingLabel(candidate, mac) : "Press a key combination…"}</span>
               <Button
                 size="sm"
@@ -173,9 +175,9 @@ export default function ShortcutSettings() {
               </Button>
             </div>
           ) : (
-            <div className="shortcut-edit">
+            <div className={styles.edit}>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={!!recording || saving}
                 ref={(element) => {
@@ -184,7 +186,9 @@ export default function ShortcutSettings() {
                 aria-label={`Edit ${COMMANDS[id].label} shortcut`}
                 onClick={() => void edit(id)}
               >
-                <kbd>{bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Unassigned"}</kbd>
+                <ShortcutKbd size="sm">
+                  {bindingLabel(effectiveBinding(id, preferences?.shortcuts), mac) || "Unassigned"}
+                </ShortcutKbd>
               </Button>
               <Button
                 variant="ghost"

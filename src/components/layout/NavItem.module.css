@@ -1,0 +1,43 @@
+.item {
+  display: flex;
+  width: 100%;
+  min-height: 31px;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-2);
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: default;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.item svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  stroke-width: 1.75;
+}
+
+.item:hover,
+.item:active {
+  background: var(--surface-muted);
+}
+
+.item[data-active="true"] {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.item[data-active="true"] svg {
+  color: var(--foreground);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

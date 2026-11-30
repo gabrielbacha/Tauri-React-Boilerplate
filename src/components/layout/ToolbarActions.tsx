@@ -7,107 +7,107 @@ import ScrollText from "lucide-react/dist/esm/icons/scroll-text.mjs";
 import Upload from "lucide-react/dist/esm/icons/upload.mjs";
 
 import { useShortcutLabel } from "@/actions/workspace-actions";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Hint } from "@/components/ui/tooltip";
+import { Button } from "@/components/arc/button/button";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/common/Menu";
 import { COMMANDS, commandAvailable, type CommandId } from "@/shared/commands";
 import type { UpdateState } from "@/shared/desktop-api";
+
+import styles from "./ToolbarActions.module.css";
+
 interface Props {
   platform: string;
   pageTitle: string;
   leadingToggle: boolean;
+  detailsOpen: boolean;
   executeCommand: (id: CommandId) => void;
   packaged: boolean;
   pendingAction: string | null;
   updateState: UpdateState;
 }
+
 export default function ToolbarActions({
   platform,
   pageTitle,
   leadingToggle,
+  detailsOpen,
   executeCommand,
   packaged,
   pendingAction,
   updateState,
 }: Props) {
   const shortcutLabel = useShortcutLabel();
+  const shortcut = (id: CommandId) => shortcutLabel(id, platform === "macos");
+  const busy = pendingAction !== null;
   return (
-    <header id="app-toolbar" className="app-toolbar" data-platform={platform} data-leading-toggle={leadingToggle}>
-      <div className="no-drag flex min-w-0 items-center gap-2">
-        <span className="toolbar-title">{pageTitle}</span>
-      </div>
-
-      <div className="toolbar-drag-space drag-region" aria-hidden="true" />
-      <div className="no-drag ml-auto flex shrink-0 items-center gap-1">
+    <header
+      id="app-toolbar"
+      className={styles.toolbar}
+      data-leading-toggle={leadingToggle}
+      data-details-open={detailsOpen}
+    >
+      <span className={styles.title}>{pageTitle}</span>
+      <div className={styles.dragSpace} data-drag-region aria-hidden="true" />
+      <div className={styles.actions}>
         {commandAvailable("share", packaged) ? (
-          <Hint label="Share" shortcut={shortcutLabel("share", platform === "macos")} side="bottom">
-            <button type="button" className="shell-share-button no-drag" onClick={() => executeCommand("share")}>
-              <Upload aria-hidden="true" />
-              <span>Share</span>
-            </button>
+          <Hint label="Share" shortcut={shortcut("share")} side="bottom">
+            <Button type="button" variant="ghost" size="sm" onClick={() => executeCommand("share")}>
+              <Upload aria-hidden="true" className={styles.shareIcon} />
+              Share
+            </Button>
           </Hint>
         ) : null}
-        <DropdownMenu>
+        <Menu>
           <Hint label="More actions" side="bottom">
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="shell-icon-button"
-                aria-label="More actions"
-                data-id="toolbar-more-button"
-              >
+            <MenuTrigger asChild>
+              <IconButton label="More actions">
                 <Ellipsis aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
+              </IconButton>
+            </MenuTrigger>
           </Hint>
-          <DropdownMenuContent align="end" className="w-56">
+          <MenuContent align="end">
             {(["commandPalette", "workspace", "settings", "toggleSidebar", "toggleDetails"] as const).map((id) => (
-              <DropdownMenuItem key={id} onSelect={() => executeCommand(id)}>
+              <MenuItem key={id} shortcut={shortcut(id)} onSelect={() => executeCommand(id)}>
                 {COMMANDS[id].label}
-                <span className="menu-shortcut">{shortcutLabel(id, platform === "macos")}</span>
-              </DropdownMenuItem>
+              </MenuItem>
             ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={
-                pendingAction !== null || updateState.status === "checking" || updateState.status === "downloading"
-              }
+            <MenuSeparator />
+            <MenuItem
+              icon={<RefreshCw />}
+              shortcut={shortcut("checkUpdates")}
+              disabled={busy || updateState.status === "checking" || updateState.status === "downloading"}
               onSelect={() => executeCommand("checkUpdates")}
             >
-              <RefreshCw />
               {pendingAction === "checkUpdates" ? "Checking…" : COMMANDS.checkUpdates.label}
-              <span className="menu-shortcut">{shortcutLabel("checkUpdates", platform === "macos")}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={pendingAction !== null} onSelect={() => executeCommand("copyDiagnostics")}>
-              <Clipboard />
+            </MenuItem>
+            <MenuItem
+              icon={<Clipboard />}
+              shortcut={shortcut("copyDiagnostics")}
+              disabled={busy}
+              onSelect={() => executeCommand("copyDiagnostics")}
+            >
               {COMMANDS.copyDiagnostics.label}
-              <span className="menu-shortcut">{shortcutLabel("copyDiagnostics", platform === "macos")}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={pendingAction !== null} onSelect={() => executeCommand("openLogs")}>
-              <ScrollText />
+            </MenuItem>
+            <MenuItem
+              icon={<ScrollText />}
+              shortcut={shortcut("openLogs")}
+              disabled={busy}
+              onSelect={() => executeCommand("openLogs")}
+            >
               {COMMANDS.openLogs.label}
-              <span className="menu-shortcut">{shortcutLabel("openLogs", platform === "macos")}</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            </MenuItem>
+            <MenuSeparator />
             {commandAvailable("reload", packaged) ? (
-              <DropdownMenuItem onSelect={() => executeCommand("reload")}>
-                <RotateCw />
+              <MenuItem icon={<RotateCw />} shortcut={shortcut("reload")} onSelect={() => executeCommand("reload")}>
                 {COMMANDS.reload.label}
-                <span className="menu-shortcut">{shortcutLabel("reload", platform === "macos")}</span>
-              </DropdownMenuItem>
+              </MenuItem>
             ) : null}
-            <DropdownMenuItem onSelect={() => executeCommand("about")}>
-              <Info />
+            <MenuItem icon={<Info />} shortcut={shortcut("about")} onSelect={() => executeCommand("about")}>
               {COMMANDS.about.label}
-              <span className="menu-shortcut">{shortcutLabel("about", platform === "macos")}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </MenuItem>
+          </MenuContent>
+        </Menu>
       </div>
     </header>
   );

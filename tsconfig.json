@@ -17,5 +17,5 @@
     "types": ["node", "vite/client"],
     "noEmit": true
   },
-  "include": ["src/**/*", "vite.config.ts", "vitest.config.ts", "package.json", "tests/**/*.ts"]
+  "include": ["src/**/*", "vite.config.ts", "vitest.config.ts", "vitest.setup.ts", "package.json", "tests/**/*.ts"]
 }

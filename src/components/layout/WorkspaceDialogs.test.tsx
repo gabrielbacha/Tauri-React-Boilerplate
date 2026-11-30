@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { DesktopApi } from "@/shared/desktop-api";
 
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
-import { TooltipProvider } from "../ui/tooltip";
 import WorkspaceDialogs from "./WorkspaceDialogs";
 
 afterEach(cleanup);
@@ -34,11 +33,7 @@ function Harness() {
 it("keeps reload open after failure or a duplicate and closes after successful retry", async () => {
   const reload = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("Reload failed"));
   window.desktop = { diagnostics: { reload } } as unknown as DesktopApi;
-  render(
-    <TooltipProvider>
-      <Harness />
-    </TooltipProvider>,
-  );
+  render(<Harness />);
   fireEvent.click(screen.getByRole("button", { name: "Reload" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy());
   expect(screen.getByRole("alertdialog")).toBeTruthy();

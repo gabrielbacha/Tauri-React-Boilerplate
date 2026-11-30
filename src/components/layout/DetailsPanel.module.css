@@ -1,0 +1,121 @@
+.backdrop {
+  display: none;
+}
+
+.panel {
+  position: relative;
+  z-index: 35;
+  width: calc(var(--details-width) * var(--details-progress, 0));
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: var(--background);
+  box-shadow: inset 1px 0 var(--border);
+}
+
+.inner {
+  width: var(--details-width);
+  height: 100%;
+  opacity: var(--details-progress, 0);
+}
+
+.header {
+  display: flex;
+  width: var(--details-width);
+  height: var(--toolbar-height);
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding: 0 calc(22px + var(--control-height-md) + var(--caption-controls-width)) 0 20px;
+}
+
+.header h2 {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.scroll {
+  width: var(--details-width);
+  height: calc(100% - var(--toolbar-height));
+  overflow-y: auto;
+  padding: var(--space-2) 20px 28px;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-2);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.section h3 {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.row {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.row > :last-child {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: right;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  display: block;
+  overflow: hidden;
+  padding: 5px 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--details-width);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-floating);
+    opacity: var(--details-progress, 0);
+    transform: translateX(calc(8px * (1 - var(--details-progress, 0))));
+  }
+
+  .panel[data-open="false"] {
+    pointer-events: none;
+  }
+
+  .panel [data-resize-handle] {
+    display: none;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: oklch(0% 0 0 / 0.18);
+  }
+
+  .backdrop[data-open="false"] {
+    pointer-events: none;
+  }
+}

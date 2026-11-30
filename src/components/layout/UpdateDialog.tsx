@@ -1,14 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Button } from "@/components/arc/button/button";
+import { Dialog, DialogContent } from "@/components/arc/dialog/dialog";
+import { DialogActions } from "@/components/common/DialogActions";
 import { useDesktop } from "@/context/DesktopContext";
 import { notify } from "@/utils/notify";
 
@@ -21,17 +15,18 @@ export default function UpdateDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !restarting && setDismissedVersion(version)}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Update ready</DialogTitle>
-          <DialogDescription>Version {version} has been downloaded and can be installed now.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" disabled={restarting} onClick={() => setDismissedVersion(version)}>
+      <DialogContent
+        title="Update ready"
+        description={`Version ${version} has been downloaded and can be installed now.`}
+        onEscapeKeyDown={(event) => restarting && event.preventDefault()}
+        onPointerDownOutside={(event) => restarting && event.preventDefault()}
+      >
+        <DialogActions>
+          <Button variant="secondary" disabled={restarting} onClick={() => setDismissedVersion(version)}>
             Later
           </Button>
           <Button
-            disabled={restarting}
+            loading={restarting}
             onClick={() => {
               setRestarting(true);
               void window.desktop.updates
@@ -43,7 +38,7 @@ export default function UpdateDialog() {
           >
             {restarting ? "Restarting…" : "Restart to update"}
           </Button>
-        </DialogFooter>
+        </DialogActions>
       </DialogContent>
     </Dialog>
   );

@@ -1,0 +1,28 @@
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--foreground);
+  animation: pulse 1.2s var(--ease-in-out) infinite alternate;
+}
+
+.error {
+  margin-top: var(--space-4);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}

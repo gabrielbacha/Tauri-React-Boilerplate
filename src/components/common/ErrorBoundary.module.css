@@ -1,0 +1,58 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--surface-muted);
+}
+
+.card {
+  display: grid;
+  width: 100%;
+  max-width: 28rem;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  padding: var(--space-10);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+}
+
+.card h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-display);
+}
+
+.eyebrow {
+  color: var(--warning);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.text {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.detail {
+  max-height: 7rem;
+  margin: 0;
+  overflow: auto;
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+  background: var(--surface-muted);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}

@@ -1,10 +1,14 @@
 import type { ReactElement } from "react";
 
+import { Button } from "@/components/arc/button/button";
+import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import DemoPanel from "@/components/dashboard/DemoPanel";
 import { TaskRow } from "@/components/dashboard/TaskRow";
-import { Button } from "@/components/ui/button";
 import type { BackgroundTask } from "@/shared/desktop-api";
 import { isCompletedTask } from "@/shared/tasks";
+
+import styles from "./TaskPanel.module.css";
+import dashboard from "@/components/dashboard/Dashboard.module.css";
 
 export default function TaskPanel({
   tasks,
@@ -21,32 +25,35 @@ export default function TaskPanel({
       description="Calculate a SHA-256 digest locally. Files stay on your device."
       wide
     >
-      <div className="demo-actions">
+      <div className={dashboard.actions}>
         <Button size="sm" disabled={pending} onClick={() => void run(() => window.desktop.tasks.startFileHash())}>
           Choose file to hash
         </Button>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={pending || !tasks.some(isCompletedTask)}
           onClick={() => void run(() => window.desktop.tasks.clearCompleted())}
         >
           Clear completed
         </Button>
-        <span className="demo-note">
+        <span className={dashboard.note}>
           {tasks.length} retained · {tasks.filter((task) => task.canCancel).length} active
         </span>
       </div>
       {tasks.length ? (
-        <div className="task-feed" aria-label="File task activity">
+        <div className={styles.feed} aria-label="File task activity">
           {tasks.map((task) => (
             <TaskRow key={task.id} task={task} />
           ))}
         </div>
       ) : (
-        <p className="demo-empty">Choose a file to see progress, cancellation, and digest comparison here.</p>
+        <EmptyState
+          title="No file tasks yet"
+          description="Choose a file to see progress, cancellation, and digest comparison here."
+        />
       )}
-      <p className="demo-note">
+      <p className={dashboard.note}>
         Jobs and recent results survive app restarts. Interrupted safe jobs restart from the beginning. With permission,
         completed tasks notify you while this window is unfocused.
       </p>

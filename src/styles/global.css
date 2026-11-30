@@ -1,13 +1,6 @@
 /* Arc's foundation is the lowest layer, so it never overrides the app's own styles. Its keyboard focus
-   outline is !important and therefore applies everywhere. */
+   outline is !important and therefore applies everywhere. Component styles live in CSS modules. */
 @layer arc;
-@import "tailwindcss";
 @import "../components/arc/foundation.css" layer(arc);
 @import "./arc-overrides.css";
-@import "./tokens.css";
-@import "./shell.css";
-@import "./activity.css";
-@import "./settings.css";
-@import "./controls.css";
-
-@import "./dashboard.css";
+@import "./app.css";

@@ -1,0 +1,42 @@
+.region {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: var(--safe-header-left);
+  height: var(--toolbar-height);
+}
+
+/* Native-style caption buttons: flat, full height, and red behind Close, as Windows draws them. */
+.controls {
+  position: fixed;
+  top: 0;
+  right: 0;
+  display: flex;
+  width: var(--caption-controls-width);
+  height: var(--toolbar-height);
+}
+
+.button {
+  display: grid;
+  width: 48px;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: default;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.button:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.button[data-danger="true"]:hover {
+  background: oklch(58% 0.21 27);
+  color: white;
+}

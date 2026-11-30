@@ -6,7 +6,6 @@ import type { BackgroundTask } from "@/shared/desktop-api";
 
 import { TaskRow } from "../components/dashboard/TaskRow";
 // @vitest-environment jsdom
-import { TooltipProvider } from "../components/ui/tooltip";
 
 afterEach(cleanup);
 
@@ -48,5 +47,5 @@ describe("task state rendering", () => {
 });
 
 function render(ui: ReactElement) {
-  return renderUi(ui, { wrapper: TooltipProvider });
+  return renderUi(ui);
 }

@@ -3,11 +3,15 @@ import CheckCircle2 from "lucide-react/dist/esm/icons/check-circle-2.mjs";
 import Workflow from "lucide-react/dist/esm/icons/workflow.mjs";
 import { useState, type ReactElement } from "react";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Hint } from "@/components/ui/tooltip";
+import { Button } from "@/components/arc/button/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/arc/popover/popover";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
 import { useDesktop, useTasks } from "@/context/DesktopContext";
 import { isActiveTask } from "@/shared/tasks";
 import { notify } from "@/utils/notify";
+
+import styles from "./ActivityPopover.module.css";
 
 export default function ActivityPopover(): ReactElement {
   const { permissions, updateState } = useDesktop();
@@ -38,60 +42,62 @@ export default function ActivityPopover(): ReactElement {
 
   return (
     <Popover>
-      <Hint label="Notifications" side="bottom">
+      <Hint label="Activity" side="bottom">
         <PopoverTrigger asChild>
-          <button type="button" className="shell-icon-button" aria-label="Activity">
+          <IconButton label="Activity">
             <Bell aria-hidden="true" />
-            {hasAttention ? <span className="notification-dot" /> : null}
-          </button>
+            {hasAttention ? <span className={styles.dot} /> : null}
+          </IconButton>
         </PopoverTrigger>
       </Hint>
-      <PopoverContent align="end" side="bottom" className="activity-popover">
-        <div className="px-1 pb-2">
-          <h2 className="text-sm font-semibold">Activity</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Background work and updates</p>
+      <PopoverContent align="end" side="bottom" className={styles.popover}>
+        <div className={styles.heading}>
+          <h2>Activity</h2>
+          <p>Background tasks and updates</p>
         </div>
-        <div className="activity-list">
+        <ul className={styles.list}>
           {activeTasks.length ? (
             activeTasks.slice(0, 3).map((task) => (
-              <div key={task.id} className="activity-item">
+              <li key={task.id} className={styles.item}>
                 <Workflow aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium">{task.title.replace(/^Hash /, "")}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                <div className={styles.text}>
+                  <p className={styles.title}>{task.title.replace(/^Hash /, "")}</p>
+                  <p>
                     {Math.round(task.progress * 100)}% · {task.message}
                   </p>
                 </div>
-              </div>
+              </li>
             ))
           ) : (
-            <div className="activity-item">
+            <li className={styles.item}>
               <CheckCircle2 aria-hidden="true" />
-              <div>
-                <p className="text-xs font-medium">No active work</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">Background tasks will appear here.</p>
+              <div className={styles.text}>
+                <p className={styles.title}>No active work</p>
+                <p>Background tasks will appear here.</p>
               </div>
-            </div>
+            </li>
           )}
           {updateState.status === "ready" ? (
-            <div className="activity-item">
-              <span className="activity-indicator" />
-              <div>
-                <p className="text-xs font-medium">Update ready</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">Version {updateState.version} can be installed.</p>
+            <li className={styles.item}>
+              <span className={styles.indicator} aria-hidden="true" />
+              <div className={styles.text}>
+                <p className={styles.title}>Update ready</p>
+                <p>Version {updateState.version} can be installed.</p>
               </div>
-            </div>
+            </li>
           ) : null}
-        </div>
+        </ul>
         {notificationPermission?.decision === "prompt" || notificationPermission?.decision === "denied" ? (
-          <button
+          <Button
             type="button"
-            className="activity-action"
-            disabled={requestingNotifications}
+            variant="ghost"
+            size="sm"
+            className={styles.action}
+            loading={requestingNotifications}
             onClick={() => void enableNotifications()}
           >
-            {requestingNotifications ? "Requesting…" : "Enable desktop notifications"}
-          </button>
+            Enable desktop notifications
+          </Button>
         ) : null}
       </PopoverContent>
     </Popover>

@@ -1,0 +1,56 @@
+.toolbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  height: var(--toolbar-height);
+  flex: 0 0 var(--toolbar-height);
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  /* The left edge clears the persistent sidebar toggle while the sidebar is closed. */
+  padding: 0 calc(22px + var(--control-height-md) + var(--caption-controls-width)) 0
+    max(
+      20px,
+      calc(
+        var(--safe-header-left) + var(--control-height-md) + var(--space-3) - var(--sidebar-width) *
+          var(--sidebar-progress, 1)
+      )
+    );
+}
+
+.toolbar[data-details-open="true"] {
+  padding-right: 18px;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dragSpace {
+  min-width: var(--space-3);
+  height: 100%;
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.shareIcon {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 959px) {
+  .toolbar {
+    padding-left: calc(var(--safe-header-left) + var(--control-height-md) + var(--space-3));
+  }
+}

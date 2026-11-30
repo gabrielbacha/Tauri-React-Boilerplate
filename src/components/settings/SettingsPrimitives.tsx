@@ -2,6 +2,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import type { SettingId } from "@/settings/settings-navigation";
 
+import styles from "./Settings.module.css";
+
 export function SettingsSection({
   title,
   action,
@@ -12,10 +14,10 @@ export function SettingsSection({
   children: ReactNode;
 }): ReactElement {
   return (
-    <section className="settings-section">
-      <h2 className="sr-only">{title}</h2>
-      {action ? <div className="settings-section-heading settings-section-actions">{action}</div> : null}
-      <div className="settings-rows">{children}</div>
+    <section className={styles.section}>
+      <h2 className="visually-hidden">{title}</h2>
+      {action ? <div className={styles.sectionActions}>{action}</div> : null}
+      <div className={styles.rows}>{children}</div>
     </section>
   );
 }
@@ -32,12 +34,12 @@ export function SettingRow({
   children: ReactNode;
 }): ReactElement {
   return (
-    <div id={`setting-${settingId}`} tabIndex={-1} className="setting-row">
-      <div>
+    <div id={`setting-${settingId}`} tabIndex={-1} className={styles.row}>
+      <div className={styles.rowText}>
         <h3>{title}</h3>
         <p>{description}</p>
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className={styles.control}>{children}</div>
     </div>
   );
 }

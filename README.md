@@ -1,6 +1,6 @@
 # Tauri App Starter
 
-A production foundation for desktop applications with Tauri 2, a typed Rust backend, React, TypeScript, Tailwind CSS, and TanStack Router, with a small binary and deny-by-default capabilities.
+A production foundation for desktop applications with Tauri 2, a typed Rust backend, React, TypeScript, Arc UI components, and TanStack Router, with a small binary and deny-by-default capabilities.
 
 ## Start here
 
@@ -45,7 +45,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 - `src-tauri/src/ipc.rs` lists every command and event. tauri-specta exports them to `src/shared/bindings.ts`; the compiler and `pnpm run bindings:check` keep both sides in step.
 - `src/platform/desktop.ts` adapts the bindings to one `window.desktop` API, so interface code never calls `invoke` directly.
 - `src/shared/` holds types from the bindings and pure helpers. `src/` otherwise is an ordinary React application.
-- Interface components come from the free items of [Arc UI](https://uiarc.dev), copied into `src/components/arc/` by `pnpm run ui:add` (MIT, notice in that folder). Desktop sizes and fonts are token overrides in `src/styles/arc-overrides.css`; edits to copied files are patches in `scripts/arc-patches.mjs`, which `ui:add` re-applies after every install and `pnpm test` checks. Arc Pro items are licensed per seat and must not be committed to this template. The move from the earlier Tailwind components is tracked in [`docs/development/ARC-UI-REBUILD.md`](docs/development/ARC-UI-REBUILD.md).
+- Interface components come from the free items of [Arc UI](https://uiarc.dev), copied into `src/components/arc/` by `pnpm run ui:add` (MIT, notice in that folder). Desktop sizes and fonts are token overrides in `src/styles/arc-overrides.css`; edits to copied files are patches in `scripts/arc-patches.mjs`, which `ui:add` re-applies after every install and `pnpm test` checks. Arc Pro items are licensed per seat and must not be committed to this template. App components in `src/components/common/` and `layout/` compose Arc items; each component styles itself with a CSS module next to it that uses Arc's tokens, and `src/styles/app.css` holds the app's layout tokens. There is no Tailwind. Window dragging follows `data-drag-region` and `data-no-drag`. The rebuild is recorded in [`docs/development/ARC-UI-REBUILD.md`](docs/development/ARC-UI-REBUILD.md).
 
 `src-tauri/src/commands_registry.rs` owns the command catalogue and tauri-specta exports it as `COMMAND_REGISTRY`, so the macOS menu, toolbar, command palette, and shortcut settings agree. On Windows and Linux the windows are frameless: the in-window app menu and a keyboard handler replace the native menu.
 

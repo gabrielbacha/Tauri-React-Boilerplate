@@ -5,25 +5,24 @@ import { KNOWN_DESTINATIONS } from "@/shared/known-destinations";
 import { notify } from "@/utils/notify";
 
 import { useShortcutLabel } from "../actions/workspace-actions";
+import { Alert } from "../components/arc/alert/alert";
+import { Button } from "../components/arc/button/button";
+import { Input } from "../components/arc/input/input";
+import { Textarea } from "../components/arc/textarea/textarea";
+import { ConfirmDialog } from "../components/common/ConfirmDialog";
+import { Hint } from "../components/common/Hint";
+import { SelectMenu } from "../components/common/SelectMenu";
 import DemoPanel from "../components/dashboard/DemoPanel";
 import TaskPanel from "../components/dashboard/TaskPanel";
 import SettingsControls from "../components/layout/SettingsControls";
-import { Button } from "../components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "../components/ui/dialog";
-import { SelectMenu } from "../components/ui/select-menu";
-import { Hint } from "../components/ui/tooltip";
 import { useCommands } from "../context/CommandsContext";
 import { useTasks, useDesktop } from "../context/DesktopContext";
 import { useScratchpad } from "../context/ScratchpadContext";
 import { useAsyncAction } from "../hooks/useAsyncAction";
 import { textWithinLimits } from "../shared/text-policy";
+
+import dashboard from "../components/dashboard/Dashboard.module.css";
+import styles from "./HomePage.module.css";
 
 export default function HomePage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -80,33 +79,29 @@ export default function HomePage() {
       shortcut={shortcutLabel(id, window.desktop.window.platform === "macos")}
       side="top"
     >
-      <Button size="sm" variant="outline" onClick={() => command(id)}>
+      <Button size="sm" variant="secondary" onClick={() => command(id)}>
         {COMMANDS[id].label}
       </Button>
     </Hint>
   );
   return (
-    <div className="demo-dashboard">
-      <header className="demo-heading">
+    <div className={styles.page}>
+      <header className={styles.heading}>
         <div>
-          <p className="demo-eyebrow">
+          <p className={styles.eyebrow}>
             {appInfo?.name ?? "Tauri app"} · {appInfo?.version}
           </p>
           <h1>Everything, in one workspace.</h1>
           <p>Try the app’s built-in tools. These controls use real files, preferences, and device permissions.</p>
         </div>
-        <Button variant="outline" onClick={() => command("commandPalette")}>
+        <Button variant="secondary" onClick={() => command("commandPalette")}>
           Search commands…
         </Button>
       </header>
-      {error ? (
-        <p role="alert" className="demo-error">
-          {error.message}
-        </p>
-      ) : null}
-      <div className="demo-grid">
+      {error ? <Alert tone="danger" title={error.message} className={styles.error} /> : null}
+      <div className={styles.grid}>
         <DemoPanel title="Saved documents" description="Write a note, import text, or export a file.">
-          <div className="demo-actions">
+          <div className={dashboard.actions}>
             <SelectMenu
               data-id="saved-documents-select"
               label="Saved documents"
@@ -121,42 +116,38 @@ export default function HomePage() {
                 ...documents.map((item) => ({ value: item.id, label: item.title })),
               ]}
             />
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => void selectDocument(null)}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void selectDocument(null)}>
               New
             </Button>
-            <Button size="sm" variant="outline" disabled={busy || !document} onClick={() => setDeleteOpen(true)}>
+            <Button size="sm" variant="secondary" disabled={busy || !document} onClick={() => setDeleteOpen(true)}>
               Delete
             </Button>
           </div>
           {hasMore && (
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => void loadMore()}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void loadMore()}>
               Load more documents
             </Button>
           )}
-          <div className="demo-document-editor">
-            <div className="demo-document-title-field">
-              <label className="demo-note" htmlFor="document-title">
-                Document title
-              </label>
-              <input
-                id="document-title"
-                className="demo-document-title w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                aria-label="Document title"
-                value={title}
-                disabled={busy}
-                onChange={(event) => {
-                  if (textWithinLimits(event.target.value, true)) setTitle(event.target.value);
-                  else notify.error("Title is over the 255-character limit.");
-                }}
-              />
-            </div>
-            <textarea
+          <div className={styles.editor}>
+            <Input
+              id="document-title"
+              label="Document title"
+              aria-label="Document title"
+              value={title}
               disabled={busy}
-              className="demo-scratchpad"
-              value={draft}
-              rows={6}
+              onChange={(event) => {
+                if (textWithinLimits(event.target.value, true)) setTitle(event.target.value);
+                else notify.error("Title is over the 255-character limit.");
+              }}
+            />
+            <Textarea
+              label="Draft"
               aria-label="Scratchpad draft"
               aria-describedby="draft-storage-hint"
+              disabled={busy}
+              className={styles.draft}
+              value={draft}
+              rows={6}
               placeholder="Write a document"
               onChange={(event) => {
                 if (textWithinLimits(event.target.value)) setDraft(event.target.value);
@@ -165,48 +156,41 @@ export default function HomePage() {
             />
           </div>
           {listError && (
-            <div role="alert">
-              <p>{listError}</p>
-              <Button disabled={busy} onClick={() => void refreshDocuments()}>
+            <Alert tone="warning" title={listError} className={styles.alert}>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void refreshDocuments()}>
                 Retry list
               </Button>
-            </div>
+            </Alert>
           )}
           {conflict && (
-            <div role="alert">
-              This document changed or was deleted in another window. Your edits are kept.
-              <Button disabled={busy} onClick={() => void reloadSaved()}>
-                Reload saved version
-              </Button>
-              <Button disabled={busy} onClick={() => void saveAsNew()}>
-                Save as a new document
-              </Button>
-            </div>
+            <Alert
+              tone="warning"
+              title="This document changed or was deleted in another window. Your edits are kept."
+              className={styles.alert}
+            >
+              <span className={dashboard.actions}>
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void reloadSaved()}>
+                  Reload saved version
+                </Button>
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void saveAsNew()}>
+                  Save as a new document
+                </Button>
+              </span>
+            </Alert>
           )}
-          <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Delete saved document?</DialogTitle>
-                <DialogDescription>
-                  This removes the saved document from all windows. Unsaved edits in this window will also be discarded.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setDeleteOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="destructive"
-                  onClick={() => {
-                    void deleteDocument().then(() => setDeleteOpen(false));
-                  }}
-                >
-                  Delete document
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <div className="demo-actions">
+          <ConfirmDialog
+            data-id="delete-document-dialog"
+            open={deleteOpen}
+            title="Delete saved document?"
+            description="This removes the saved document from all windows. Unsaved edits in this window will also be discarded."
+            confirmLabel="Delete document"
+            destructive
+            onCancel={() => setDeleteOpen(false)}
+            onConfirm={() => {
+              void deleteDocument().then(() => setDeleteOpen(false));
+            }}
+          />
+          <div className={dashboard.actions}>
             <Button
               size="sm"
               disabled={busy || (!dirty && Boolean(document))}
@@ -216,28 +200,28 @@ export default function HomePage() {
             >
               Save document
             </Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => void importText()}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void importText()}>
               Import text…
             </Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => void exportText()}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void exportText()}>
               Export text…
             </Button>
           </div>
           {dirty && (
-            <Button variant="outline" size="sm" disabled={busy} onClick={discardDraft}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={discardDraft}>
               Discard edits
             </Button>
           )}
-          <p className="demo-note" role="status">
+          <p className={dashboard.note} role="status">
             {statusLabel}
           </p>
-          <p id="draft-storage-hint" className="demo-note">
+          <p id="draft-storage-hint" className={dashboard.note}>
             Save keeps this document on this device across restarts. Export writes a separate file.
           </p>
         </DemoPanel>
         <DemoPanel title="Appearance & workspace" description="Changes apply immediately and preferences persist.">
           <SettingsControls section="appearance" embedded />
-          <div className="demo-actions">
+          <div className={dashboard.actions}>
             {(["toggleSidebar", "toggleDetails", "shortcuts"] as const).map(commandButton)}
           </div>
         </DemoPanel>
@@ -249,12 +233,12 @@ export default function HomePage() {
           title="Sharing & app information"
           description="Preview your draft and completed hashes before copying a summary."
         >
-          <div className="demo-actions">
+          <div className={dashboard.actions}>
             {commandButton("share")}
             {commandButton("about")}
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={pending}
               onClick={() =>
                 void run(async () => {
@@ -266,8 +250,8 @@ export default function HomePage() {
               Copy workspace summary
             </Button>
           </div>
-          <h3 className="demo-subheading">Project links</h3>
-          <div className="demo-actions">
+          <h3 className={dashboard.subheading}>Project links</h3>
+          <div className={dashboard.actions}>
             {KNOWN_DESTINATIONS.map((id) => (
               <Button
                 key={id}
@@ -280,11 +264,11 @@ export default function HomePage() {
               </Button>
             ))}
           </div>
-          <p className="demo-note">Links open configured HTTPS destinations in your browser.</p>
+          <p className={dashboard.note}>Links open configured HTTPS destinations in your browser.</p>
         </DemoPanel>
         <DemoPanel title="Software updates" description="Check for a release and follow its download status.">
           <SettingsControls section="updates" embedded />
-          <p className="demo-note">Updates require a packaged application with a configured release feed.</p>
+          <p className={dashboard.note}>Updates require a packaged application with a configured release feed.</p>
         </DemoPanel>
         <DemoPanel
           title="Diagnostics & recovery"
@@ -297,14 +281,18 @@ export default function HomePage() {
           description="Window controls, native menus, file dialogs, and deep links."
           wide
         >
-          <div className="demo-actions">
-            <Button size="sm" variant="outline" onClick={() => void run(() => window.desktop.window.minimize())}>
+          <div className={dashboard.actions}>
+            <Button size="sm" variant="secondary" onClick={() => void run(() => window.desktop.window.minimize())}>
               Minimize window
             </Button>
-            <Button size="sm" variant="outline" onClick={() => void run(() => window.desktop.window.toggleMaximize())}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void run(() => window.desktop.window.toggleMaximize())}
+            >
               Toggle maximize
             </Button>
-            <Button size="sm" variant="outline" onClick={() => void run(() => window.desktop.window.close())}>
+            <Button size="sm" variant="secondary" onClick={() => void run(() => window.desktop.window.close())}>
               Close window
             </Button>
             <Button size="sm" variant="ghost" onClick={() => void run(() => window.desktop.window.quit())}>
@@ -312,19 +300,19 @@ export default function HomePage() {
             </Button>
             {commandButton("settings")}
           </div>
-          <p className="demo-note">
+          <p className={dashboard.note}>
             Quit and recovery actions protect unsaved work. Use the native application menus for the same commands and
             your customized shortcuts.
           </p>
-          <h3 className="demo-subheading">Deep-link examples</h3>
-          <code className="demo-link">{appInfo?.protocol}://open/home</code>
-          <code className="demo-link">{appInfo?.protocol}://open/settings</code>
+          <h3 className={dashboard.subheading}>Deep-link examples</h3>
+          <code className={dashboard.link}>{appInfo?.protocol}://open/home</code>
+          <code className={dashboard.link}>{appInfo?.protocol}://open/settings</code>
           {tasks[0] ? (
-            <code className="demo-link">
+            <code className={dashboard.link}>
               {appInfo?.protocol}://open/tasks/{tasks[0].id}
             </code>
           ) : null}
-          <p className="demo-note">
+          <p className={dashboard.note}>
             Open these from outside the app after protocol registration. Task links work only while that task is
             retained.
           </p>

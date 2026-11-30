@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // @vitest-environment jsdom
-import { TooltipProvider } from "../ui/tooltip";
 import QuitDialog from "./QuitDialog";
 
 afterEach(cleanup);
@@ -27,5 +26,5 @@ describe("interruption dialog", () => {
 });
 
 function render(ui: ReactElement) {
-  return renderUi(ui, { wrapper: TooltipProvider });
+  return renderUi(ui);
 }

@@ -12,7 +12,6 @@ import { Notifications } from "./components/common/Notifications";
 import InterfacePreferences from "./components/layout/InterfacePreferences";
 import QuitDialog from "./components/layout/QuitDialog";
 import UpdateDialog from "./components/layout/UpdateDialog";
-import { TooltipProvider } from "./components/ui/tooltip";
 import { DesktopProvider } from "./context/DesktopContext";
 import { DirtyStateProvider } from "./context/DirtyStateContext";
 import { ScratchpadProvider } from "./context/ScratchpadContext";
@@ -37,31 +36,29 @@ function App() {
   };
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <DirtyStateProvider>
-        <DesktopProvider>
-          <InterfacePreferences>
-            <Notifications>
-              {SHOWCASE_ENABLED ? (
-                <ScratchpadProvider>
-                  <RouterProvider router={router} />
-                </ScratchpadProvider>
-              ) : (
+    <DirtyStateProvider>
+      <DesktopProvider>
+        <InterfacePreferences>
+          <Notifications>
+            {SHOWCASE_ENABLED ? (
+              <ScratchpadProvider>
                 <RouterProvider router={router} />
-              )}
-              <QuitDialog request={interruption} onResolve={resolveInterruption} />
-              <UpdateDialog />
-              <ExternalLinkGuard />
-              {DebugPanel ? (
-                <Suspense fallback={null}>
-                  <DebugPanel />
-                </Suspense>
-              ) : null}
-            </Notifications>
-          </InterfacePreferences>
-        </DesktopProvider>
-      </DirtyStateProvider>
-    </TooltipProvider>
+              </ScratchpadProvider>
+            ) : (
+              <RouterProvider router={router} />
+            )}
+            <QuitDialog request={interruption} onResolve={resolveInterruption} />
+            <UpdateDialog />
+            <ExternalLinkGuard />
+            {DebugPanel ? (
+              <Suspense fallback={null}>
+                <DebugPanel />
+              </Suspense>
+            ) : null}
+          </Notifications>
+        </InterfacePreferences>
+      </DesktopProvider>
+    </DirtyStateProvider>
   );
 }
 

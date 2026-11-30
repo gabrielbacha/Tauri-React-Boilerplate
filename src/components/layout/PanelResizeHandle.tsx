@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 
+import styles from "./PanelResizeHandle.module.css";
+
 interface Props {
   id: string;
   label: string;
@@ -49,7 +51,9 @@ export default function PanelResizeHandle(props: Props) {
       aria-valuemin={minimum}
       aria-valuemax={maximum}
       title="Drag to resize · Double-click to reset · Arrow keys to adjust"
-      className="panel-resize-handle no-drag"
+      className={styles.handle}
+      data-resize-handle
+      data-no-drag
       data-edge={edge}
       data-dragging={dragging}
       onDoubleClick={onReset}

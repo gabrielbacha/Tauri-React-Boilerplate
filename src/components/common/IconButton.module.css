@@ -1,0 +1,21 @@
+/* Element plus class outranks Arc's single-class size rules, whichever stylesheet loads first. */
+button.icon {
+  width: var(--control-height-md);
+  min-height: var(--control-height-md);
+  flex: 0 0 var(--control-height-md);
+  padding: 0;
+  border-radius: var(--radius-control);
+}
+
+button.icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+button.icon[aria-pressed="true"],
+button.icon[aria-expanded="true"],
+button.icon[data-state="open"] {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}

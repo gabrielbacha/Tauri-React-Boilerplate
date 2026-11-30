@@ -1,9 +1,9 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 /** Elements that move the window, and elements inside them that must stay clickable. */
-export const DRAG_SELECTOR = ".drag-region, .details-panel-header";
+export const DRAG_SELECTOR = "[data-drag-region]";
 export const NO_DRAG_SELECTOR =
-  ".no-drag, button, a, input, textarea, select, summary, [role='button'], [role='separator'], [contenteditable='true']";
+  "[data-no-drag], button, a, input, textarea, select, summary, [role='button'], [role='separator'], [contenteditable='true']";
 
 export function isDragTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
@@ -18,8 +18,8 @@ function onMouseDown(event: MouseEvent): void {
 }
 
 /**
- * Move the window from the title-bar regions the styles mark with `.drag-region`.
- * The CSS classes stay the single source of truth for what drags, on every platform.
+ * Move the window from the title-bar regions marked with `data-drag-region`; `data-no-drag` keeps a part of one clickable.
+ * The attributes stay the single source of truth for what drags, on every platform.
  */
 export function installWindowDrag(): () => void {
   document.addEventListener("mousedown", onMouseDown);

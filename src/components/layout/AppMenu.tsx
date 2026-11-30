@@ -14,20 +14,23 @@ import { notify } from "@/utils/notify";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../../actions/workspace-actions";
 import { useDesktop } from "../../context/DesktopContext";
+import { Hint } from "../common/Hint";
+import { IconButton } from "../common/IconButton";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Hint } from "../ui/tooltip";
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "../common/Menu";
+
+import styles from "./AppMenu.module.css";
 
 export default function AppMenu({
   actions,
@@ -40,6 +43,12 @@ export default function AppMenu({
 }): ReactElement {
   const shortcutLabel = useShortcutLabel();
   const { appInfo, preferences, updatePreferences } = useDesktop();
+  const name = appInfo?.name ?? PRODUCT_NAME;
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
   const setTheme = async (theme: ThemeMode): Promise<void> => {
     try {
       await updatePreferences({ theme });
@@ -49,96 +58,79 @@ export default function AppMenu({
   };
 
   return (
-    <div className="sidebar-footer">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button type="button" className="profile-row" aria-label="Open app menu">
-            <span className="profile-avatar">
-              {(appInfo?.name ?? PRODUCT_NAME)
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")}
+    <div className={styles.footer}>
+      <Menu>
+        <MenuTrigger asChild>
+          <button type="button" className={styles.profile} aria-label="Open app menu">
+            <span className={styles.avatar} aria-hidden="true">
+              {initials}
             </span>
-            <span className="min-w-0 flex-1 text-left">
-              <span className="block truncate text-[13px] font-medium">{appInfo?.name ?? PRODUCT_NAME}</span>
-            </span>
+            <span className={styles.name}>{name}</span>
           </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="profile-menu">
-          <DropdownMenuLabel className="profile-menu-heading">
-            <span className="profile-avatar">
-              {(appInfo?.name ?? PRODUCT_NAME)
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join("")}
+        </MenuTrigger>
+        <MenuContent side="top" align="start" className={styles.menu}>
+          <MenuLabel className={styles.heading}>
+            <span className={styles.avatar} aria-hidden="true">
+              {initials}
             </span>
             <span>
-              {appInfo?.name ?? PRODUCT_NAME}
+              {name}
               <small>{appInfo ? `Version ${appInfo.version}` : "Loading…"}</small>
             </span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void actions.settings.run()}>
-            <Settings2 />
+          </MenuLabel>
+          <MenuSeparator />
+          <MenuItem
+            icon={<Settings2 />}
+            shortcut={shortcutLabel("settings", window.desktop.window.platform === "macos")}
+            onSelect={() => void actions.settings.run()}
+          >
             Settings
-            <span className="menu-shortcut">
-              {shortcutLabel("settings", window.desktop.window.platform === "macos")}
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              {preferences?.theme === "dark" ? <Moon /> : <Sun />}
-              Appearance
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
+          </MenuItem>
+          <MenuSub>
+            <MenuSubTrigger icon={preferences?.theme === "dark" ? <Moon /> : <Sun />}>Appearance</MenuSubTrigger>
+            <MenuSubContent>
+              <MenuRadioGroup
                 value={preferences?.theme ?? "system"}
                 onValueChange={(value) => void setTheme(value as ThemeMode)}
               >
-                <DropdownMenuRadioItem value="light">
-                  <Sun className="mr-2 inline size-4" /> Light
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="dark">
-                  <Moon className="mr-2 inline size-4" /> Dark
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="system">
-                  <Monitor className="mr-2 inline size-4" /> System
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuItem onSelect={onAbout}>
-            <Info />
+                <MenuRadioItem value="light" icon={<Sun />}>
+                  Light
+                </MenuRadioItem>
+                <MenuRadioItem value="dark" icon={<Moon />}>
+                  Dark
+                </MenuRadioItem>
+                <MenuRadioItem value="system" icon={<Monitor />}>
+                  System
+                </MenuRadioItem>
+              </MenuRadioGroup>
+            </MenuSubContent>
+          </MenuSub>
+          <MenuItem icon={<Info />} onSelect={onAbout}>
             About
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void window.desktop.window.quit()}>
-            <LogOut />
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem icon={<LogOut />} onSelect={() => void window.desktop.window.quit()}>
             Quit
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DropdownMenu>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Menu>
         <Hint label="Help" side="top">
-          <DropdownMenuTrigger asChild>
-            <button type="button" className="shell-icon-button" aria-label="Help">
+          <MenuTrigger asChild>
+            <IconButton label="Help">
               <CircleHelp aria-hidden="true" />
-            </button>
-          </DropdownMenuTrigger>
+            </IconButton>
+          </MenuTrigger>
         </Hint>
-        <DropdownMenuContent side="top" align="end">
-          <DropdownMenuItem onSelect={onShortcuts}>
-            <Keyboard />
+        <MenuContent side="top" align="end">
+          <MenuItem icon={<Keyboard />} onSelect={onShortcuts}>
             Keyboard shortcuts
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onAbout}>
-            <Info />
+          </MenuItem>
+          <MenuItem icon={<Info />} onSelect={onAbout}>
             About
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
     </div>
   );
 }

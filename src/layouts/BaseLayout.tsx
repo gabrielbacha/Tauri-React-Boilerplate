@@ -5,6 +5,8 @@ import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
 import DetailsPanel from "@/components/layout/DetailsPanel";
 import DragWindowRegion from "@/components/layout/DragWindowRegion";
 import PanelResizeHandle from "@/components/layout/PanelResizeHandle";
@@ -12,7 +14,6 @@ import SettingsNavigation from "@/components/layout/SettingsNavigation";
 import Sidebar from "@/components/layout/Sidebar";
 import ToolbarActions from "@/components/layout/ToolbarActions";
 import WorkspaceDialogs from "@/components/layout/WorkspaceDialogs";
-import { Hint } from "@/components/ui/tooltip";
 import { CommandsContext } from "@/context/CommandsContext";
 import { useDesktop } from "@/context/DesktopContext";
 import { useCompactSidebar } from "@/hooks/useCompactSidebar";
@@ -25,6 +26,8 @@ import { useSidebarPreview } from "@/hooks/useSidebarPreview";
 import { useWorkspaceCommands } from "@/hooks/useWorkspaceCommands";
 import { CATEGORY_LABELS, validateSettingsSearch } from "@/settings/settings-navigation";
 import { APP_ROUTES, type AppRoutePath } from "@/shared/routes";
+
+import styles from "./BaseLayout.module.css";
 
 export default function BaseLayout({ children }: { children: ReactNode }) {
   const shortcutLabel = useShortcutLabel();
@@ -54,8 +57,8 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const detailsSize = usePanelWidth("details", 320, 280, 400 + (!collapsed && !narrow ? sidebarSize.width : 0));
   const [shareOpen, setShareOpen] = useState(false);
   const detailsOverlay = useMediaQuery("(max-width: 1099px)");
-  useOverlayFocus(narrow && !collapsed, "#app-sidebar", ".shell-sidebar-toggle");
-  useOverlayFocus(detailsOverlay && detailsOpen && !(narrow && !collapsed), "#app-details", ".details-trigger");
+  useOverlayFocus(narrow && !collapsed, "#app-sidebar", "#sidebar-toggle");
+  useOverlayFocus(detailsOverlay && detailsOpen && !(narrow && !collapsed), "#app-details", "#details-trigger");
   const [aboutOpen, setAboutOpen] = useState(false);
   const [reloadOpen, setReloadOpen] = useState(false);
   const platform = window.desktop.window.platform === "macos" ? "macos" : "other";
@@ -123,11 +126,10 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     : APP_ROUTES.home.label;
   const sidebarToggle = (
     <Hint label={toggleLabel} shortcut={shortcutLabel("toggleSidebar", platform === "macos")} side="bottom">
-      <button
-        type="button"
-        className="shell-sidebar-toggle shell-icon-button no-drag"
+      <IconButton
+        id="sidebar-toggle"
         ref={toggleRef}
-        aria-label={toggleLabel}
+        label={toggleLabel}
         aria-expanded={!collapsed || preview.open}
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") preview.enter();
@@ -141,14 +143,15 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         }}
       >
         <PanelLeft aria-hidden="true" />
-      </button>
+      </IconButton>
     </Hint>
   );
   return (
     <>
       <motion.div
         id="app-shell"
-        className="app-shell"
+        className={styles.shell}
+        data-app-shell
         style={
           {
             "--sidebar-progress": sidebarProgress,
@@ -171,10 +174,10 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           event.preventDefault();
         }}
       >
-        <div className="shell-toggle-slot shell-persistent-toggle">{sidebarToggle}</div>
+        <div className={styles.toggle}>{sidebarToggle}</div>
         <button
           type="button"
-          className="sidebar-backdrop"
+          className={styles.backdrop}
           aria-hidden={collapsed || !narrow}
           tabIndex={-1}
           data-open={narrow && !collapsed}
@@ -224,7 +227,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             />
           }
         />
-        <div className="main-frame" inert={narrow && !collapsed ? true : undefined}>
+        <div className={styles.main} data-main-frame inert={narrow && !collapsed ? true : undefined}>
           <ToolbarActions
             {...{
               platform,
@@ -235,10 +238,11 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             }}
             packaged={appInfo?.packaged ?? false}
             leadingToggle={collapsed || narrow}
+            detailsOpen={detailsOpen}
           />
 
-          <div className="content-frame">
-            <main id="main-content" className="main-content" inert={detailsOpen && detailsOverlay ? true : undefined}>
+          <div className={styles.content}>
+            <main id="main-content" inert={detailsOpen && detailsOverlay ? true : undefined}>
               <CommandsContext.Provider value={executeCommand}>{children}</CommandsContext.Provider>
             </main>
           </div>
@@ -250,23 +254,22 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           progress={detailsProgress}
           size={detailsSize}
         />
-        <div className="shell-details-toggle" inert={narrow && !collapsed ? true : undefined}>
+        <div className={styles.detailsToggle} inert={narrow && !collapsed ? true : undefined}>
           <Hint
             label={detailsOpen ? "Close details" : "Open details"}
             shortcut={shortcutLabel("toggleDetails", platform === "macos")}
             side="bottom"
           >
-            <button
-              type="button"
+            <IconButton
+              id="details-trigger"
               ref={detailsTriggerRef}
-              className="shell-icon-button details-trigger no-drag"
-              aria-label={detailsOpen ? "Close details" : "Open details"}
+              label={detailsOpen ? "Close details" : "Open details"}
               aria-pressed={detailsOpen}
               aria-controls="app-details"
               onClick={() => executeCommand("toggleDetails")}
             >
               <PanelRight aria-hidden="true" />
-            </button>
+            </IconButton>
           </Hint>
         </div>
         <DragWindowRegion />

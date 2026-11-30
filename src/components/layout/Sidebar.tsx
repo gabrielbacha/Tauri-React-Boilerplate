@@ -8,9 +8,13 @@ import { APP_ROUTES } from "@/shared/routes";
 
 import { useShortcutLabel, type WorkspaceAction, type WorkspaceActionId } from "../../actions/workspace-actions";
 import { useDesktop } from "../../context/DesktopContext";
-import { Hint } from "../ui/tooltip";
+import { Hint } from "../common/Hint";
+import { IconButton } from "../common/IconButton";
 import ActivityPopover from "./ActivityPopover";
 import AppMenu from "./AppMenu";
+import NavItem from "./NavItem";
+
+import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
   chrome: ReactNode;
@@ -42,10 +46,10 @@ export default function Sidebar({
   const { appInfo } = useDesktop();
 
   return (
-    <div className="sidebar-slot">
+    <div className={styles.slot}>
       <aside
         id="app-sidebar"
-        className="sidebar"
+        className={styles.sidebar}
         data-collapsed={collapsed}
         data-narrow={narrow}
         data-preview={preview}
@@ -55,40 +59,34 @@ export default function Sidebar({
         inert={collapsed && !preview ? true : undefined}
       >
         {resizeHandle}
-        <div className="sidebar-chrome drag-region">{chrome}</div>
-        <div className="sidebar-inner">
+        <div className={styles.chrome} data-drag-region>
+          {chrome}
+        </div>
+        <div className={styles.inner}>
           {settingsContent ?? (
             <>
-              <div className="sidebar-header">
-                <span className="sidebar-product">{appInfo?.name ?? PRODUCT_NAME}</span>
+              <div className={styles.header}>
+                <span className={styles.product}>{appInfo?.name ?? PRODUCT_NAME}</span>
                 <Hint
                   label="Search commands"
                   shortcut={shortcutLabel("commandPalette", window.desktop.window.platform === "macos")}
                   side="bottom"
                 >
-                  <button
-                    type="button"
-                    className="shell-icon-button no-drag"
-                    aria-label="Search commands"
-                    onClick={() => void actions.commandPalette.run()}
-                  >
+                  <IconButton label="Search commands" onClick={() => void actions.commandPalette.run()}>
                     <Search aria-hidden="true" />
-                  </button>
+                  </IconButton>
                 </Hint>
                 <ActivityPopover />
               </div>
 
-              <nav className="sidebar-nav" aria-label="Primary navigation">
-                <button
-                  type="button"
-                  className="sidebar-nav-item"
-                  aria-current={location.pathname === APP_ROUTES.home.path ? "page" : undefined}
-                  data-active={location.pathname === APP_ROUTES.home.path}
+              <nav className={styles.nav} aria-label="Primary navigation">
+                <NavItem
+                  icon={<Workflow />}
+                  active={location.pathname === APP_ROUTES.home.path}
                   onClick={() => void actions.workspace.run()}
                 >
-                  <Workflow aria-hidden="true" />
-                  <span>{APP_ROUTES.home.label}</span>
-                </button>
+                  {APP_ROUTES.home.label}
+                </NavItem>
               </nav>
             </>
           )}

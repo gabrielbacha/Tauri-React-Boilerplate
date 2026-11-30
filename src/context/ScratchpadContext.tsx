@@ -9,15 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useDirtyState } from "@/context/DirtyStateContext";
 import { useSavedDocument } from "@/hooks/useSavedDocument";
 import type { TextDocument } from "@/shared/workspace";
@@ -145,27 +137,16 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
     <ActionsContext.Provider value={actions}>
       <StateContext.Provider value={state}>
         {children}
-        <Dialog
+        <ConfirmDialog
+          id="replace-draft-dialog"
           open={incoming !== null}
-          onOpenChange={(open) => {
-            if (!open) setIncoming(null);
-          }}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Replace unsaved text?</DialogTitle>
-              <DialogDescription>
-                Importing replaces your scratchpad. Export or save the current text first if you want to keep it.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIncoming(null)}>
-                Keep current text
-              </Button>
-              <Button onClick={() => incoming && replace(incoming)}>Replace text</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          title="Replace unsaved text?"
+          description="Importing replaces your scratchpad. Export or save the current text first if you want to keep it."
+          cancelLabel="Keep current text"
+          confirmLabel="Replace text"
+          onCancel={() => setIncoming(null)}
+          onConfirm={() => incoming && replace(incoming)}
+        />
       </StateContext.Provider>
     </ActionsContext.Provider>
   );

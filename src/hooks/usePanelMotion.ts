@@ -5,7 +5,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useInterfacePreferences } from "@/preferences/interface-preferences";
 
 // Matches the extracted shell's duration-based spring. Clamp layout, not the spring itself.
-export const PANEL_SPRING = { type: "spring", duration: 0.5, bounce: 0.1 } as const;
+export const PANEL_SPRING = { type: "spring", duration: 0.5, bounce: 0 } as const;
 
 export function usePanelMotion(open: boolean) {
   const progress = useMotionValue(open ? 1 : 0);

@@ -3,7 +3,7 @@ import { browser } from "@wdio/globals";
 /** Wait until the interface has installed the bridge and rendered the shell. */
 export async function waitForApp() {
   await browser.waitUntil(
-    () => browser.execute(() => Boolean(window.desktop) && Boolean(document.querySelector(".app-shell"))),
+    () => browser.execute(() => Boolean(window.desktop) && Boolean(document.querySelector("[data-app-shell]"))),
     {
       timeoutMsg: "The interface did not start.",
     },

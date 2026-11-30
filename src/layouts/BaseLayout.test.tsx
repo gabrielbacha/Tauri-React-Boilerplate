@@ -1,18 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DesktopApi } from "@/shared/desktop-api";
 
-import { TooltipProvider } from "../components/ui/tooltip";
 import Layout from "./BaseLayout";
 function BaseLayout({ children }: { children: ReactNode }) {
-  return (
-    <TooltipProvider>
-      <Layout>{children}</Layout>
-    </TooltipProvider>
-  );
+  return <Layout>{children}</Layout>;
 }
 
 const state = vi.hoisted(() => ({
@@ -88,26 +83,26 @@ describe("shell keyboard focus", () => {
     }));
     render(<BaseLayout>Workspace</BaseLayout>);
     fireEvent.click(screen.getByRole("button", { name: "Open sidebar" }));
-    expect(document.querySelector(".main-frame")?.hasAttribute("inert")).toBe(true);
+    expect(document.querySelector("[data-main-frame]")?.hasAttribute("inert")).toBe(true);
     const menuTrigger = screen.getByRole("button", { name: "Open app menu" });
     menuTrigger.focus();
     await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     fireEvent.keyDown(menuTrigger, { key: "Escape" });
-    expect(document.querySelector(".main-frame")?.hasAttribute("inert")).toBe(false);
+    expect(document.querySelector("[data-main-frame]")?.hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open sidebar" }));
   });
 
   it("returns focus to the details trigger after keyboard dismissal", async () => {
     render(<BaseLayout>Workspace</BaseLayout>);
     const toggle = screen.getByRole("button", { name: "Open details" });
-    toggle.focus();
+    act(() => toggle.focus());
     fireEvent.click(toggle);
     expect(screen.getByRole("button", { name: "Close details" })).toBe(toggle);
     expect(document.activeElement).toBe(toggle);
     const handle = within(screen.getByRole("complementary", { name: "Details" })).getByRole("separator", {
       name: "Resize details",
     });
-    handle.focus();
+    act(() => handle.focus());
     fireEvent.keyDown(handle, { key: "Escape" });
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Open details" })).toBe(toggle);

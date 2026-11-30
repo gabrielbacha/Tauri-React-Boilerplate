@@ -9,7 +9,8 @@ import SlidersHorizontal from "lucide-react/dist/esm/icons/sliders-horizontal.mj
 import X from "lucide-react/dist/esm/icons/x.mjs";
 import { useState } from "react";
 
-import { Hint } from "@/components/ui/tooltip";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
 import {
   CATEGORY_LABELS,
   SETTINGS_CATEGORIES,
@@ -18,6 +19,11 @@ import {
   validateSettingsSearch,
   type SettingsCategory,
 } from "@/settings/settings-navigation";
+
+import NavItem from "./NavItem";
+
+import styles from "./SettingsNavigation.module.css";
+import arcInput from "@/components/arc/input/input.module.css";
 const icons = {
   shortcuts: Keyboard,
   appearance: Palette,
@@ -38,14 +44,14 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
     if (setting) requestAnimationFrame(() => focusSetting(setting));
   };
   return (
-    <div className="settings-navigation">
-      <button className="settings-back no-drag" type="button" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" />
+    <div className={styles.navigation}>
+      <NavItem icon={<ArrowLeft />} className={styles.back} onClick={onBack}>
         Back to app
-      </button>
-      <div className="settings-search">
+      </NavItem>
+      <div className={styles.search}>
         <Search aria-hidden="true" />
         <input
+          className={`${arcInput.input} ${styles.input}`}
           type="search"
           aria-label="Search settings"
           placeholder="Search settings"
@@ -77,27 +83,21 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
         />
         {query ? (
           <Hint label="Clear search" side="bottom">
-            <button
-              type="button"
-              className="shell-icon-button"
-              aria-label="Clear search"
+            <IconButton
+              label="Clear search"
+              className={styles.clear}
               onClick={() => {
                 setQuery("");
                 document.querySelector<HTMLInputElement>('[aria-label="Search settings"]')?.focus();
               }}
             >
-              <X />
-            </button>
+              <X aria-hidden="true" />
+            </IconButton>
           </Hint>
         ) : null}
       </div>
       {query ? (
-        <div
-          id="settings-search-results"
-          className="settings-search-results"
-          role="listbox"
-          aria-label="Matching settings"
-        >
+        <div id="settings-search-results" className={styles.results} role="listbox" aria-label="Matching settings">
           {results.map((item, index) => (
             <button
               type="button"
@@ -105,7 +105,7 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
               aria-selected={active === index}
               id={`settings-result-${item.id}`}
               key={item.id}
-              className="settings-result"
+              className={styles.result}
               onClick={() => void go(item.category as SettingsCategory, item.id)}
             >
               <span>{item.label}</span>
@@ -113,27 +113,19 @@ export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () 
             </button>
           ))}
           {!results.length ? (
-            <p role="status" className="settings-no-results">
+            <p role="status" className={styles.empty}>
               No matching settings
             </p>
           ) : null}
         </div>
       ) : (
-        <nav aria-label="Settings categories" className="sidebar-nav">
+        <nav aria-label="Settings categories" className={styles.nav}>
           {SETTINGS_CATEGORIES.map((category) => {
             const Icon = icons[category];
             return (
-              <button
-                type="button"
-                key={category}
-                className="sidebar-nav-item"
-                data-active={section === category}
-                aria-current={section === category ? "page" : undefined}
-                onClick={() => void go(category)}
-              >
-                <Icon aria-hidden="true" />
-                <span>{CATEGORY_LABELS[category]}</span>
-              </button>
+              <NavItem key={category} icon={<Icon />} active={section === category} onClick={() => void go(category)}>
+                {CATEGORY_LABELS[category]}
+              </NavItem>
             );
           })}
         </nav>

@@ -1,0 +1,61 @@
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.searchRow input {
+  min-width: 180px;
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+.help {
+  margin: var(--space-4) 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.error {
+  margin: var(--space-3) 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+
+.text {
+  display: grid;
+  gap: 3px;
+}
+
+.text h3 {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.text p {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.edit kbd {
+  min-width: 74px;
+  justify-content: center;
+}

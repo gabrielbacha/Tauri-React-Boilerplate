@@ -8,6 +8,8 @@ import { useDesktop, useTasks } from "../../context/DesktopContext";
 import type { usePanelWidth } from "../../hooks/usePanelWidth";
 import PanelResizeHandle from "./PanelResizeHandle";
 
+import styles from "./DetailsPanel.module.css";
+
 export default function DetailsPanel({
   open,
   onClose,
@@ -44,7 +46,7 @@ export default function DetailsPanel({
     <>
       <motion.button
         type="button"
-        className="details-backdrop"
+        className={styles.backdrop}
         aria-label="Close details panel"
         aria-hidden={!open || obscured}
         tabIndex={-1}
@@ -59,7 +61,7 @@ export default function DetailsPanel({
             typeof motion.aside
           >["style"]
         }
-        className="details-panel"
+        className={styles.panel}
         data-open={open}
         aria-hidden={!open || obscured}
         inert={!open || obscured ? true : undefined}
@@ -75,14 +77,12 @@ export default function DetailsPanel({
           onCommit={size.commit}
           onReset={size.reset}
         />
-        <div className="details-panel-inner">
-          <div className="details-panel-header">
-            <div>
-              <h2 className="text-sm font-semibold">Details</h2>
-            </div>
+        <div className={styles.inner}>
+          <div className={styles.header} data-drag-region>
+            <h2>Details</h2>
           </div>
 
-          <div className="details-panel-scroll">
+          <div className={styles.scroll}>
             <PanelSection title="Activity">
               <DetailRow label="Running" value={String(activeTasks.length)} />
               <DetailRow label="Completed" value={String(completedTasks.length)} />
@@ -108,7 +108,7 @@ export default function DetailsPanel({
 
             <PanelSection title="Deep links">
               {["home", "settings", "tasks/<uuid>"].map((path) => (
-                <code key={path} className="details-code">
+                <code key={path} className={styles.code}>
                   {appInfo?.protocol ?? "tauri-app"}://open/{path}
                 </code>
               ))}
@@ -122,18 +122,18 @@ export default function DetailsPanel({
 
 function PanelSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="details-section">
+    <section className={styles.section}>
       <h3>{title}</h3>
-      <div className="mt-2">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="detail-row">
+    <div className={styles.row}>
       <span>{label}</span>
-      <span className="text-muted-foreground capitalize">{value}</span>
+      <span>{value}</span>
     </div>
   );
 }

@@ -1,0 +1,207 @@
+/* The settings pages, and the same controls embedded in the showcase panels. */
+.view {
+  width: min(calc(var(--content-width) + var(--content-gutter) * 2), 100%);
+  height: 100%;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 40px 20px 72px;
+}
+
+.heading {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 36px;
+}
+
+.heading h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-display);
+}
+
+.heading p {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.section + .section {
+  margin-top: 30px;
+}
+
+.sectionActions {
+  display: flex;
+  min-height: var(--control-height-md);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.rows {
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  min-height: 64px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  scroll-margin-top: var(--space-8);
+}
+
+/* Search results focus a row from script (tabindex="-1"), where Arc's foundation removes outlines. */
+.row:focus-visible,
+.row:focus {
+  box-shadow: 0 0 0 2px var(--focus-outline);
+  border-radius: var(--radius-control);
+}
+
+.rowText {
+  display: grid;
+  min-width: 180px;
+  flex: 1;
+  gap: 3px;
+}
+
+.rowText h3,
+.permissionText h3 {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.rowText p,
+.permissionText p,
+.feedback,
+.note,
+.help {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.control {
+  flex-shrink: 0;
+}
+
+.advanced {
+  padding: 6px 0 20px;
+}
+
+.diagnostics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 28px;
+  margin: 0;
+  border-radius: var(--radius-panel);
+  padding: 18px;
+  background: var(--surface-muted);
+}
+
+.diagnostics dt {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.diagnostics dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.permission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-8);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+}
+
+.permissionText {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.permissionControls {
+  display: contents;
+}
+
+.permissionActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.feedback {
+  grid-column: 1 / -1;
+  border-radius: var(--radius-control);
+  padding: 10px var(--space-3);
+  background: var(--surface-muted);
+}
+
+.note {
+  padding-top: 18px;
+}
+
+.help {
+  margin: var(--space-4) 0;
+}
+
+/* Embedded in a showcase panel: no page chrome, tighter rows. */
+.embedded .rows {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.embedded .row:first-child {
+  padding-top: 0;
+}
+
+.embedded .permission {
+  gap: var(--space-3);
+}
+
+.embedded .note {
+  font-size: var(--text-xs);
+}
+
+.embedded .diagnostics {
+  gap: 14px;
+  padding: 14px;
+}
+
+@media (max-width: 959px) {
+  .view {
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .view {
+    padding-inline: 18px;
+  }
+
+  .row {
+    gap: 14px;
+  }
+
+  .diagnostics,
+  .permission {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permissionActions {
+    justify-content: flex-start;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

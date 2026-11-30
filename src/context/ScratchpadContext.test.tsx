@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DesktopApi } from "@/shared/desktop-api";
 import type { TextDocument } from "@/shared/workspace";
 
-import { TooltipProvider } from "../components/ui/tooltip";
 import { ScratchpadProvider, useScratchpad, useScratchpadActions } from "./ScratchpadContext";
 
 vi.mock("./DirtyStateContext", () => ({ useDirtyState: vi.fn<() => void>() }));
@@ -34,12 +33,10 @@ function Editor() {
 }
 function mount() {
   return render(
-    <TooltipProvider>
-      <ScratchpadProvider>
-        <ActionsOnly />
-        <Editor />
-      </ScratchpadProvider>
-    </TooltipProvider>,
+    <ScratchpadProvider>
+      <ActionsOnly />
+      <Editor />
+    </ScratchpadProvider>,
   );
 }
 

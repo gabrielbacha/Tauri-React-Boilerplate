@@ -1,5 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 
+import styles from "./DemoPanel.module.css";
+
+/** One showcase section: a titled surface on Arc's tokens. */
 export default function DemoPanel({
   title,
   description,
@@ -12,8 +15,8 @@ export default function DemoPanel({
   children: ReactNode;
 }): ReactElement {
   return (
-    <section className={`demo-panel${wide ? " demo-panel-wide" : ""}`} aria-label={title}>
-      <header>
+    <section className={styles.panel} data-wide={wide || undefined} aria-label={title}>
+      <header className={styles.header}>
         <h2>{title}</h2>
         <p>{description}</p>
       </header>

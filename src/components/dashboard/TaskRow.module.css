@@ -1,0 +1,86 @@
+.row {
+  display: flex;
+  gap: 13px;
+  border-bottom: 1px solid var(--border);
+  padding: 18px var(--space-1);
+  scroll-margin-top: 18px;
+}
+
+/* A deep link focuses the row from script (tabindex="-1"), where Arc's foundation removes outlines,
+   so the ring is a shadow. */
+.row:focus {
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 0 0 5px var(--focus-outline);
+}
+
+.icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+
+.icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+.body {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.text h2 {
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text p,
+.compare p {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.status {
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+.digest {
+  display: block;
+  border-radius: var(--radius-control);
+  padding: 10px var(--space-3);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-2);
+}

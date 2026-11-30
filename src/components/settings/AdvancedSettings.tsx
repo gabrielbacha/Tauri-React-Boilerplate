@@ -4,9 +4,12 @@ import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
 import { notify } from "@/utils/notify";
 
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
+import { Button } from "../arc/button/button";
+import { Dialog, DialogContent } from "../arc/dialog/dialog";
+import { DialogActions } from "../common/DialogActions";
 import { LoadingState, RecoverableError } from "../common/ResourceState";
-import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
+
+import styles from "./Settings.module.css";
 
 type Confirmation = "reload" | "reset";
 
@@ -31,14 +34,14 @@ export default function AdvancedSettings(): ReactElement {
   }, [loadDiagnostics]);
   return (
     <>
-      <section className="settings-advanced-page">
-        <div className="settings-advanced-content">
+      <section>
+        <div className={styles.advanced}>
           {diagnosticsError ? (
             <RecoverableError message="Diagnostics are unavailable." onRetry={() => void loadDiagnostics()} />
           ) : !diagnostics ? (
             <LoadingState label="Collecting diagnostics…" />
           ) : (
-            <dl id="setting-diagnostics" tabIndex={-1} className="diagnostics-list">
+            <dl id="setting-diagnostics" tabIndex={-1} className={styles.diagnostics}>
               <Diagnostic label="Application" value={`${diagnostics.app.name} ${diagnostics.app.version}`} />
               <Diagnostic label="System" value={`${diagnostics.app.platform} · ${diagnostics.app.arch}`} />
               <Diagnostic
@@ -53,11 +56,11 @@ export default function AdvancedSettings(): ReactElement {
               <Diagnostic label="Updater" value={diagnostics.updateStatus} />
             </dl>
           )}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className={styles.actions}>
             <Button
               id="setting-copy-report"
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={() => void run("copy", () => window.desktop.diagnostics.copyReport(), "Report copied")}
             >
@@ -66,7 +69,7 @@ export default function AdvancedSettings(): ReactElement {
             <Button
               id="setting-open-logs"
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={() => void run("logs", () => window.desktop.diagnostics.openLogs())}
             >
@@ -76,7 +79,7 @@ export default function AdvancedSettings(): ReactElement {
               id="setting-reload-renderer"
               ref={confirmation === "reload" ? confirmationTrigger : undefined}
               size="sm"
-              variant="outline"
+              variant="secondary"
               disabled={busy}
               onClick={(event) => {
                 confirmationTrigger.current = event.currentTarget;
@@ -88,8 +91,7 @@ export default function AdvancedSettings(): ReactElement {
             <Button
               id="setting-reset-preferences"
               size="sm"
-              variant="ghost"
-              className="text-destructive"
+              variant="danger"
               disabled={busy}
               onClick={(event) => {
                 confirmationTrigger.current = event.currentTarget;
@@ -114,22 +116,21 @@ export default function AdvancedSettings(): ReactElement {
           }}
           onEscapeKeyDown={(event) => busy && event.preventDefault()}
           onInteractOutside={(event) => busy && event.preventDefault()}
+          role="alertdialog"
+          title={confirmation === "reload" ? "Reload this workspace?" : "Reset preferences?"}
+          description={
+            confirmation === "reload"
+              ? "Unsaved edits will be discarded. Wait for a pending save to finish, or cancel the reload."
+              : "Appearance, sidebar, shortcut, and update settings will return to their defaults."
+          }
         >
-          <DialogHeader>
-            <DialogTitle>{confirmation === "reload" ? "Reload this workspace?" : "Reset preferences?"}</DialogTitle>
-            <DialogDescription>
-              {confirmation === "reload"
-                ? "Unsaved edits will be discarded. Wait for a pending save to finish, or cancel the reload."
-                : "Appearance, sidebar, shortcut, and update settings will return to their defaults."}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" disabled={busy} onClick={() => setConfirmation(null)}>
+          <DialogActions>
+            <Button variant="secondary" disabled={busy} onClick={() => setConfirmation(null)}>
               Cancel
             </Button>
             <Button
-              variant="destructive"
-              disabled={busy}
+              variant="danger"
+              loading={busy}
               onClick={() =>
                 void run("confirm", async () => {
                   if (confirmation === "reload") await window.desktop.diagnostics.reload();
@@ -143,7 +144,7 @@ export default function AdvancedSettings(): ReactElement {
             >
               {busy ? "Working…" : confirmation === "reload" ? "Reload workspace" : "Reset preferences"}
             </Button>
-          </DialogFooter>
+          </DialogActions>
         </DialogContent>
       </Dialog>
     </>

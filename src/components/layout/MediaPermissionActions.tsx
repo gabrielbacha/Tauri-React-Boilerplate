@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { PermissionStatus } from "@/shared/desktop-api";
 
-import { Button } from "../ui/button";
+import { Button } from "../arc/button/button";
+
+import styles from "../settings/Settings.module.css";
 
 export default function MediaPermissionActions({
   permission,
@@ -67,11 +69,11 @@ export default function MediaPermissionActions({
     }
   }
   return (
-    <div className="permission-controls">
-      <div className="permission-actions">
+    <div className={styles.permissionControls}>
+      <div className={styles.permissionActions}>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={
             disabled ||
             busy ||
@@ -85,7 +87,7 @@ export default function MediaPermissionActions({
         {children}
       </div>
       {message ? (
-        <p role="status" className="permission-feedback">
+        <p role="status" className={styles.feedback}>
           {message}
         </p>
       ) : null}

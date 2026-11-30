@@ -1,31 +1,10 @@
 import { createContext, useContext, useId, useMemo, type ComponentProps, type ReactNode } from "react";
 
-import { cn } from "@/utils/tailwind";
+import styles from "./primitives.module.css";
 
-/** Small primitives for the development-only debug panel. Production UI uses `components/ui`. */
+/** Tab primitives for the development-only debug panel: a tablist whose panels mount only while selected. */
 
-const BADGE_VARIANTS = {
-  secondary: "bg-secondary text-secondary-foreground",
-  destructive: "bg-destructive text-destructive-foreground",
-  outline: "border border-border text-foreground",
-} as const;
-
-export function Badge({
-  variant = "secondary",
-  className,
-  ...props
-}: ComponentProps<"span"> & { variant?: keyof typeof BADGE_VARIANTS }) {
-  return (
-    <span
-      className={cn("inline-flex items-center justify-center font-medium", BADGE_VARIANTS[variant], className)}
-      {...props}
-    />
-  );
-}
-
-export function DropdownMenuShortcut({ className, ...props }: ComponentProps<"span">) {
-  return <span className={cn("ml-auto text-xs tracking-wide text-muted-foreground", className)} {...props} />;
-}
+const join = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 
 interface TabsState {
   id: string;
@@ -56,13 +35,13 @@ export function Tabs({
   const state = useMemo(() => ({ id, value, onValueChange }), [id, value, onValueChange]);
   return (
     <TabsContext value={state}>
-      <div className={cn("flex flex-col", className)}>{children}</div>
+      <div className={join(styles.tabs, className)}>{children}</div>
     </TabsContext>
   );
 }
 
 export function TabsList({ className, ...props }: ComponentProps<"div">) {
-  return <div role="tablist" className={cn("inline-flex items-center", className)} {...props} />;
+  return <div role="tablist" className={join(styles.list, className)} {...props} />;
 }
 
 export function TabsTrigger({ value, className, ...props }: ComponentProps<"button"> & { value: string }) {
@@ -76,10 +55,7 @@ export function TabsTrigger({ value, className, ...props }: ComponentProps<"butt
       aria-selected={selected}
       aria-controls={`${tabs.id}-panel-${value}`}
       data-state={selected ? "active" : "inactive"}
-      className={cn(
-        "inline-flex items-center justify-center text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground",
-        className,
-      )}
+      className={join(styles.trigger, className)}
       onClick={() => tabs.onValueChange(value)}
       {...props}
     />

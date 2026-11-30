@@ -1,6 +1,6 @@
 # Plan: rebuild the interface on Arc UI
 
-Status: phases 1 and 2 done; decisions approved as recommended (2026-11-30). Owner: Gabriel. Date: 2026-11-29.
+Status: all seven phases done (2026-11-30); decisions approved as recommended. Owner: Gabriel. Date: 2026-11-29.
 
 ## Goal
 
@@ -112,6 +112,18 @@ Every phase ends with `pnpm run check` and the e2e suite green, so the app keeps
 - `notify` (`src/utils/notify.ts`) replaces sonner on Arc's toast stack, mounted once in `App`. Action errors now show the message Rust sent.
 - **Stacking.** Arc's own order is kept (dialog 50 and 51, menus 60, popover 80, tooltip 90, select 1000); the shell stays below 50. Patch 9's `--z-modal` is dropped, because the app's `--z-*` tokens leave with the legacy CSS.
 - **Gap found for phase 3.** Arc's `DropdownMenu` takes a list of items and draws its own text trigger. It has no icon trigger, radio items or shortcut hints, which the app menu, "More actions" and task actions need. Per decision 4, build an app `Menu` on the Radix dropdown primitives that reuses `dropdown-menu.module.css`.
+
+### Phases 3–7 notes
+
+- **Shell.** BaseLayout, Sidebar, toolbar, AppMenu, DragWindowRegion, DetailsPanel and SettingsNavigation use CSS modules and Arc tokens. Caption-button and traffic-light clearance are the tokens `--caption-controls-width` and `--safe-header-left` in `src/styles/app.css`, switched by `html[data-platform]`.
+- **App components** (`src/components/common/`): `IconButton` (Arc ghost Button, square), `Hint` (Arc Tooltip with a shortcut), `Menu` (Radix dropdown primitives drawn with Arc's `dropdown-menu.module.css`: icon triggers, radio items, submenus and shortcut hints), `SelectMenu` (searchable single choice on `Menu`, because Arc's Select has no search), `ConfirmDialog` and `DialogActions`.
+- **Resize handle.** The in-house `PanelResizeHandle` stays, restyled with tokens: it already persists widths, resizes from the keyboard and drags to collapse. Arc's `resizable-panels` is installed but unused.
+- **Command palette.** Radix Dialog with Arc's dialog styles, not Arc's 17 KB palette block. Search, wrap-around arrows, the IME guard, run-after-close and focus return are unchanged.
+- **Shortcut settings.** Arc Button and `ShortcutKbd`; the recording logic stays, because Rust validates bindings and suspends menu accelerators through `shortcuts_record`.
+- **Pages.** Home uses Arc Input, Textarea, Alert, Badge, Progress and EmptyState; the delete and import-replace dialogs are `ConfirmDialog`s. Theme is a SegmentedControl. ErrorBoundary uses tokens instead of a stone and amber palette.
+- **Dev panel.** CSS module and Arc Badge, IconButton and Menu; its own tab parts stay, because SegmentedControl has no tab roles.
+- **Removed.** `src/components/ui/`, `src/utils/tailwind.ts`, the six legacy stylesheets and the `--legacy-*` variables; the packages `tailwindcss`, `@tailwindcss/vite`, `tailwind-merge`, `tailwindcss-animate`, `class-variance-authority`, `clsx`, `@radix-ui/react-slot` and `@radix-ui/react-radio-group`; the Tailwind block in `.oxfmtrc.json` and the Vite plugin. `vitest.setup.ts` stubs `ResizeObserver` for jsdom.
+- **Not done.** The scaffold writes no panel file, since it would not compile until the command is wired; its guide carries an Arc panel example instead. Dark mode, 760px, 200% size and a keyboard-only pass were not reviewed by eye.
 
 ## Verification
 

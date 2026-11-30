@@ -13,5 +13,6 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
     clearMocks: true,
+    setupFiles: ["./vitest.setup.ts"],
   },
 });

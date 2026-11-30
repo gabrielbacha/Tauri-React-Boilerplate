@@ -16,19 +16,21 @@ import {
 } from "lucide-react";
 import * as React from "react";
 
-import { Button } from "@/components/ui/button";
+import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
+import { Button } from "@/components/arc/button/button";
+import { Hint } from "@/components/common/Hint";
+import { IconButton } from "@/components/common/IconButton";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/components/common/Menu";
 import { router } from "@/routes/router";
-import { cn } from "@/utils/tailwind";
 
 import {
   DEBUG_EVENT_NAME,
@@ -40,7 +42,9 @@ import {
 } from "./debug-events";
 import { boundedDebugValue, debugText } from "./debug-value";
 import { DisposableScope, collectDisposers } from "./disposable-scope";
-import { Badge, DropdownMenuShortcut, Tabs, TabsContent, TabsList, TabsTrigger } from "./primitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./primitives";
+
+import styles from "./DebugPanel.module.css";
 
 type AppDiagnostics = {
   name: string | null;
@@ -105,54 +109,6 @@ const DEBUG_PANEL_TAB_KEY = "debug-panel-tab";
 const DEBUG_PANEL_ATTACH_KEY = "debug-panel-attach";
 const SIDE_PANEL_WIDTH = 480;
 const BOTTOM_PANEL_HEIGHT = 360;
-const DEBUG_PANEL_THEME_STYLE_LIGHT = {
-  colorScheme: "light",
-  "--legacy-background": "oklch(0.955 0.006 250)",
-  "--legacy-foreground": "oklch(0.255 0.015 250)",
-  "--card": "oklch(0.985 0.004 250)",
-  "--card-foreground": "oklch(0.255 0.015 250)",
-  "--popover": "oklch(0.955 0.006 250)",
-  "--popover-foreground": "oklch(0.255 0.015 250)",
-  "--primary": "oklch(0.56 0.1 235)",
-  "--primary-foreground": "oklch(0.985 0 0)",
-  "--secondary": "oklch(0.925 0.008 250)",
-  "--secondary-foreground": "oklch(0.31 0.015 250)",
-  "--muted": "oklch(0.935 0.006 250)",
-  "--muted-foreground": "oklch(0.52 0.014 250)",
-  "--accent": "oklch(0.925 0.01 250)",
-  "--accent-foreground": "oklch(0.255 0.015 250)",
-  "--destructive": "oklch(0.63 0.20 24)",
-  "--destructive-foreground": "oklch(0.985 0 0)",
-  "--border": "oklch(0.86 0.008 250)",
-  "--input": "oklch(0.86 0.008 250)",
-  "--ring": "oklch(0.62 0.08 235)",
-  "--radius": "0.5rem",
-} as React.CSSProperties;
-
-const DEBUG_PANEL_THEME_STYLE_DARK = {
-  colorScheme: "dark",
-  "--legacy-background": "oklch(0.205 0.012 250)",
-  "--legacy-foreground": "oklch(0.92 0.008 250)",
-  "--card": "oklch(0.235 0.012 250)",
-  "--card-foreground": "oklch(0.92 0.008 250)",
-  "--popover": "oklch(0.205 0.012 250)",
-  "--popover-foreground": "oklch(0.92 0.008 250)",
-  "--primary": "oklch(0.74 0.085 230)",
-  "--primary-foreground": "oklch(0.19 0.01 250)",
-  "--secondary": "oklch(0.28 0.012 250)",
-  "--secondary-foreground": "oklch(0.9 0.008 250)",
-  "--muted": "oklch(0.255 0.012 250)",
-  "--muted-foreground": "oklch(0.7 0.012 250)",
-  "--accent": "oklch(0.28 0.012 250)",
-  "--accent-foreground": "oklch(0.92 0.008 250)",
-  "--destructive": "oklch(0.66 0.19 24)",
-  "--destructive-foreground": "oklch(0.98 0 0)",
-  "--border": "oklch(0.36 0.01 250)",
-  "--input": "oklch(0.36 0.01 250)",
-  "--ring": "oklch(0.68 0.07 230)",
-  "--radius": "0.5rem",
-} as React.CSSProperties;
-
 function isDebugPanelSide(value: string): value is DebugPanelSide {
   return value === "left" || value === "right" || value === "bottom";
 }
@@ -213,22 +169,14 @@ function parsePluginLogMessage(message: string) {
   };
 }
 
-function getLogLevelClasses(level: string) {
-  switch (level) {
-    case "error":
-      return "border-destructive/25 bg-destructive/15 text-destructive";
-    case "warn":
-      return "border-amber-500/25 bg-amber-500/15 text-amber-600 dark:text-amber-400";
-    case "info":
-      return "border-emerald-500/25 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
-    case "debug":
-      return "border-sky-500/25 bg-sky-500/15 text-sky-600 dark:text-sky-400";
-    case "trace":
-      return "border-border/25 bg-muted text-muted-foreground";
-    default:
-      return "border-border/25 bg-muted text-foreground";
-  }
-}
+const LOG_LEVEL_TONES: Record<string, BadgeTone> = {
+  error: "danger",
+  warn: "warning",
+  info: "success",
+  debug: "info",
+};
+
+const join = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 
 async function handleCopyText(value: string) {
   await navigator.clipboard.writeText(value);
@@ -256,29 +204,23 @@ function DebugSection({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("min-h-0 overflow-hidden rounded-lg border border-border/25 bg-card", className)}>
-      <div className="border-b border-border/20 px-3 py-2">
-        <h3 className="text-[12px] font-semibold tracking-tight text-foreground">{title}</h3>
-        {description ? <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{description}</p> : null}
+    <section className={join(styles.section, className)}>
+      <div className={styles.sectionHeader}>
+        <h3 className={styles.sectionTitle}>{title}</h3>
+        {description ? <p className={styles.sectionDescription}>{description}</p> : null}
       </div>
-      <div className={cn("min-h-0 p-3", bodyClassName)}>{children}</div>
+      <div className={join(styles.sectionBody, bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 function KeyValueGrid({ entries }: { entries: Array<[label: string, value: React.ReactNode]> }) {
   return (
-    <dl className="grid text-[11px] leading-5">
-      {entries.map(([label, value], index) => (
-        <div
-          key={label}
-          className={cn(
-            "grid grid-cols-[92px_minmax(0,1fr)] items-start gap-3 py-1",
-            index > 0 && "border-t border-border/20",
-          )}
-        >
-          <dt className="text-muted-foreground/90">{label}</dt>
-          <dd className="font-mono break-all text-foreground">{value}</dd>
+    <dl className={styles.keyValues}>
+      {entries.map(([label, value]) => (
+        <div key={label} className={styles.keyValueRow}>
+          <dt className={styles.keyLabel}>{label}</dt>
+          <dd className={styles.keyValue}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -298,15 +240,7 @@ function EntryHighlight() {
     };
   }, []);
 
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-0 rounded-lg ring-1 ring-primary/50 transition-opacity duration-700",
-        visible ? "opacity-100" : "opacity-0",
-      )}
-    />
-  );
+  return <span aria-hidden="true" className={styles.highlight} data-visible={visible || undefined} />;
 }
 
 export function DebugPanel() {
@@ -448,7 +382,7 @@ export function DebugPanel() {
     mediaQuery.addEventListener("change", handleMediaChange);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-theme"],
     });
 
     return () => {
@@ -865,86 +799,69 @@ export function DebugPanel() {
 
   const isBottomDock = panelSide === "bottom";
   const runtimeCount = invokeLogs.length + externalLinks.length + runtimeEvents.length + logEntries.length;
-  const overviewLayoutClassName = isBottomDock
-    ? "grid min-h-full content-start gap-3 pr-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]"
-    : "h-full space-y-3 overflow-y-auto pr-1";
-  const runtimeLayoutClassName = isBottomDock
-    ? "grid min-h-full content-start gap-3 pr-1 xl:grid-cols-2"
-    : "h-full space-y-3 overflow-y-auto pr-1";
-  const systemLayoutClassName = isBottomDock
-    ? "grid min-h-full content-start gap-3 pr-1 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]"
-    : "h-full space-y-3 overflow-y-auto pr-1";
-  const debugPanelThemeStyle =
-    themeInfo.current === "light" ? DEBUG_PANEL_THEME_STYLE_LIGHT : DEBUG_PANEL_THEME_STYLE_DARK;
+  const layoutClassName = (dockedGrid: string) => (isBottomDock ? join(styles.dockGrid, dockedGrid) : styles.stack);
+  const tabPanelClassName = join(styles.tabPanel, isBottomDock ? styles.tabPanelScroll : styles.tabPanelClip);
+  const listClassName = (compact?: boolean) =>
+    join(
+      styles.entryList,
+      isBottomDock ? styles.entryListFill : compact ? styles.entryListShort : styles.entryListTall,
+    );
 
   const panelContent = (
     <>
-      <div className="border-b px-3 py-2">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-foreground">
-              <TerminalSquareIcon className="size-3.5" />
-              Development Debug Panel
-            </h2>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant={attached ? "secondary" : "outline"}
-              size="icon"
-              className="size-7"
+      <div className={styles.header}>
+        <h2 className={styles.title}>
+          <TerminalSquareIcon aria-hidden="true" />
+          Development Debug Panel
+        </h2>
+        <div className={styles.headerActions}>
+          <Hint label={attached ? "Detach debug panel" : "Attach debug panel"} side="bottom">
+            <IconButton
+              label={attached ? "Detach debug panel" : "Attach debug panel"}
+              variant={attached ? "secondary" : "ghost"}
+              className={styles.compactIcon}
               onClick={() => setAttached((current) => !current)}
               aria-pressed={attached}
-              aria-label={attached ? "Detach debug panel" : "Attach debug panel"}
-              title={attached ? "Detach debug panel" : "Attach debug panel"}
             >
-              <PinIcon className="size-3.5" />
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-7" aria-label="Debug panel options">
-                  <EllipsisIcon className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onClick={() => void handleCopySnapshot()}>
-                  <CopyIcon className="size-3.5" />
-                  {copied ? "Copied snapshot" : "Copy snapshot"}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => window.location.reload()}>
-                  <RefreshCwIcon className="size-3.5" />
-                  Reload app
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Dock</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={panelSide}
-                  onValueChange={(value) => {
-                    if (isDebugPanelSide(value)) {
-                      setPanelSide(value);
-                    }
-                  }}
-                >
-                  <DropdownMenuRadioItem value="left">Left</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="right">Right</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="bottom">Bottom</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem disabled>
-                  Toggle panel
-                  <DropdownMenuShortcut>⌘/Ctrl+D</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              onClick={() => setOpen(false)}
-              aria-label="Close debug panel"
-            >
-              <XIcon className="size-3.5" />
-            </Button>
-          </div>
+              <PinIcon aria-hidden="true" />
+            </IconButton>
+          </Hint>
+          <Menu>
+            <MenuTrigger asChild>
+              <IconButton label="Debug panel options" className={styles.compactIcon}>
+                <EllipsisIcon aria-hidden="true" />
+              </IconButton>
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem icon={<CopyIcon />} onSelect={() => void handleCopySnapshot()}>
+                {copied ? "Copied snapshot" : "Copy snapshot"}
+              </MenuItem>
+              <MenuItem icon={<RefreshCwIcon />} onSelect={() => window.location.reload()}>
+                Reload app
+              </MenuItem>
+              <MenuSeparator />
+              <MenuLabel>Dock</MenuLabel>
+              <MenuRadioGroup
+                value={panelSide}
+                onValueChange={(value) => {
+                  if (isDebugPanelSide(value)) {
+                    setPanelSide(value);
+                  }
+                }}
+              >
+                <MenuRadioItem value="left">Left</MenuRadioItem>
+                <MenuRadioItem value="right">Right</MenuRadioItem>
+                <MenuRadioItem value="bottom">Bottom</MenuRadioItem>
+              </MenuRadioGroup>
+              <MenuSeparator />
+              <MenuItem disabled shortcut="⌘/Ctrl+D">
+                Toggle panel
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+          <IconButton label="Close debug panel" className={styles.compactIcon} onClick={() => setOpen(false)}>
+            <XIcon aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
 
@@ -955,47 +872,35 @@ export function DebugPanel() {
             setActiveTab(value);
           }
         }}
-        className="min-h-0 flex-1 gap-0 px-3"
+        className={styles.tabs}
       >
-        <TabsList className="-mx-3 grid h-9 w-[calc(100%+1.5rem)] grid-cols-4 justify-start border-y border-border/20 bg-muted p-0">
-          <TabsTrigger
-            value="overview"
-            className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
-          >
+        <TabsList className={styles.tabList}>
+          <TabsTrigger value="overview" className={styles.tab}>
             Overview
           </TabsTrigger>
-          <TabsTrigger
-            value="runtime"
-            className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
-          >
+          <TabsTrigger value="runtime" className={styles.tab}>
             Runtime
             {runtimeCount ? (
-              <Badge variant="secondary" className="ml-1 h-4 min-w-4 rounded-sm px-1 text-[10px]">
+              <Badge size="sm" className={styles.countBadge}>
                 {runtimeCount}
               </Badge>
             ) : null}
           </TabsTrigger>
-          <TabsTrigger
-            value="system"
-            className="h-9 rounded-none border-r border-border/20 px-2 text-[12px] font-medium"
-          >
+          <TabsTrigger value="system" className={styles.tab}>
             System
           </TabsTrigger>
-          <TabsTrigger value="errors" className="h-9 rounded-none px-2 text-[12px] font-medium">
+          <TabsTrigger value="errors" className={styles.tab}>
             Errors
             {errors.length ? (
-              <Badge variant="destructive" className="ml-1 h-4 min-w-4 rounded-sm px-1 text-[10px]">
+              <Badge tone="danger" size="sm" className={styles.countBadge}>
                 {errors.length}
               </Badge>
             ) : null}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent
-          value="overview"
-          className={cn("min-h-0 flex-1 pt-2", isBottomDock ? "overflow-y-auto" : "overflow-hidden")}
-        >
-          <div className={overviewLayoutClassName}>
+        <TabsContent value="overview" className={tabPanelClassName}>
+          <div className={layoutClassName(styles.overviewGrid)}>
             <DebugSection title="App" description="Static application metadata from Tauri v2.">
               <KeyValueGrid
                 entries={[
@@ -1070,38 +975,32 @@ export function DebugPanel() {
           </div>
         </TabsContent>
 
-        <TabsContent
-          value="runtime"
-          className={cn("min-h-0 flex-1 pt-2", isBottomDock ? "overflow-y-auto" : "overflow-hidden")}
-        >
-          <div className={runtimeLayoutClassName}>
+        <TabsContent value="runtime" className={tabPanelClassName}>
+          <div className={layoutClassName(styles.halvesGrid)}>
             <DebugSection
               title="Recent invoke() calls"
               description="Calls captured through the tracked Tauri helper."
-              bodyClassName="min-h-0"
+              bodyClassName={styles.sectionBodyFill}
             >
               {invokeLogs.length ? (
-                <div className={cn("space-y-1.5 overflow-y-auto pr-1", isBottomDock ? "h-full" : "max-h-72")}>
+                <div className={listClassName()}>
                   {invokeLogs.map((entry) => {
                     if (entry.kind !== "invoke") {
                       return null;
                     }
 
                     return (
-                      <div key={entry.id} className="rounded-md border border-border/20 bg-card p-2.5">
-                        <div className="mb-1.5 flex items-center justify-between gap-3">
-                          <div className="font-mono text-[11px]">{entry.command}</div>
-                          <div className="flex items-center gap-2">
-                            <Badge
-                              variant={entry.status === "success" ? "secondary" : "destructive"}
-                              className="h-4 rounded-sm px-1 text-[10px]"
-                            >
+                      <div key={entry.id} className={styles.entry}>
+                        <div className={styles.entryHeader}>
+                          <div className={styles.mono}>{entry.command}</div>
+                          <div className={styles.entryMeta}>
+                            <Badge tone={entry.status === "success" ? "success" : "danger"} size="sm">
                               {entry.status}
                             </Badge>
-                            <span className="text-[10px] text-muted-foreground">{entry.durationMs} ms</span>
+                            <span className={styles.meta}>{entry.durationMs} ms</span>
                           </div>
                         </div>
-                        <pre className="overflow-x-auto rounded-md bg-muted p-2 text-[10px] leading-4 break-words whitespace-pre-wrap">
+                        <pre className={styles.code}>
                           {JSON.stringify(
                             {
                               args: entry.args,
@@ -1117,93 +1016,81 @@ export function DebugPanel() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">No tracked Tauri invocations yet.</p>
+                <p className={styles.empty}>No tracked Tauri invocations yet.</p>
               )}
             </DebugSection>
 
             <DebugSection
               title="Runtime events"
               description="Recent Tauri window and emitted event activity."
-              bodyClassName="min-h-0"
+              bodyClassName={styles.sectionBodyFill}
             >
               {runtimeEvents.length ? (
-                <ul
-                  className={cn("space-y-1.5 overflow-y-auto pr-1 text-[11px]", isBottomDock ? "h-full" : "max-h-72")}
-                >
+                <ul className={listClassName()}>
                   {newestFirst(runtimeEvents).map((entry) => (
-                    <li key={entry.id} className="relative rounded-md border border-border/20 bg-card p-2.5">
+                    <li key={entry.id} className={styles.entry}>
                       {highlightedRuntimeEventIds.includes(entry.id) ? <EntryHighlight /> : null}
-                      <div className="mb-1 flex items-center justify-between gap-3">
-                        <span className="font-mono">{entry.name}</span>
-                        <Badge variant="outline" className="h-4 rounded-sm px-1 text-[10px]">
+                      <div className={styles.entryHeader}>
+                        <span className={styles.mono}>{entry.name}</span>
+                        <Badge size="sm" outline>
                           {entry.source}
                         </Badge>
                       </div>
-                      <div className="mb-1.5 text-[10px] text-muted-foreground">{formatTimestamp(entry.timestamp)}</div>
+                      <div className={styles.meta}>{formatTimestamp(entry.timestamp)}</div>
                       {entry.payload !== undefined ? (
-                        <pre className="overflow-x-auto rounded-md bg-muted p-2 text-[10px] leading-4 break-words whitespace-pre-wrap">
-                          {JSON.stringify(entry.payload, null, 2)}
-                        </pre>
+                        <pre className={styles.code}>{JSON.stringify(entry.payload, null, 2)}</pre>
                       ) : null}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-muted-foreground">No captured runtime events yet.</p>
+                <p className={styles.empty}>No captured runtime events yet.</p>
               )}
             </DebugSection>
 
             <DebugSection
               title="Plugin logs"
               description="Recent logs surfaced through the browser console and Tauri log plugin."
-              bodyClassName="min-h-0"
+              bodyClassName={styles.sectionBodyFill}
             >
               {logEntries.length ? (
-                <ul
-                  className={cn("space-y-1.5 overflow-y-auto pr-1 text-[11px]", isBottomDock ? "h-full" : "max-h-72")}
-                >
+                <ul className={listClassName()}>
                   {newestFirst(logEntries).map((entry) => {
                     const parsed = parsePluginLogMessage(entry.message);
 
                     return (
-                      <li key={entry.id} className="relative rounded-md border border-border/20 bg-card p-2.5">
+                      <li key={entry.id} className={styles.entry}>
                         {highlightedLogIds.includes(entry.id) ? <EntryHighlight /> : null}
                         {parsed ? (
-                          <div className="space-y-2">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0 space-y-1">
-                                <div className="flex min-w-0 items-center gap-2">
-                                  <span
-                                    className={cn(
-                                      "inline-flex rounded-sm border px-1 py-0.5 text-[10px] font-medium tracking-wide uppercase",
-                                      getLogLevelClasses(parsed.level),
-                                    )}
-                                  >
-                                    {parsed.level}
-                                  </span>
-                                  <span className="truncate font-mono text-[10px] text-muted-foreground">
-                                    {parsed.target}
-                                  </span>
-                                </div>
+                          <>
+                            <div className={styles.entryHeader}>
+                              <div className={styles.entryMeta}>
+                                <Badge
+                                  tone={LOG_LEVEL_TONES[parsed.level] ?? "neutral"}
+                                  size="sm"
+                                  outline
+                                  className={styles.levelBadge}
+                                >
+                                  {parsed.level}
+                                </Badge>
+                                <span className={styles.logTarget}>{parsed.target}</span>
                               </div>
-                              <div className="shrink-0 text-right text-[10px] text-muted-foreground">
+                              <div className={styles.logTime}>
                                 <div>{parsed.time}</div>
                                 <div>{parsed.date}</div>
                               </div>
                             </div>
-                            <p className="font-mono text-[11px] break-words text-foreground">{parsed.text}</p>
-                          </div>
+                            <p className={styles.message}>{parsed.text}</p>
+                          </>
                         ) : (
                           <>
-                            <div className="mb-1 flex items-center justify-between gap-3">
-                              <Badge variant="outline" className="h-4 rounded-sm px-1 text-[10px]">
+                            <div className={styles.entryHeader}>
+                              <Badge size="sm" outline>
                                 {entry.level}
                               </Badge>
-                              <span className="text-[10px] text-muted-foreground">
-                                {formatTimestamp(entry.timestamp)}
-                              </span>
+                              <span className={styles.meta}>{formatTimestamp(entry.timestamp)}</span>
                             </div>
-                            <p className="font-mono text-[11px] break-words text-foreground">{entry.message}</p>
+                            <p className={styles.message}>{entry.message}</p>
                           </>
                         )}
                       </li>
@@ -1211,58 +1098,51 @@ export function DebugPanel() {
                   })}
                 </ul>
               ) : (
-                <p className="text-xs text-muted-foreground">No captured plugin logs yet.</p>
+                <p className={styles.empty}>No captured plugin logs yet.</p>
               )}
             </DebugSection>
 
             <DebugSection
               title="External links"
               description="URLs intercepted by the external-link guard."
-              bodyClassName="min-h-0"
+              bodyClassName={styles.sectionBodyFill}
             >
               {externalLinks.length ? (
-                <ul
-                  className={cn("space-y-1.5 overflow-y-auto pr-1 text-[11px]", isBottomDock ? "h-full" : "max-h-56")}
-                >
+                <ul className={listClassName(true)}>
                   {externalLinks.map(({ id, href }) => (
-                    <li key={id} className="flex gap-2 rounded-md border border-border/20 bg-card p-2">
-                      <ExternalLinkIcon className="mt-0.5 size-3 shrink-0 text-muted-foreground" />
-                      <span className="font-mono break-all">{href}</span>
+                    <li key={id} className={join(styles.entry, styles.linkEntry)}>
+                      <ExternalLinkIcon aria-hidden="true" className={styles.linkIcon} />
+                      <span className={styles.breakAll}>{href}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-muted-foreground">No external links opened yet.</p>
+                <p className={styles.empty}>No external links opened yet.</p>
               )}
             </DebugSection>
           </div>
         </TabsContent>
 
-        <TabsContent
-          value="system"
-          className={cn("min-h-0 flex-1 pt-2", isBottomDock ? "overflow-y-auto" : "overflow-hidden")}
-        >
-          <div className={systemLayoutClassName}>
+        <TabsContent value="system" className={tabPanelClassName}>
+          <div className={layoutClassName(styles.systemGrid)}>
             <DebugSection title="Paths" description="Resolved Tauri application directories.">
-              <div className="space-y-1.5">
+              <div className={styles.pathList}>
                 {[
                   ["App data", pathInfo.appDataDir],
                   ["App config", pathInfo.appConfigDir],
                   ["Resources", pathInfo.resourceDir],
                 ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="grid grid-cols-[92px_minmax(0,1fr)_auto] items-start gap-3 border-t border-border/20 py-1 text-[11px] first:border-t-0 first:pt-0"
-                  >
-                    <div className="text-muted-foreground">{label}</div>
-                    <div className="font-mono break-all text-foreground">{value ?? "Unavailable"}</div>
+                  <div key={label} className={styles.pathRow}>
+                    <div className={styles.keyLabel}>{label}</div>
+                    <div className={styles.keyValue}>{value ?? "Unavailable"}</div>
                     <Button
                       variant="ghost"
                       size="sm"
+                      className={styles.copyButton}
                       disabled={!value}
                       onClick={() => value && void handleCopyText(value)}
                     >
-                      <CopyIcon className="size-3.5" />
+                      <CopyIcon aria-hidden="true" />
                       Copy
                     </Button>
                   </div>
@@ -1276,24 +1156,24 @@ export function DebugPanel() {
           </div>
         </TabsContent>
 
-        <TabsContent value="errors" className="min-h-0 flex-1 overflow-hidden pt-2">
-          <div className="h-full overflow-y-auto pr-1">
+        <TabsContent value="errors" className={join(styles.tabPanel, styles.tabPanelClip)}>
+          <div className={styles.stack}>
             <DebugSection title="Recent errors" description="Uncaught runtime errors and unhandled promise rejections.">
               {errors.length ? (
-                <ul className="space-y-1.5 text-[11px]">
+                <ul className={styles.errorList}>
                   {errors.map((entry) => (
-                    <li key={entry.id} className="rounded-md border border-border/20 bg-card p-2.5">
-                      <div className="mb-1 flex items-center gap-2">
-                        <AlertTriangleIcon className="size-3.5 text-destructive" />
-                        <span className="font-medium">{entry.source}</span>
-                        <span className="text-muted-foreground">{formatTimestamp(entry.timestamp)}</span>
+                    <li key={entry.id} className={styles.entry}>
+                      <div className={styles.errorHeader}>
+                        <AlertTriangleIcon aria-hidden="true" className={styles.errorIcon} />
+                        <span className={styles.errorSource}>{entry.source}</span>
+                        <span className={styles.meta}>{formatTimestamp(entry.timestamp)}</span>
                       </div>
-                      <p className="break-words text-muted-foreground">{entry.message}</p>
+                      <p className={styles.errorMessage}>{entry.message}</p>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs text-muted-foreground">No captured runtime errors.</p>
+                <p className={styles.empty}>No captured runtime errors.</p>
               )}
             </DebugSection>
           </div>
@@ -1302,25 +1182,13 @@ export function DebugPanel() {
     </>
   );
 
-  const panelFrameClassName = cn(
-    "ui-selectable fixed z-50 flex overflow-hidden border border-border/25 bg-background text-[12px] text-foreground",
-    panelSide === "bottom"
-      ? "inset-x-0 bottom-0 flex-col border-t"
-      : panelSide === "left"
-        ? "top-0 left-0 h-full flex-col border-r"
-        : "top-0 right-0 h-full flex-col border-l",
-  );
-
   return (
     <>
       {open ? (
         <div
-          className={panelFrameClassName}
-          style={
-            panelSide === "bottom"
-              ? { ...debugPanelThemeStyle, height: `${BOTTOM_PANEL_HEIGHT}px` }
-              : { ...debugPanelThemeStyle, width: `${SIDE_PANEL_WIDTH}px` }
-          }
+          className={styles.panel}
+          data-side={panelSide}
+          style={panelSide === "bottom" ? { height: `${BOTTOM_PANEL_HEIGHT}px` } : { width: `${SIDE_PANEL_WIDTH}px` }}
         >
           {panelContent}
         </div>

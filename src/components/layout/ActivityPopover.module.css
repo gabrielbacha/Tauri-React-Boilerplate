@@ -1,0 +1,91 @@
+/* Placed against the icon: Arc's button positions its label slot. */
+.dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--sidebar-surface);
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+}
+
+.popover {
+  width: 20rem;
+  padding: var(--space-3);
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+.heading h2 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.heading p,
+.text p:not(.title) {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: 10px;
+  padding: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.item > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-top: 1px;
+  color: var(--text-secondary);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  margin: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--success);
+}
+
+button.action {
+  width: 100%;
+  margin-top: var(--space-2);
+  justify-content: flex-start;
+}
