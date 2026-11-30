@@ -8,8 +8,7 @@
   width: calc(var(--details-width) * var(--details-progress, 0));
   flex: 0 0 auto;
   overflow: hidden;
-  background: var(--background);
-  box-shadow: inset 1px 0 var(--border);
+  background: var(--sidebar-surface);
 }
 
 .inner {
@@ -23,8 +22,8 @@
   width: var(--details-width);
   height: var(--toolbar-height);
   align-items: center;
-  border-bottom: 1px solid var(--border);
-  padding: 0 calc(22px + var(--icon-button-size) + var(--caption-controls-width)) 0 20px;
+  /* Clears the panel inset, so the title lines up with the toolbar and the details toggle. */
+  padding: var(--shell-inset) calc(22px + var(--icon-button-size) + var(--caption-controls-width)) 0 20px;
 }
 
 .header h2 {

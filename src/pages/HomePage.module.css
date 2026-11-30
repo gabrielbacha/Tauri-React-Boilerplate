@@ -3,29 +3,7 @@
   overflow-y: auto;
   /* Windows and Linux scrollbars take width; reserve it so content never re-wraps when the page starts to scroll. */
   scrollbar-gutter: stable;
-  padding: var(--space-10) clamp(var(--space-6), 3vw, var(--space-16)) var(--space-24);
-}
-
-.heading {
-  display: grid;
-  max-width: 1200px;
-  gap: var(--space-1);
-  margin: 0 auto var(--space-8);
-}
-
-.heading h1 {
-  text-wrap: balance;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-display);
-}
-
-.heading p {
-  max-width: 75ch;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  padding: 28px var(--space-8) var(--space-16);
 }
 
 /* Sits at the end of the save row, so saving and its result read together. */
@@ -39,8 +17,7 @@
   display: grid;
   max-width: 1200px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
-  margin: auto;
+  gap: var(--space-10);
 }
 
 .editor {

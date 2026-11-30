@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import styles from "./DemoPanel.module.css";
 
-/** One showcase section: a titled surface on Arc's tokens. */
+/** One showcase section: a title row and its content, open on the content panel. */
 export default function DemoPanel({
   title,
   description,

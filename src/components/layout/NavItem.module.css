@@ -5,8 +5,8 @@
   align-items: center;
   gap: var(--space-2);
   border: 0;
-  border-radius: calc(var(--radius-control) - 2px);
-  padding: 0 var(--space-2);
+  border-radius: 8px;
+  padding: 0 10px;
   background: transparent;
   color: var(--foreground);
   /* The same size as menu and button text, so the sidebar and the menus beside it read as one scale. */
@@ -24,22 +24,20 @@
   stroke-width: var(--icon-stroke);
 }
 
+/* Tints of the text colour, so rows show on the grey sidebar in both themes. */
 .item:hover,
 .item:active {
-  background: var(--surface-muted);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
+/* The current page differs from a hovered row by more than fill: a darker icon and a heavier label. */
 .item[data-active="true"] {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
-/* The current page differs from a hovered row by more than fill: an accent icon and a heavier label. */
-.item[data-active="true"] {
+  background: color-mix(in oklab, var(--foreground) 6.5%, transparent);
   font-weight: 500;
 }
 
 .item[data-active="true"] svg {
-  color: var(--accent);
+  color: var(--foreground);
 }
 
 .label {

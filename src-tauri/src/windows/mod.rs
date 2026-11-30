@@ -301,8 +301,9 @@ pub fn build<R: Runtime>(
 ) -> AppResult<(String, WebviewWindow<R>, WindowState)> {
     let placement = normalize(placement.or(Some(DEFAULT_WINDOW_STATE)), &displays(app));
     let label = label_for(id);
+    // The grey behind the content panel (--sidebar-surface in src/styles/app.css).
     let background =
-        if dark { tauri::window::Color(24, 24, 24, 255) } else { tauri::window::Color(255, 255, 255, 255) };
+        if dark { tauri::window::Color(13, 13, 13, 255) } else { tauri::window::Color(250, 250, 250, 255) };
     let builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
         .title(PRODUCT_NAME)
         .inner_size(placement.width, placement.height)
@@ -317,8 +318,9 @@ pub fn build<R: Runtime>(
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true)
         // Tao's Y inset adds to the native title-bar height.
-        // This centers the controls at 23 logical pixels, matching the 46px shell toolbar.
-        .traffic_light_position(tauri::LogicalPosition::new(16.0, 25.0));
+        // This centers the controls at 30 logical pixels, the middle of the toolbar inside the inset content panel
+        // (8px inset plus half of its 44px height; see --toolbar-height and --shell-inset in src/styles/app.css).
+        .traffic_light_position(tauri::LogicalPosition::new(16.0, 32.0));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false).shadow(true);
     let window = builder.build()?;

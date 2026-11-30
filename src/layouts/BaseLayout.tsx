@@ -60,8 +60,8 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const preview = useSidebarPreview(collapsed && !narrow && !paletteOpen);
   const { progress: previewProgress } = usePanelMotion(preview.open);
-  const workspaceSize = usePanelWidth("sidebar", 275, 240);
-  const settingsSize = usePanelWidth("settings", 275, 240);
+  const workspaceSize = usePanelWidth("sidebar", 248, 220);
+  const settingsSize = usePanelWidth("settings", 248, 220);
   const sidebarSize = isSettings ? settingsSize : workspaceSize;
   const sidebarMotion = usePanelMotion(!collapsed);
   const sidebarProgress = sidebarMotion.progress;

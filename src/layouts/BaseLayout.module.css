@@ -2,7 +2,7 @@
   display: flex;
   height: 100dvh;
   overflow: hidden;
-  background: var(--background);
+  background: var(--sidebar-surface);
 }
 
 .shell:has([data-resize-handle][data-dragging="true"]) {
@@ -13,11 +13,11 @@
 /* The sidebar toggle stays in the title bar whether the sidebar is open or not. */
 .toggle {
   position: fixed;
-  top: 0;
+  top: var(--shell-inset);
   left: 0;
   z-index: 50;
   display: flex;
-  height: var(--toolbar-height);
+  height: calc(var(--toolbar-height) - var(--shell-inset));
   align-items: center;
   padding-left: var(--safe-header-left);
   pointer-events: none;
@@ -31,11 +31,20 @@
   display: none;
 }
 
+/* The content panel: a white sheet inset from the grey window. Its left gap opens as the sidebar closes, so the panel
+   never touches the window edge. */
 .main {
   display: flex;
   min-width: 0;
   flex: 1;
   flex-direction: column;
+  margin: var(--shell-inset) var(--shell-inset) var(--shell-inset)
+    calc(var(--shell-inset) * (1 - var(--sidebar-progress, 1)));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--shell-radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
 }
 
 .content {
@@ -56,15 +65,19 @@
 /* Only the details toggle stays anchored when the panel resizes the workspace. */
 .detailsToggle {
   position: fixed;
-  top: 0;
+  top: var(--shell-inset);
   right: calc(var(--space-5) + var(--caption-controls-width));
   z-index: 50;
   display: flex;
-  height: var(--toolbar-height);
+  height: calc(var(--toolbar-height) - var(--shell-inset));
   align-items: center;
 }
 
 @media (max-width: 959px) {
+  .main {
+    margin-left: var(--shell-inset);
+  }
+
   .backdrop {
     position: fixed;
     inset: 0;

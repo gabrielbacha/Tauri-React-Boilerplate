@@ -2,12 +2,11 @@
   position: relative;
   z-index: 20;
   display: flex;
-  height: var(--toolbar-height);
-  flex: 0 0 var(--toolbar-height);
+  height: calc(var(--toolbar-height) - var(--shell-inset));
+  flex: 0 0 auto;
   align-items: center;
   gap: var(--space-3);
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
+  border-bottom: 1px solid var(--border-subtle);
   /* The left edge clears the persistent sidebar toggle while the sidebar is closed. The right edge clears the details
      toggle and window controls, and moves with the details panel (--details-progress, on #app-shell) instead of jumping. */
   padding: 0
@@ -28,7 +27,9 @@
 .title {
   min-width: 0;
   overflow: hidden;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

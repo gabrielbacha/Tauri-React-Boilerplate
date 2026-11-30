@@ -96,10 +96,8 @@ export default function HomePage() {
   );
   return (
     <div className={styles.page}>
-      <header className={styles.heading}>
-        <h1>{APP_ROUTES.home.label}</h1>
-        <p>Built-in tools that use real files, preferences and device permissions.</p>
-      </header>
+      {/* The toolbar shows the page title, as in Arc's demo; the heading stays for assistive technology. */}
+      <h1 className="visually-hidden">{APP_ROUTES.home.label}</h1>
       <div className={styles.grid}>
         <DemoPanel title="Saved documents" description="Write a document, import one, or export it to a file.">
           <div className={dashboard.actions}>

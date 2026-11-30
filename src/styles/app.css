@@ -1,20 +1,24 @@
 /* The app's own layout tokens and page defaults. Colours, type, spacing and motion come from Arc's tokens
    (src/components/arc/foundation.css, tuned in arc-overrides.css); component styles live in CSS modules. */
 :root {
-  --toolbar-height: 46px;
-  --sidebar-width: 275px;
+  --toolbar-height: 52px;
+  /* The gap around the content panel, which sits as a white sheet on the grey window. */
+  --shell-inset: 8px;
+  --shell-radius: 12px;
+  --sidebar-width: 248px;
   --details-width: 320px;
   --content-width: 768px;
   --content-gutter: var(--space-8);
-  /* Sidebar, menu and list rows: the height of Arc's own menu items. */
-  --row-height: 2.25rem;
+  /* Sidebar and list rows, as in Arc's demo shell. */
+  --row-height: 2rem;
   /* Toolbar and row icon buttons use Arc's small control; layout around the toolbar toggles reads this. */
   --icon-button-size: var(--control-height-sm);
   /* macOS draws its traffic lights over the top-left corner; the clearance shrinks with the interface zoom. */
   --safe-header-left: calc(88px / var(--interface-zoom, 1));
   /* Windows and Linux draw no native caption buttons, so DragWindowRegion draws three 48px ones. */
   --caption-controls-width: 0px;
-  --sidebar-surface: var(--neutral-1);
+  /* The window behind the content panel, shared by the sidebar and the details panel. */
+  --sidebar-surface: oklch(98.4% 0 0);
   /* Dims the app behind the narrow-width sidebar and details overlays. */
   --scrim: oklch(0% 0 0 / 0.24);
   /* Windows' own close-button red, drawn by DragWindowRegion on Windows and Linux. */
@@ -28,7 +32,7 @@
 }
 
 :root[data-theme="dark"] {
-  --sidebar-surface: oklch(15.5% 0.006 var(--brand-hue));
+  --sidebar-surface: oklch(16% 0 0);
 }
 
 html,
