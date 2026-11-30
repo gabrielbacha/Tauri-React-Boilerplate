@@ -6,9 +6,9 @@
   scroll-margin-top: var(--space-5);
 }
 
-/* A deep link focuses the row from script (tabindex="-1"), where Arc's foundation removes outlines,
+/* A deep link focuses the row from script (see focusFromScript), where Arc's foundation removes outlines,
    so the ring is a shadow. */
-.row:focus {
+.row[data-highlight] {
   box-shadow:
     0 0 0 3px var(--background),
     0 0 0 5px var(--focus-outline);
@@ -16,18 +16,18 @@
 
 .icon {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  flex: 0 0 var(--control-height-lg);
   place-items: center;
   border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 
 .icon svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.75;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
 }
 
 .body {
@@ -63,8 +63,11 @@
   font-size: var(--text-sm);
 }
 
+/* Wide enough for the longest status, so the file name beside it does not re-wrap as the task moves on. */
 .status {
+  min-width: 5.5rem;
   margin-top: 2px;
+  justify-content: center;
   text-transform: capitalize;
 }
 

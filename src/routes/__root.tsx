@@ -4,11 +4,28 @@ import { useEffect } from "react";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { APP_ROUTES, restoreRoute } from "@/shared/routes";
 import { notify } from "@/utils/notify";
+import { focusFromScript } from "@/utils/script-focus";
 
 import { useDirtyRegistry, useDirtySources } from "../context/DirtyStateContext";
 import { SAVE_IN_PROGRESS, useOptionalScratchpadActions } from "../context/ScratchpadContext";
 import BaseLayout from "../layouts/BaseLayout";
+import { loadHomePage, loadSettingsPage, preloadLazyModules } from "./lazy-modules";
 import { shouldBlockNavigation } from "./navigation-policy";
+
+const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+/**
+ * Show the window once the restored page has drawn. Rust keeps a new window hidden until then, so the
+ * loading text, the default page and the default theme never flash before the saved ones.
+ */
+async function revealWhenDrawn(pathname: string): Promise<void> {
+  await (pathname === APP_ROUTES.settings.path ? loadSettingsPage() : loadHomePage()).catch(() => undefined);
+  // One frame commits the page; the next one has painted it.
+  await nextFrame();
+  await nextFrame();
+  await window.desktop.window.reveal().catch(() => undefined);
+  preloadLazyModules();
+}
 
 export const RootRoute = createRootRoute({
   component: Root,
@@ -36,8 +53,7 @@ function Root() {
             notify.info("That task is no longer retained.");
             return;
           }
-          element.tabIndex = -1;
-          element.focus({ preventScroll: true });
+          focusFromScript(element, { preventScroll: true });
           element.scrollIntoView({
             // Follows the in-app Motion setting, which already folds in the system preference.
             behavior: document.documentElement.dataset.reducedMotion === "true" ? "instant" : "smooth",
@@ -52,6 +68,8 @@ function Root() {
         if (!active) return;
         if (saved.route !== router.state.location.pathname) await router.navigate({ to: saved.route });
         if (!active) return;
+        await revealWhenDrawn(router.state.location.pathname);
+        if (!active) return;
         removeNavigation = router.subscribe("onResolved", () => {
           void window.desktop.window
             .setSession({
@@ -61,7 +79,10 @@ function Root() {
         });
         await window.desktop.deepLinks.ready();
       })
-      .catch(() => notify.error("Unable to reopen this window's last page. Continue from the workspace."));
+      .catch(() => {
+        notify.error("Unable to reopen this window's last page. Continue from the workspace.");
+        void revealWhenDrawn(router.state.location.pathname);
+      });
     return () => {
       active = false;
       unsubscribe();

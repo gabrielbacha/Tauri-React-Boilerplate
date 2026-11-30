@@ -1,7 +1,24 @@
+/* A fixed width, so choosing a longer or shorter option never moves the controls beside the select. */
 button.trigger {
+  width: 12rem;
+  max-width: 100%;
   min-width: 0;
   min-height: var(--control-height-md);
   justify-content: space-between;
+}
+
+/* lucide draws 24px when nothing sizes it, which made the chevron larger than the 13px text beside it. */
+button.trigger > svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex: none;
+  stroke-width: var(--icon-stroke);
+}
+
+button.trigger > span > svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
 }
 
 button.trigger:disabled {
@@ -33,9 +50,10 @@ button.trigger:disabled {
 }
 
 .search > svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex: none;
+  stroke-width: var(--icon-stroke);
 }
 
 .search > input {

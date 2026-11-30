@@ -17,6 +17,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
   public componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("Renderer error", error, info);
+    // The window is hidden until the first page draws; show the recovery screen now instead of after the fallback.
+    window.desktop?.window.reveal().catch(() => undefined);
   }
 
   public render() {

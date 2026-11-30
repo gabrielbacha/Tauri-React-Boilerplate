@@ -18,6 +18,14 @@
   --radius-panel: 0.625rem;
   --radius-surface: 1rem;
 
+  /* Icon sizes by role. Arc has no icon token, and lucide draws 24px when nothing sizes it.
+     sm: chevrons, checks and icons inside a field. md: buttons, menu, navigation and row icons, close buttons.
+     lg: alert and toast status glyphs. */
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 18px;
+  --icon-stroke: 1.75;
+
   /* Keyboard focus keeps the app's blue ring, which reads on every surface in both themes. */
   --focus-outline: oklch(58% 0.19 255);
   /* Arc's 59% grey is 4.1:1 on white and 3.9:1 on a highlighted menu row: too light for 12px shortcut text. */

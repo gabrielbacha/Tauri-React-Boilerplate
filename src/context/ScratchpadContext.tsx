@@ -25,6 +25,7 @@ type ScratchpadState = Pick<
   | "document"
   | "documents"
   | "busy"
+  | "pendingAction"
   | "conflict"
   | "hasMore"
   | "listError"
@@ -117,6 +118,7 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
       document: draft.document,
       documents: draft.documents,
       busy: draft.busy,
+      pendingAction: draft.pendingAction,
       conflict: draft.conflict,
       draft: draft.draft,
       savedDraft: draft.savedDraft,
@@ -130,6 +132,7 @@ export function ScratchpadProvider({ children }: { children: ReactNode }) {
       draft.document,
       draft.documents,
       draft.busy,
+      draft.pendingAction,
       draft.conflict,
       draft.hasMore,
       draft.statusLabel,

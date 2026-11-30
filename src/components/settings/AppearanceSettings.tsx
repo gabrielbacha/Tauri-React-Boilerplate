@@ -5,9 +5,10 @@ import { Switch } from "@/components/arc/switch/switch";
 import { SelectMenu } from "@/components/common/SelectMenu";
 import { SettingRow, SettingsSection } from "@/components/settings/SettingsPrimitives";
 import { useDesktop } from "@/context/DesktopContext";
-import { useFeedbackAction } from "@/hooks/useFeedbackAction";
-import { setInterfacePreferences, useInterfacePreferences, ZOOM_LEVELS } from "@/preferences/interface-preferences";
-import type { ThemeMode } from "@/shared/desktop-api";
+import { useInterfacePreferences, ZOOM_LEVELS } from "@/preferences/interface-preferences";
+import type { AppPreferences, ThemeMode } from "@/shared/desktop-api";
+import { errorMessage } from "@/shared/errors";
+import { notify } from "@/utils/notify";
 
 const themes: Array<{ value: ThemeMode; label: string }> = [
   { value: "light", label: "Light" },
@@ -17,8 +18,13 @@ const themes: Array<{ value: ThemeMode; label: string }> = [
 export default function AppearanceSettings(): ReactElement | null {
   const { preferences, updatePreferences } = useDesktop();
   const interfacePreferences = useInterfacePreferences();
-  const { run, busy } = useFeedbackAction();
   if (!preferences) return null;
+  // Controls move on click; a change Rust refuses returns to the saved value with a toast.
+  const save = (patch: Partial<AppPreferences>): void => {
+    updatePreferences(patch).catch((error: unknown) =>
+      notify.error(errorMessage(error, "Unable to save that setting. Try again.")),
+    );
+  };
   return (
     <SettingsSection title="Appearance">
       <SettingRow
@@ -30,7 +36,7 @@ export default function AppearanceSettings(): ReactElement | null {
           aria-label="Restore previous windows on startup"
           checked={preferences.restoreWindows}
           onCheckedChange={(checked) => {
-            if (!busy) void run("restore", () => updatePreferences({ restoreWindows: checked }));
+            save({ restoreWindows: checked });
           }}
         />
       </SettingRow>
@@ -40,7 +46,7 @@ export default function AppearanceSettings(): ReactElement | null {
           options={themes}
           value={preferences.theme}
           onValueChange={(theme) => {
-            if (!busy) void run("theme", () => updatePreferences({ theme: theme as ThemeMode }));
+            save({ theme: theme as ThemeMode });
           }}
         />
       </SettingRow>
@@ -54,7 +60,7 @@ export default function AppearanceSettings(): ReactElement | null {
           label="Interface size"
           value={String(interfacePreferences.zoom)}
           onValueChange={(value) => {
-            if (!busy) void run("interface", async () => setInterfacePreferences({ zoom: Number(value) }));
+            save({ zoom: Number(value) });
           }}
           options={ZOOM_LEVELS.map((zoom) => ({
             value: String(zoom),
@@ -72,7 +78,7 @@ export default function AppearanceSettings(): ReactElement | null {
           label="Motion"
           value={interfacePreferences.motion}
           onValueChange={(motion) => {
-            if (!busy) void run("interface", async () => setInterfacePreferences({ motion }));
+            save({ motion });
           }}
           options={[
             { value: "system", label: "Follow system" },

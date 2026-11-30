@@ -22,6 +22,8 @@ export const commands = {
 	windowGetSession: (options?: InvokeOptions) => __TAURI_INVOKE<WindowSession>("window_get_session", undefined, options),
 	windowSetSession: (patch: WindowSessionPatch, options?: InvokeOptions) => __TAURI_INVOKE<null>("window_set_session", { patch }, options),
 	windowQuit: (options?: InvokeOptions) => __TAURI_INVOKE<null>("window_quit", undefined, options),
+	/**  The interface drew its first complete frame. The window, hidden until now, appears. */
+	windowReveal: (options?: InvokeOptions) => __TAURI_INVOKE<null>("window_reveal", undefined, options),
 	/**  Report the unsaved sources in this window. Quit, update, and close confirm while any exist. */
 	lifecycleSetDirtyState: (dirty: DirtyState, options?: InvokeOptions) => __TAURI_INVOKE<null>("lifecycle_set_dirty_state", { dirty }, options),
 	lifecycleResolveInterruption: (id: string, proceed: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("lifecycle_resolve_interruption", { id, proceed }, options),

@@ -44,6 +44,7 @@ export default function HomePage() {
     selectDocument,
     deleteDocument,
     busy,
+    pendingAction,
     conflict,
     reloadSaved,
     saveAsNew,
@@ -56,7 +57,7 @@ export default function HomePage() {
   } = useScratchpad();
   const command = useCommands();
   const shortcutLabel = useShortcutLabel();
-  const { runAction, isRunning: pending, error } = useAsyncAction();
+  const { runAction, isRunning: pending } = useAsyncAction();
   const run = async (action: () => Promise<unknown>): Promise<void> => {
     await runAction(
       "dashboard",
@@ -100,7 +101,6 @@ export default function HomePage() {
           Search commands…
         </Button>
       </header>
-      {error ? <Alert tone="danger" title={error.message} className={styles.error} /> : null}
       <div className={styles.grid}>
         <DemoPanel title="Saved documents" description="Write a document, import one, or export it to a file.">
           <div className={dashboard.actions}>
@@ -119,7 +119,13 @@ export default function HomePage() {
                 ...documents.map((item) => ({ value: item.id, label: item.title })),
               ]}
             />
-            <Button size="sm" variant="secondary" loading={busy} onClick={() => void selectDocument(null)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy && pendingAction !== "select"}
+              loading={pendingAction === "select"}
+              onClick={() => void selectDocument(null)}
+            >
               New
             </Button>
             <Button size="sm" variant="secondary" disabled={busy || !document} onClick={() => setDeleteOpen(true)}>
@@ -127,7 +133,12 @@ export default function HomePage() {
             </Button>
           </div>
           {hasMore && (
-            <Button size="sm" variant="secondary" loading={busy} onClick={() => void loadMore()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={pendingAction === "loadMore"}
+              onClick={() => void loadMore()}
+            >
               Load more documents
             </Button>
           )}
@@ -167,7 +178,7 @@ export default function HomePage() {
           </div>
           {listError && (
             <Alert tone="warning" title={listError} className={styles.alert}>
-              <Button size="sm" variant="secondary" loading={busy} onClick={() => void refreshDocuments()}>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void refreshDocuments()}>
                 Retry list
               </Button>
             </Alert>
@@ -179,10 +190,20 @@ export default function HomePage() {
               className={styles.alert}
             >
               <span className={dashboard.actions}>
-                <Button size="sm" variant="secondary" loading={busy} onClick={() => void reloadSaved()}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={pendingAction === "reload"}
+                  onClick={() => void reloadSaved()}
+                >
                   Reload saved version
                 </Button>
-                <Button size="sm" variant="secondary" loading={busy} onClick={() => void saveAsNew()}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={pendingAction === "saveAsNew"}
+                  onClick={() => void saveAsNew()}
+                >
                   Save as a new document
                 </Button>
               </span>
@@ -195,6 +216,7 @@ export default function HomePage() {
             description="This removes the saved document from all windows. Unsaved edits in this window will also be discarded."
             confirmLabel="Delete document"
             destructive
+            busy={pendingAction === "delete"}
             onCancel={() => setDeleteOpen(false)}
             onConfirm={() => {
               void deleteDocument().then(() => setDeleteOpen(false));
@@ -203,8 +225,8 @@ export default function HomePage() {
           <div className={dashboard.actions}>
             <Button
               size="sm"
-              loading={busy}
-              disabled={!busy && !dirty && Boolean(document)}
+              loading={pendingAction === "save"}
+              disabled={pendingAction !== "save" && (busy || (!dirty && Boolean(document)))}
               onClick={() => {
                 void saveDraft();
               }}
@@ -217,12 +239,11 @@ export default function HomePage() {
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void exportText()}>
               Export document…
             </Button>
-          </div>
-          {dirty && (
-            <Button variant="secondary" size="sm" disabled={busy} onClick={discardDraft}>
+            {/* Always rendered, so the status line below never moves when typing starts. */}
+            <Button variant="secondary" size="sm" disabled={busy || !dirty} onClick={discardDraft}>
               Discard edits
             </Button>
-          )}
+          </div>
           <p className={dashboard.note} role="status">
             {statusLabel}
           </p>

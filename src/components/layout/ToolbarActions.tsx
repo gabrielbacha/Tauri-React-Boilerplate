@@ -92,7 +92,7 @@ export default function ToolbarActions({
               disabled={busy || updateState.status === "checking" || updateState.status === "downloading"}
               onSelect={() => executeCommand("checkUpdates")}
             >
-              {pendingAction === "checkUpdates" ? "Checking…" : COMMANDS.checkUpdates.label}
+              {COMMANDS.checkUpdates.label}
             </MenuItem>
             <MenuItem
               icon={<Clipboard />}

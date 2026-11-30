@@ -1,7 +1,7 @@
 .item {
   display: flex;
   width: 100%;
-  min-height: 31px;
+  min-height: var(--control-height-lg);
   align-items: center;
   gap: var(--space-2);
   border: 0;
@@ -9,6 +9,8 @@
   padding: 0 var(--space-2);
   background: transparent;
   color: var(--foreground);
+  /* The same size as menu and button text, so the sidebar and the menus beside it read as one scale. */
+  font-size: var(--text-sm);
   text-align: left;
   cursor: default;
   transition: background-color var(--duration-fast) var(--ease-standard);
@@ -16,10 +18,10 @@
 
 .item svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
   color: var(--text-secondary);
-  stroke-width: 1.75;
+  stroke-width: var(--icon-stroke);
 }
 
 .item:hover,

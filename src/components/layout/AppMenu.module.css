@@ -14,12 +14,12 @@
 .profile {
   display: flex;
   min-width: 0;
-  height: 34px;
+  height: var(--control-height-lg);
   flex: 1;
   align-items: center;
   gap: var(--space-2);
   border: 0;
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   padding: 0 var(--space-2);
   background: transparent;
   color: var(--foreground);
@@ -29,7 +29,7 @@
 
 .profile:hover,
 .profile:active,
-.profile[data-state="open"] {
+.profile[aria-expanded="true"] {
   background: var(--surface-muted);
 }
 

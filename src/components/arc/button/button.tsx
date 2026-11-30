@@ -12,6 +12,8 @@ import type { TargetAndTransition, Variants } from "motion/react";
 import { forwardRef, isValidElement, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode, Ref, RefObject } from "react";
 
+import { useDelayedFlag } from "@/hooks/useDelayedFlag";
+
 import { motionTokens } from "../lib/motion-tokens";
 
 import styles from "./button.module.css";
@@ -146,6 +148,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const reduceMotion = useReducedMotion() ?? false;
+  const showLoading = useDelayedFlag(loading);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const key = labelKey(children);
@@ -164,7 +167,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const anchorsLayer =
     (popup !== undefined && popup !== false && popup !== "false") ||
     props.role === "combobox" ||
-    (props as Record<string, unknown>)["data-state"] !== undefined;
+    props["aria-expanded"] !== undefined;
   const inert = disabled || loading || props["aria-disabled"] === true || props["aria-disabled"] === "true";
   const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ");
 
@@ -185,7 +188,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={loading ? (event) => event.preventDefault() : onClick}
     >
       <AnimatePresence initial={false}>
-        {loading ? (
+        {showLoading ? (
           <m.span
             key="loader"
             className={styles.loader}
@@ -200,7 +203,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ) : null}
       </AnimatePresence>
       <m.span
-        className={[styles.labelSlot, loading ? styles.loadingLabel : ""].filter(Boolean).join(" ")}
+        className={[styles.labelSlot, showLoading ? styles.loadingLabel : ""].filter(Boolean).join(" ")}
         style={{ width }}
       >
         <span ref={contentRef} className={styles.labelContent}>

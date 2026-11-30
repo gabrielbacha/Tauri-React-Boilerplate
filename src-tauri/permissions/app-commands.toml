@@ -18,6 +18,7 @@ permissions = [
   "allow-window-get-session",
   "allow-window-set-session",
   "allow-window-quit",
+  "allow-window-reveal",
   "allow-lifecycle-set-dirty-state",
   "allow-lifecycle-resolve-interruption",
   "allow-updates-get-state",

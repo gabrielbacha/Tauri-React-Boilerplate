@@ -44,7 +44,7 @@ export default function ShareDialog({ open, onOpenChange }: { open: boolean; onO
                 .finally(() => setBusy(false));
             }}
           >
-            {busy ? "Copying…" : "Copy workspace summary"}
+            Copy workspace summary
           </Button>
         </DialogActions>
       </DialogContent>

@@ -53,10 +53,6 @@ export async function initializeInterfacePreferences(): Promise<import("@/shared
   }
   return preferences;
 }
-export async function setInterfacePreferences(patch: Partial<InterfacePreferences>): Promise<void> {
-  const preferences = await window.desktop.preferences.update(patch);
-  acceptInterfacePreferences(preferences);
-}
 export function useInterfacePreferences(): InterfacePreferences {
   return useSyncExternalStore(subscribe, getSnapshot, () => DEFAULTS);
 }

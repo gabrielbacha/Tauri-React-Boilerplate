@@ -36,7 +36,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
   destructive?: boolean;
-  /** While true the confirming answer ignores presses, keeps focus, and shows `busyLabel`. */
+  /** While true the confirming answer ignores presses and keeps focus. Its visible label stays, so the button keeps its width; `busyLabel` is what assistive technology hears. */
   busy?: boolean;
   busyLabel?: string;
 }): ReactElement {
@@ -48,8 +48,13 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant={destructive ? "danger" : "primary"} loading={busy} onClick={onConfirm}>
-            {busy && busyLabel ? busyLabel : confirmLabel}
+          <Button
+            variant={destructive ? "danger" : "primary"}
+            loading={busy}
+            aria-label={busy && busyLabel ? busyLabel : undefined}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
           </Button>
         </DialogActions>
       </DialogContent>

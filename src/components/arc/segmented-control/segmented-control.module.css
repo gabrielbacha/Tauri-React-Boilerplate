@@ -48,7 +48,7 @@
 .button {
   position: relative;
   flex: 0 0 auto;
-  min-height: var(--control-height-sm);
+  min-height: calc(var(--control-height-md) - 8px);
   border: 0;
   border-radius: calc(var(--radius-control) - 4px);
   padding: 0 12px;

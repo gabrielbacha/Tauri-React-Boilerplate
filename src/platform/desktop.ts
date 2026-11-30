@@ -136,6 +136,7 @@ export function createDesktopApi(): DesktopApi {
       // Closing goes through Rust, which confirms unsaved work first.
       close: () => current.close(),
       quit: () => done(commands.windowQuit()),
+      reveal: () => done(commands.windowReveal()),
     },
     lifecycle: {
       setDirtyState: (state) => done(commands.lifecycleSetDirtyState(state)),

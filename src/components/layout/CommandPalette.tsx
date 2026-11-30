@@ -69,7 +69,7 @@ export default function CommandPalette({
             Search actions. Use arrow keys to choose and Enter to run.
           </DialogPrimitive.Description>
           <div className={styles.search}>
-            <Search aria-hidden="true" size={18} />
+            <Search aria-hidden="true" className={styles.searchIcon} />
             <input
               autoComplete="off"
               spellCheck={false}

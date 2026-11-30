@@ -6,10 +6,12 @@ import { APP_ROUTES } from "@/shared/routes";
 
 import DeferredSurface from "../components/common/DeferredSurface";
 import StarterPage from "../pages/StarterPage";
-const ShowcasePage = lazy(() => import("../pages/HomePage"));
-const SettingsPage = lazy(() => import("../pages/SettingsPage"));
 import { validateSettingsSearch } from "../settings/settings-navigation";
 import { RootRoute } from "./__root";
+import { loadHomePage, loadSettingsPage } from "./lazy-modules";
+
+const ShowcasePage = lazy(loadHomePage);
+const SettingsPage = lazy(loadSettingsPage);
 
 const HomeRoute = createRoute({
   getParentRoute: () => RootRoute,

@@ -74,15 +74,14 @@ export default function MediaPermissionActions({
         <Button
           size="sm"
           variant="secondary"
+          loading={busy}
           disabled={
-            disabled ||
-            busy ||
-            permission.decision === "denied" ||
-            (granted && permission.capability === "notifications")
+            !busy &&
+            (disabled || permission.decision === "denied" || (granted && permission.capability === "notifications"))
           }
           onClick={() => void run()}
         >
-          {busy ? "Checking…" : granted ? (permission.capability === "notifications" ? "Allowed" : "Test") : "Request"}
+          {granted ? (permission.capability === "notifications" ? "Allowed" : "Test") : "Request"}
         </Button>
         {children}
       </div>

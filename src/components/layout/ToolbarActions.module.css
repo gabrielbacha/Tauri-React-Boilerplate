@@ -8,8 +8,14 @@
   gap: var(--space-3);
   border-bottom: 1px solid var(--border);
   background: var(--background);
-  /* The left edge clears the persistent sidebar toggle while the sidebar is closed. */
-  padding: 0 calc(22px + var(--control-height-md) + var(--caption-controls-width)) 0
+  /* The left edge clears the persistent sidebar toggle while the sidebar is closed. The right edge clears the details
+     toggle and window controls, and moves with the details panel (--details-progress, on #app-shell) instead of jumping. */
+  padding: 0
+    calc(
+      var(--space-5) + (22px + var(--control-height-md) + var(--caption-controls-width) - var(--space-5)) *
+        (1 - var(--details-progress, 0))
+    )
+    0
     max(
       20px,
       calc(
@@ -17,10 +23,6 @@
           var(--sidebar-progress, 1)
       )
     );
-}
-
-.toolbar[data-details-open="true"] {
-  padding-right: var(--space-5);
 }
 
 .title {
@@ -46,8 +48,9 @@
 
 /* The same icon size as the IconButtons beside it. */
 .shareIcon {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
 }
 
 @media (max-width: 959px) {

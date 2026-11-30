@@ -49,8 +49,8 @@ pub async fn blocking<T: Send + 'static>(
 
 /// Broadcast the stored preferences. Reading them here, not passing the caller's copy, means the last
 /// event always carries the latest value even when two writes finish out of order.
-fn broadcast_preferences(app: &AppHandle) {
-    application::preferences_changed(app, &app.state::<AppState>().preferences.get());
+fn broadcast_preferences(app: &AppHandle, before: &AppPreferences) {
+    application::preferences_changed(app, before, &app.state::<AppState>().preferences.get());
 }
 
 #[tauri::command]
@@ -76,8 +76,12 @@ pub async fn preferences_update(
     patch: PreferencesPatch,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let preferences = blocking(&app, move |_, state| state.preferences.update(patch)).await?;
-    broadcast_preferences(&app);
+    let (before, preferences) = blocking(&app, move |_, state| {
+        let before = state.preferences.get();
+        Ok((before, state.preferences.update(patch)?))
+    })
+    .await?;
+    broadcast_preferences(&app, &before);
     Ok(preferences)
 }
 
@@ -96,7 +100,7 @@ pub async fn preferences_migrate_interface(
     })
     .await?;
     if preferences != before {
-        broadcast_preferences(&app);
+        broadcast_preferences(&app, &before);
     }
     Ok(preferences)
 }
@@ -114,13 +118,14 @@ pub async fn shortcuts_set(
     if binding.as_ref().is_some_and(|binding| binding.chars().count() > 80) {
         return Err(AppError::invalid("That shortcut is too long."));
     }
-    let preferences = blocking(&app, move |_, state| {
-        let mut shortcuts = state.preferences.get().shortcuts;
+    let (before, preferences) = blocking(&app, move |_, state| {
+        let before = state.preferences.get();
+        let mut shortcuts = before.shortcuts.clone();
         shortcuts.insert(id, binding);
-        state.preferences.set_shortcuts(&shortcuts)
+        Ok((before, state.preferences.set_shortcuts(&shortcuts)?))
     })
     .await?;
-    broadcast_preferences(&app);
+    broadcast_preferences(&app, &before);
     Ok(preferences)
 }
 
@@ -134,19 +139,20 @@ pub async fn shortcuts_reset(
     id: Option<CommandId>,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let preferences = blocking(&app, move |_, state| {
+    let (before, preferences) = blocking(&app, move |_, state| {
+        let before = state.preferences.get();
         let shortcuts = match id {
             Some(id) => {
-                let mut shortcuts = state.preferences.get().shortcuts;
+                let mut shortcuts = before.shortcuts.clone();
                 shortcuts.remove(&id);
                 shortcuts
             }
             None => ShortcutOverrides::new(),
         };
-        state.preferences.set_shortcuts(&shortcuts)
+        Ok((before, state.preferences.set_shortcuts(&shortcuts)?))
     })
     .await?;
-    broadcast_preferences(&app);
+    broadcast_preferences(&app, &before);
     Ok(preferences)
 }
 
@@ -382,6 +388,15 @@ pub fn deep_links_get_protocol(state: State<'_, AppState>, window: Window) -> Ap
     Ok(PROTOCOL.to_owned())
 }
 
+/// The interface drew its first complete frame. The window, hidden until now, appears.
+#[tauri::command]
+#[specta::specta]
+pub fn window_reveal(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<()> {
+    let label = state.caller(&window)?;
+    application::reveal_window(&app, &label);
+    Ok(())
+}
+
 /// The window listens for events. Queued deep links and interruption requests are delivered now.
 #[tauri::command]
 #[specta::specta]
@@ -442,8 +457,12 @@ pub async fn diagnostics_reset_preferences(
     window: Window,
 ) -> AppResult<AppPreferences> {
     state.caller(&window)?;
-    let preferences = blocking(&app, |_, state| state.preferences.reset()).await?;
-    broadcast_preferences(&app);
+    let (before, preferences) = blocking(&app, |_, state| {
+        let before = state.preferences.get();
+        Ok((before, state.preferences.reset()?))
+    })
+    .await?;
+    broadcast_preferences(&app, &before);
     Ok(preferences)
 }
 

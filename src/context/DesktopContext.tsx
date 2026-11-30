@@ -5,6 +5,7 @@ import { bridgeEvent, createQueryClient, fetchBridged, setBridged, useBridged } 
 import type { AppInfo, AppPreferences, BackgroundTask, PermissionStatus, UpdateState } from "@/shared/desktop-api";
 
 import { acceptInterfacePreferences, initializeInterfacePreferences } from "../preferences/interface-preferences";
+import { createPreferenceWriter } from "./preference-writer";
 
 import styles from "./DesktopContext.module.css";
 
@@ -54,13 +55,20 @@ function DesktopState({ children }: { children: ReactNode }) {
     window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   );
   const theme = preferences?.theme;
+  const [writer] = useState(() => createPreferenceWriter(client, DESKTOP_KEYS.preferences, acceptInterfacePreferences));
 
   useEffect(() => {
     let active = true;
     const desktop = window.desktop;
     // Subscribe before reading, so no change between the read and the subscription is lost.
     const unsubscribe = [
-      bridgeEvent(client, DESKTOP_KEYS.preferences, desktop.preferences.onChanged, acceptInterfacePreferences),
+      // A change that is still saving stays on screen when an older broadcast arrives.
+      bridgeEvent(
+        client,
+        DESKTOP_KEYS.preferences,
+        (callback) => desktop.preferences.onChanged((value) => callback(writer.overlay(value))),
+        acceptInterfacePreferences,
+      ),
       bridgeEvent(client, DESKTOP_KEYS.updates, desktop.updates.onStateChanged),
       bridgeEvent(client, DESKTOP_KEYS.tasks, desktop.tasks.onChanged),
       bridgeEvent(client, DESKTOP_KEYS.permissions, desktop.permissions.onChanged),
@@ -92,16 +100,22 @@ function DesktopState({ children }: { children: ReactNode }) {
       active = false;
       for (const stop of unsubscribe) stop();
     };
-  }, [client]);
+  }, [client, writer]);
 
   useLayoutEffect(() => {
     if (!theme) return undefined;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const update = (): void => {
-      const dark = theme === "dark" || (theme === "system" && media.matches);
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      document.documentElement.style.colorScheme = dark ? "dark" : "light";
-      setResolvedTheme(dark ? "dark" : "light");
+      const next = theme === "dark" || (theme === "system" && media.matches) ? "dark" : "light";
+      const root = document.documentElement;
+      setResolvedTheme(next);
+      if (root.dataset.theme === next) return;
+      // Colour transitions are paused for the switch, so every surface changes in the same frame
+      // instead of buttons fading while the panels behind them snap.
+      root.dataset.themeSwitching = "";
+      root.dataset.theme = next;
+      root.style.colorScheme = next;
+      requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
     };
     update();
     media.addEventListener("change", update);
@@ -115,14 +129,12 @@ function DesktopState({ children }: { children: ReactNode }) {
       preferences,
       updateState,
       permissions,
-      updatePreferences: async (patch) => {
-        setBridged(client, DESKTOP_KEYS.preferences, await window.desktop.preferences.update(patch));
-      },
+      updatePreferences: writer.update,
       checkForUpdates: async () => {
         setBridged(client, DESKTOP_KEYS.updates, await window.desktop.updates.check());
       },
     }),
-    [appInfo, client, permissions, preferences, resolvedTheme, updateState],
+    [appInfo, client, permissions, preferences, resolvedTheme, updateState, writer],
   );
 
   if (status instanceof Error) throw status;

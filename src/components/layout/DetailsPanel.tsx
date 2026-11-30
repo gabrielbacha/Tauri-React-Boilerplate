@@ -1,7 +1,6 @@
 import { m, type MotionValue } from "motion/react";
-import { useEffect, useState } from "react";
 
-import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
+import { useDiagnostics } from "@/hooks/useDiagnostics";
 import { isActiveTask, isCompletedTask } from "@/shared/tasks";
 
 import { useDesktop, useTasks } from "../../context/DesktopContext";
@@ -25,19 +24,7 @@ export default function DetailsPanel({
 }) {
   const { appInfo, permissions, updateState } = useDesktop();
   const tasks = useTasks();
-  const [diagnostics, setDiagnostics] = useState<DiagnosticsSnapshot | null>(null);
-
-  useEffect(() => {
-    if (!open || diagnostics) return;
-    let active = true;
-    void window.desktop.diagnostics
-      .get()
-      .then((snapshot) => active && setDiagnostics(snapshot))
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [diagnostics, open]);
+  const { data: diagnostics } = useDiagnostics(open);
 
   const activeTasks = tasks.filter(isActiveTask);
   const completedTasks = tasks.filter(isCompletedTask);
@@ -102,8 +89,11 @@ export default function DetailsPanel({
             <PanelSection title="Application">
               <DetailRow label="Version" value={appInfo?.version ?? "—"} />
               <DetailRow label="Updates" value={updateLabel(updateState.status)} />
-              <DetailRow label="Webview" value={diagnostics ? capitalize(diagnostics.webviewHealth) : "Checking…"} />
-              <DetailRow label="Protocol" value={diagnostics?.protocolRegistered ? "Registered" : "Not registered"} />
+              <DetailRow label="Webview" value={diagnostics ? capitalize(diagnostics.webviewHealth) : "—"} />
+              <DetailRow
+                label="Protocol"
+                value={diagnostics ? (diagnostics.protocolRegistered ? "Registered" : "Not registered") : "—"}
+              />
             </PanelSection>
 
             <PanelSection title="Deep links">

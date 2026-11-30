@@ -1,21 +1,21 @@
 /* Element plus class outranks Arc's single-class size rules, whichever stylesheet loads first. */
 button.icon {
   width: var(--control-height-md);
-  min-height: var(--control-height-md);
   flex: 0 0 var(--control-height-md);
   padding: 0;
   border-radius: var(--radius-control);
 }
 
 button.icon svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.75;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
 }
 
-/* A toggle that is on, or a trigger whose menu is open. aria-expanded alone (the sidebar toggle) stays flat. */
+/* A toggle that is on, or a trigger whose menu is open. A Hint around the trigger overwrites Radix's data-state,
+   so the open state comes from aria-expanded on a popup trigger. aria-expanded alone (the sidebar toggle) stays flat. */
 button.icon[aria-pressed="true"],
-button.icon[data-state="open"] {
+button.icon[aria-haspopup][aria-expanded="true"] {
   color: var(--foreground);
   background: var(--surface-muted);
 }

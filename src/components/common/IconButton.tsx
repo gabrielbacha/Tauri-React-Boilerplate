@@ -20,7 +20,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       ref={ref}
       type="button"
       variant={variant}
-      size="sm"
+      size="md"
       aria-label={label}
       className={[styles.icon, className].filter(Boolean).join(" ")}
       {...props}

@@ -59,13 +59,14 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const collapsed = isSettings ? settingsCollapsed : workspaceSidebar.collapsed;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const preview = useSidebarPreview(collapsed && !narrow && !paletteOpen);
-  const previewProgress = usePanelMotion(preview.open);
+  const { progress: previewProgress } = usePanelMotion(preview.open);
   const workspaceSize = usePanelWidth("sidebar", 275, 240);
   const settingsSize = usePanelWidth("settings", 275, 240);
   const sidebarSize = isSettings ? settingsSize : workspaceSize;
-  const sidebarProgress = usePanelMotion(!collapsed);
+  const sidebarMotion = usePanelMotion(!collapsed);
+  const sidebarProgress = sidebarMotion.progress;
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const detailsProgress = usePanelMotion(detailsOpen);
+  const { progress: detailsProgress } = usePanelMotion(detailsOpen);
   const detailsSize = usePanelWidth("details", 320, 280, 400 + (!collapsed && !narrow ? sidebarSize.width : 0));
   const [shareOpen, setShareOpen] = useState(false);
   const detailsOverlay = useMediaQuery("(max-width: 1099px)");
@@ -89,6 +90,8 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
     settings: () => navigate(APP_ROUTES.settings.path),
     toggleDetails: () => setDetailsOpen((open) => !open),
     toggleSidebar: async () => {
+      // Docking the hover preview keeps the sidebar where it is instead of collapsing it and growing it back.
+      if (collapsed && preview.open) sidebarMotion.snap(1);
       preview.close();
       if (isSettings) {
         setSettingsCollapsed((value) => !value);
@@ -169,6 +172,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
             "--sidebar-progress": sidebarProgress,
             "--sidebar-preview-progress": previewProgress,
             "--sidebar-width": `${sidebarSize.width}px`,
+            "--details-progress": detailsProgress,
           } as React.ComponentProps<typeof m.div>["style"]
         }
         data-sidebar-collapsed={collapsed}

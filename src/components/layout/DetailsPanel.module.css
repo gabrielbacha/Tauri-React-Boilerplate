@@ -36,6 +36,7 @@
   width: var(--details-width);
   height: calc(100% - var(--toolbar-height));
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: var(--space-2) var(--space-6) var(--space-8);
 }
 
@@ -58,7 +59,7 @@
 
 .row {
   display: flex;
-  min-height: 32px;
+  min-height: var(--control-height-lg);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);

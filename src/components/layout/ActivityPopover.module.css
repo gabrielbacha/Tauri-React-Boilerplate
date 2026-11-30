@@ -57,11 +57,12 @@
 }
 
 .item > svg {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-md);
+  height: var(--icon-md);
   flex: 0 0 16px;
   margin-top: 1px;
   color: var(--text-secondary);
+  stroke-width: var(--icon-stroke);
 }
 
 .text {

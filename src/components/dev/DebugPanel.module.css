@@ -60,9 +60,10 @@
 }
 
 .title svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex: none;
+  stroke-width: var(--icon-stroke);
 }
 
 .headerActions {
@@ -80,8 +81,9 @@ button.compactIcon {
 }
 
 button.compactIcon svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
 }
 
 /* Tabs */
@@ -402,8 +404,9 @@ button.copyButton {
 }
 
 button.copyButton svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
 }
 
 /* Errors */

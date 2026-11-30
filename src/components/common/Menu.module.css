@@ -13,9 +13,9 @@
 }
 
 .icon svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.75;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  stroke-width: var(--icon-stroke);
 }
 
 .label {
@@ -43,8 +43,9 @@
 }
 
 .indicator svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: var(--icon-stroke);
 }
 
 .heading {

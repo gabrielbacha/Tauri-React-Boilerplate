@@ -29,6 +29,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             c::window_get_session,
             c::window_set_session,
             c::window_quit,
+            c::window_reveal,
             c::lifecycle_set_dirty_state,
             c::lifecycle_resolve_interruption,
             c::updates_get_state,

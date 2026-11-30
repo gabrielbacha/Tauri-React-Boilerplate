@@ -26,6 +26,11 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**"] },
+    // Transform the startup graph and the split pages before the webview asks, so the first view and the
+    // first visit to Settings don't wait for React Compiler to run over each file in development.
+    warmup: {
+      clientFiles: ["./src/index.ts", "./src/App.tsx", "./src/pages/*.tsx", "./src/components/layout/*.tsx"],
+    },
     // Tauri adds app.security.headers to the built app only; send the same headers in development.
     headers: {
       "Cross-Origin-Opener-Policy": "same-origin",

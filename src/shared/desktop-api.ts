@@ -88,6 +88,8 @@ export interface DesktopApi {
     toggleMaximize: () => Promise<void>;
     close: () => Promise<void>;
     quit: () => Promise<void>;
+    /** Show this window. It stays hidden after loading until the interface has drawn its first page. */
+    reveal: () => Promise<void>;
   };
   lifecycle: {
     setDirtyState: (state: DirtyState) => Promise<void>;

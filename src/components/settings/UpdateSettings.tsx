@@ -1,5 +1,8 @@
 import { useCallback, type ReactElement } from "react";
 
+import { errorMessage } from "@/shared/errors";
+import { notify } from "@/utils/notify";
+
 import { useDesktop } from "../../context/DesktopContext";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { useFeedbackAction } from "../../hooks/useFeedbackAction";
@@ -10,7 +13,7 @@ import { SettingRow, SettingsSection } from "./SettingsPrimitives";
 
 export default function UpdateSettings(): ReactElement | null {
   const { preferences, updatePreferences, updateState, checkForUpdates } = useDesktop();
-  const { run, busy } = useFeedbackAction();
+  const { run, pending } = useFeedbackAction();
   const checkAction = useAsyncAction(
     useCallback(async () => {
       await checkForUpdates();
@@ -28,7 +31,9 @@ export default function UpdateSettings(): ReactElement | null {
           aria-label="Automatic update checks"
           checked={preferences.checkForUpdatesAutomatically}
           onCheckedChange={(checked) => {
-            if (!busy) void run("updates", () => updatePreferences({ checkForUpdatesAutomatically: checked }));
+            updatePreferences({ checkForUpdatesAutomatically: checked }).catch((error: unknown) =>
+              notify.error(errorMessage(error, "Unable to save that setting. Try again.")),
+            );
           }}
         />
       </SettingRow>
@@ -36,7 +41,7 @@ export default function UpdateSettings(): ReactElement | null {
         <Button
           size="sm"
           variant="secondary"
-          loading={busy || checkAction.isRunning || updateState.status === "checking"}
+          loading={pending === "restart" || checkAction.isRunning || updateState.status === "checking"}
           disabled={updateState.status === "downloading"}
           onClick={() =>
             updateState.status === "ready"
@@ -44,7 +49,7 @@ export default function UpdateSettings(): ReactElement | null {
               : void checkAction.run()
           }
         >
-          {updateState.status === "ready" ? "Restart to update" : checkAction.isRunning ? "Checking…" : "Check now"}
+          {updateState.status === "ready" ? "Restart to update" : "Check now"}
         </Button>
       </SettingRow>
       {checkAction.state === "error" || updateState.status === "error" ? (

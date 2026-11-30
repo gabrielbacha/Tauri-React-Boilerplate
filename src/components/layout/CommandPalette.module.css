@@ -1,7 +1,16 @@
 /* Arc's dialog surface, wider and without its header, around a search field and a list. Element plus class outranks Arc's width. */
+/* Anchored near the top instead of centred, so the search field stays under the cursor as results shrink. */
 div.palette {
   width: min(540px, calc(100vw - var(--space-8)));
+  margin: 15vh auto auto;
   overflow: hidden;
+}
+
+.searchIcon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex: none;
+  stroke-width: var(--icon-stroke);
 }
 
 .search {
@@ -42,7 +51,8 @@ div.palette {
   justify-content: space-between;
   gap: var(--space-4);
   border: 0;
-  border-radius: calc(var(--radius-panel) - var(--space-2));
+  /* Rows inside a layer share one radius with menu and select rows. */
+  border-radius: calc(var(--radius-control) - 4px);
   padding: 0 var(--space-3);
   background: transparent;
   color: var(--foreground);

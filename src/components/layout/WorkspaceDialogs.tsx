@@ -4,10 +4,12 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import DeferredSurface from "@/components/common/DeferredSurface";
 import type { PaletteCommand } from "@/components/layout/CommandPalette";
 import type { ActionResult } from "@/hooks/useAsyncAction";
+import { loadAboutDialog, loadCommandPalette, loadShareDialog } from "@/routes/lazy-modules";
 import { RELOAD_DESCRIPTION } from "@/shared/interruptions";
-const AboutDialog = lazy(() => import("@/components/layout/AboutDialog"));
-const ShareDialog = lazy(() => import("@/components/layout/ShareDialog"));
-const CommandPalette = lazy(() => import("@/components/layout/CommandPalette"));
+
+const AboutDialog = lazy(loadAboutDialog);
+const ShareDialog = lazy(loadShareDialog);
+const CommandPalette = lazy(loadCommandPalette);
 interface Props {
   shareOpen: boolean;
   setShareOpen: (open: boolean) => void;

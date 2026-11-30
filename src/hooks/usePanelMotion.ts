@@ -1,4 +1,4 @@
-import { animate, useMotionValue, useTransform } from "motion/react";
+import { animate, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useEffect } from "react";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -7,7 +7,11 @@ import { useInterfacePreferences } from "@/preferences/interface-preferences";
 // Matches the extracted shell's duration-based spring. Clamp layout, not the spring itself.
 export const PANEL_SPRING = { type: "spring", duration: 0.5, bounce: 0 } as const;
 
-export function usePanelMotion(open: boolean) {
+/**
+ * `progress` runs from 0 to 1 as a panel closes and opens. `snap` puts it at a value at once, for a change that must
+ * not animate: docking a sidebar that is already fully shown as a preview. The next animation then starts there.
+ */
+export function usePanelMotion(open: boolean): { progress: MotionValue<number>; snap: (value: 0 | 1) => void } {
   const progress = useMotionValue(open ? 1 : 0);
   const systemReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { motion } = useInterfacePreferences();
@@ -21,5 +25,5 @@ export function usePanelMotion(open: boolean) {
     const animation = animate(progress, open ? 1 : 0, PANEL_SPRING);
     return () => animation.stop();
   }, [open, progress, reduced]);
-  return bounded;
+  return { progress: bounded, snap: (value) => progress.jump(value) };
 }

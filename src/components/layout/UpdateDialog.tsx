@@ -36,7 +36,7 @@ export default function UpdateDialog() {
                 .finally(() => setRestarting(false));
             }}
           >
-            {restarting ? "Restarting…" : "Restart to update"}
+            Restart to update
           </Button>
         </DialogActions>
       </DialogContent>

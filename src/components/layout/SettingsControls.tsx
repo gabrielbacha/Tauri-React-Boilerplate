@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 import { LoadingState } from "@/components/common/ResourceState";
 import AdvancedSettings from "@/components/settings/AdvancedSettings";
@@ -19,7 +19,8 @@ export default function SettingsControls({
   setting?: string;
   embedded?: boolean;
 }) {
-  useEffect(() => {
+  // Before paint, so a new section never shows one frame at the previous section's scroll position.
+  useLayoutEffect(() => {
     if (setting) {
       const frame = requestAnimationFrame(() => focusSetting(setting));
       return () => cancelAnimationFrame(frame);

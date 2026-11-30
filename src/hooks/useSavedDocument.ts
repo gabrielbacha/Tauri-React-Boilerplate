@@ -25,6 +25,9 @@ export interface DocumentAdapter {
 // Preserve the original final offset (1,000,000) plus its 100-row page.
 const MAX_LOADED_DOCUMENTS = 1_000_100;
 
+/** The document action that is running, so only its own button shows a spinner. */
+export type DocumentAction = "save" | "saveAsNew" | "select" | "reload" | "delete" | "loadMore";
+
 export interface SavedDocumentController {
   document: SavedDocument | null;
   documents: DocumentSummary[];
@@ -33,7 +36,9 @@ export interface SavedDocumentController {
   savedDraft: string;
   statusLabel: string;
   dirty: boolean;
+  /** True while the first read or any action runs. Blocks other actions; it does not mean "show a spinner". */
   busy: boolean;
+  pendingAction: DocumentAction | null;
   pendingWrite: boolean;
   conflict: boolean;
   hasMore: boolean;
@@ -63,6 +68,7 @@ export function useSavedDocument(
   const [hasMore, setHasMore] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
+  const [pendingAction, setPendingAction] = useState<DocumentAction | null>(null);
   const [pendingWrite, setPendingWrite] = useState(false);
   const [conflict, setConflict] = useState(false);
   const dirty = draft !== (document?.text ?? "") || title !== (document?.title ?? "Untitled");
@@ -148,6 +154,8 @@ export function useSavedDocument(
       try {
         const next = await api.documents.get(id);
         if (!active || request !== generation || latest.current.document?.id !== id || locked.current) return;
+        // This window's own save also broadcasts a change. Same revision: nothing changed elsewhere.
+        if (next && next.revision === latest.current.document?.revision) return;
         if (latest.current.dirty) setConflict(true);
         else adopt(next);
       } catch {
@@ -176,10 +184,11 @@ export function useSavedDocument(
     };
   }, [adopt, api.documents, api.window, ready, refresh, scheduleRefresh, toast]);
   const run = useCallback(
-    async (action: () => Promise<boolean>, write = false): Promise<boolean> => {
+    async (id: DocumentAction, action: () => Promise<boolean>, write = false): Promise<boolean> => {
       if (locked.current || latest.current.busy) return false;
       locked.current = true;
       setBusy(true);
+      setPendingAction(id);
       setPendingWrite(write);
       try {
         return await action();
@@ -189,6 +198,7 @@ export function useSavedDocument(
       } finally {
         locked.current = false;
         setBusy(false);
+        setPendingAction(null);
         setPendingWrite(false);
         if (invalidated.current) scheduleRefresh();
         const pending = replay.current;
@@ -201,34 +211,42 @@ export function useSavedDocument(
   );
   const saveDraft = useCallback(
     () =>
-      run(async () => {
-        const current = latest.current;
-        const input = { title: current.title, text: current.draft };
-        if (current.document) {
-          const result = await api.documents.save(current.document.id, current.document.revision, input);
-          if (result.status === "conflict") {
-            setConflict(true);
-            return false;
-          }
-          adopt(result.document);
-        } else adopt(await api.documents.create(input));
-        invalidated.current = true;
-        return true;
-      }, true),
+      run(
+        "save",
+        async () => {
+          const current = latest.current;
+          const input = { title: current.title, text: current.draft };
+          if (current.document) {
+            const result = await api.documents.save(current.document.id, current.document.revision, input);
+            if (result.status === "conflict") {
+              setConflict(true);
+              return false;
+            }
+            adopt(result.document);
+          } else adopt(await api.documents.create(input));
+          invalidated.current = true;
+          return true;
+        },
+        true,
+      ),
     [adopt, api.documents, run],
   );
   const saveAsNew = useCallback(
     () =>
-      run(async () => {
-        adopt(await api.documents.create({ title: latest.current.title, text: latest.current.draft }));
-        invalidated.current = true;
-        return true;
-      }, true),
+      run(
+        "saveAsNew",
+        async () => {
+          adopt(await api.documents.create({ title: latest.current.title, text: latest.current.draft }));
+          invalidated.current = true;
+          return true;
+        },
+        true,
+      ),
     [adopt, api.documents, run],
   );
   const selectDocument = useCallback(
     (id: string | null) =>
-      run(async () => {
+      run("select", async () => {
         if (latest.current.dirty) {
           toast.info("Save or discard your edits before switching documents.");
           return false;
@@ -240,7 +258,7 @@ export function useSavedDocument(
   );
   const reloadSaved = useCallback(
     () =>
-      run(async () => {
+      run("reload", async () => {
         adopt(latest.current.document ? await api.documents.get(latest.current.document.id) : null);
         return true;
       }),
@@ -248,22 +266,26 @@ export function useSavedDocument(
   );
   const deleteDocument = useCallback(
     () =>
-      run(async () => {
-        const current = latest.current.document;
-        if (!current) return false;
-        if (!(await api.documents.delete(current.id, current.revision))) {
-          setConflict(true);
-          return false;
-        }
-        adopt(null);
-        invalidated.current = true;
-        return true;
-      }, true),
+      run(
+        "delete",
+        async () => {
+          const current = latest.current.document;
+          if (!current) return false;
+          if (!(await api.documents.delete(current.id, current.revision))) {
+            setConflict(true);
+            return false;
+          }
+          adopt(null);
+          invalidated.current = true;
+          return true;
+        },
+        true,
+      ),
     [adopt, api.documents, run],
   );
   const loadMore = useCallback(
     () =>
-      run(async () => {
+      run("loadMore", async () => {
         loaded.current = Math.min(MAX_LOADED_DOCUMENTS, loaded.current + 100);
         await refresh();
         return true;
@@ -284,6 +306,7 @@ export function useSavedDocument(
     documents,
     dirty,
     busy,
+    pendingAction,
     pendingWrite,
     conflict,
     savedDraft: document?.text ?? "",

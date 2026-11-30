@@ -1,6 +1,7 @@
 //! Page-load, window and run-loop events.
 
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use tauri::webview::{PageLoadEvent, PageLoadPayload};
 use tauri::{AppHandle, Manager, RunEvent, Runtime, Webview, Window, WindowEvent};
@@ -14,6 +15,22 @@ use crate::interruption::{InterruptionKind, Proceed};
 use crate::menu;
 use crate::state::{AppState, lock};
 use crate::windows::lifecycle::{CloseAction, close_action};
+
+/// How long a loaded page may take to draw its first frame before the window is shown anyway.
+/// A cold development start transforms every module first, so this is generous.
+const REVEAL_FALLBACK: Duration = Duration::from_secs(5);
+
+/// Show a hidden window and focus it. A visible window, such as one whose page reloaded, is left alone.
+pub fn reveal_window<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    if window.is_visible().unwrap_or(true) {
+        return;
+    }
+    let _ = window.show();
+    let _ = window.set_focus();
+}
 
 pub fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<'_>) {
     let app = webview.app_handle();
@@ -40,10 +57,13 @@ pub fn on_page_load<R: Runtime>(webview: &Webview<R>, payload: &PageLoadPayload<
             if let Some(record) = state.windows().get_mut(&label) {
                 record.loaded = true;
             }
-            if let Some(window) = app.get_webview_window(&label) {
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
+            // The interface reveals the window once its first complete frame is drawn (`window_reveal`), so the
+            // loading steps never show. If the interface fails before that, the window still appears.
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(REVEAL_FALLBACK).await;
+                reveal_window(&app, &label);
+            });
         }
     }
 }

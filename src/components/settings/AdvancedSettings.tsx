@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 
+import { useDiagnostics } from "@/hooks/useDiagnostics";
 import type { DiagnosticsSnapshot } from "@/shared/desktop-api";
 import { RELOAD_DESCRIPTION } from "@/shared/interruptions";
 import { notify } from "@/utils/notify";
@@ -8,7 +9,7 @@ import { useFeedbackAction } from "../../hooks/useFeedbackAction";
 import { Button } from "../arc/button/button";
 import { Dialog, DialogContent } from "../arc/dialog/dialog";
 import { DialogActions } from "../common/DialogActions";
-import { LoadingState, RecoverableError } from "../common/ResourceState";
+import { RecoverableError } from "../common/ResourceState";
 
 import styles from "./Settings.module.css";
 
@@ -16,45 +17,22 @@ type Confirmation = "reload" | "reset";
 
 export default function AdvancedSettings(): ReactElement {
   const { run, pending, busy } = useFeedbackAction();
-  const [diagnostics, setDiagnostics] = useState<DiagnosticsSnapshot | null>(null);
-  const [diagnosticsError, setDiagnosticsError] = useState(false);
+  const { data: diagnostics, isError: diagnosticsError, refetch } = useDiagnostics();
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const confirmationTrigger = useRef<HTMLButtonElement | null>(null);
 
-  const loadDiagnostics = useCallback(async (): Promise<void> => {
-    try {
-      const nextDiagnostics = await window.desktop.diagnostics.get();
-      setDiagnostics(nextDiagnostics);
-      setDiagnosticsError(false);
-    } catch {
-      setDiagnosticsError(true);
-    }
-  }, []);
-  useEffect(() => {
-    void loadDiagnostics();
-  }, [loadDiagnostics]);
   return (
     <>
       <section>
         <div className={styles.advanced}>
-          {diagnosticsError ? (
-            <RecoverableError message="Diagnostics are unavailable." onRetry={() => void loadDiagnostics()} />
-          ) : !diagnostics ? (
-            <LoadingState label="Collecting diagnostics…" />
+          {diagnosticsError && !diagnostics ? (
+            <RecoverableError message="Diagnostics are unavailable." onRetry={() => void refetch()} />
           ) : (
-            <dl id="setting-diagnostics" tabIndex={-1} className={styles.diagnostics}>
-              <Diagnostic label="Application" value={`${diagnostics.app.name} ${diagnostics.app.version}`} />
-              <Diagnostic label="System" value={`${diagnostics.app.platform} · ${diagnostics.app.arch}`} />
-              <Diagnostic
-                label="Runtime"
-                value={`Tauri ${diagnostics.versions.tauri} · Webview ${diagnostics.versions.webview}`}
-              />
-              <Diagnostic label="Webview" value={diagnostics.webviewHealth} />
-              <Diagnostic
-                label="Protocol"
-                value={`${diagnostics.app.protocol} · ${diagnostics.protocolRegistered ? "registered" : "not registered"}`}
-              />
-              <Diagnostic label="Updater" value={diagnostics.updateStatus} />
+            // Before the first snapshot the same rows show a dash, so the list keeps its size when values arrive.
+            <dl id="setting-diagnostics" className={styles.diagnostics} aria-busy={!diagnostics || undefined}>
+              {diagnosticRows(diagnostics).map(([label, value]) => (
+                <Diagnostic key={label} label={label} value={value} />
+              ))}
             </dl>
           )}
           <div className={styles.actions}>
@@ -66,7 +44,7 @@ export default function AdvancedSettings(): ReactElement {
               disabled={busy && pending !== "copy"}
               onClick={() => void run("copy", () => window.desktop.diagnostics.copyReport(), "Diagnostics copied")}
             >
-              {pending === "copy" ? "Copying…" : "Copy diagnostics"}
+              Copy diagnostics
             </Button>
             <Button
               id="setting-open-logs"
@@ -145,19 +123,26 @@ export default function AdvancedSettings(): ReactElement {
                 })
               }
             >
-              {confirmation === "reload"
-                ? busy
-                  ? "Reloading…"
-                  : "Reload workspace"
-                : busy
-                  ? "Resetting…"
-                  : "Reset preferences"}
+              {confirmation === "reload" ? "Reload workspace" : "Reset preferences"}
             </Button>
           </DialogActions>
         </DialogContent>
       </Dialog>
     </>
   );
+}
+
+function diagnosticRows(diagnostics: DiagnosticsSnapshot | undefined): Array<[string, string]> {
+  if (!diagnostics)
+    return ["Application", "System", "Runtime", "Webview", "Protocol", "Updater"].map((label) => [label, "—"]);
+  return [
+    ["Application", `${diagnostics.app.name} ${diagnostics.app.version}`],
+    ["System", `${diagnostics.app.platform} · ${diagnostics.app.arch}`],
+    ["Runtime", `Tauri ${diagnostics.versions.tauri} · Webview ${diagnostics.versions.webview}`],
+    ["Webview", diagnostics.webviewHealth],
+    ["Protocol", `${diagnostics.app.protocol} · ${diagnostics.protocolRegistered ? "registered" : "not registered"}`],
+    ["Updater", diagnostics.updateStatus],
+  ];
 }
 
 function Diagnostic({ label, value }: { label: string; value: string }): ReactElement {

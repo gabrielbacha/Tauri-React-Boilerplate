@@ -24,16 +24,22 @@ test("the copied Arc files carry every patch", () => {
 
 test("applies patches once and leaves patched files alone", () => {
   write(
-    "switch/switch.tsx",
+    "tooltip/tooltip.tsx",
     'import { motion, useReducedMotion } from "motion/react";\nconst a = <motion.span />;\nconst b = motionTokens.ease;\n',
   );
-  write("switch/switch.module.css", ".switch:focus-visible {\n  outline: none;\n}\n.label {}\n");
+  write(
+    "switch/switch.module.css",
+    ".switch:focus-visible {\n  outline: none;\n}\n.track {\n  width: 42px;\n  height: 24px;\n  padding: 3px;\n}\n.thumb {\n  width: 18px;\n  height: 18px;\n}\n",
+  );
   assert.deepEqual(applyPatches(root), []);
   assert.equal(
-    read("switch/switch.tsx"),
+    read("tooltip/tooltip.tsx"),
     'import { m, useReducedMotionConfig as useReducedMotion } from "motion/react";\nconst a = <m.span />;\nconst b = motionTokens.ease;\n',
   );
-  assert.equal(read("switch/switch.module.css"), ".label {}\n");
+  assert.equal(
+    read("switch/switch.module.css"),
+    ".track {\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n}\n.thumb {\n  width: 16px;\n  height: 16px;\n}\n",
+  );
   assert.deepEqual(applyPatches(root), []);
   assert.deepEqual(patchErrors(root), []);
 });

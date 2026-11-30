@@ -33,7 +33,7 @@
   cursor: progress;
 }
 /* Anchors of floating layers never scale: Radix opens on pointerdown and would measure a shrunken trigger. */
-.button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"]) {
+.button:is([aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded], [role="combobox"]) {
   transform: none !important;
 }
 /* The slot's width follows the incoming label on a spring. The label stays centered and may overflow evenly while the slot catches up;
@@ -125,6 +125,9 @@
 .ghost:active:not(:disabled) {
   color: var(--foreground);
   background: var(--surface-muted);
+}
+.ghost:active:not(:disabled) {
+  background: color-mix(in oklab, var(--surface-muted), var(--foreground) 7%);
 }
 .danger:active:not(:disabled) {
   border-color: var(--danger);

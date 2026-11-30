@@ -13,6 +13,16 @@ const BARE_HOOK = /(?<!\bas)(^|[\s,])useReducedMotion(?=\s*(,|$))/;
 const FULL_MOTION = /(^|[\s,])motion(?=\s*(,|$))/;
 const FULL_MOTION_USE = /\bmotion\.(?=[a-z])/g;
 const ROW_HEIGHT = "var(--control-height-md)";
+const DELAYED_SPINNER =
+  "A button shows its spinner only when the action outlasts a short delay, so quick IPC calls never flash a spinner and hide the label. Input and aria-busy still follow `loading` at once.";
+
+/** A patch whose replacement keeps the text it looks for, such as an added line: applied once its replacement is present. */
+const addition = (file, why, find, replace) => ({
+  why,
+  file,
+  transform: (source) => (source.includes(replace) ? source : source.replace(find, replace)),
+  applied: (source) => source.includes(replace),
+});
 
 /** Each patch names one file, or `files` to match several, and edits it with either find/replace or transform/applied. */
 export const PATCHES = [
@@ -112,6 +122,93 @@ export const PATCHES = [
     file: "dialog/dialog.module.css",
     find: "transform: translateY(4px) scale(0.98);",
     replace: "transform: translateY(4px) scale(0.99);",
+  },
+  addition(
+    "button/button.tsx",
+    DELAYED_SPINNER,
+    'import { motionTokens } from "../lib/motion-tokens";\n',
+    'import { useDelayedFlag } from "@/hooks/useDelayedFlag";\n\nimport { motionTokens } from "../lib/motion-tokens";\n',
+  ),
+  addition(
+    "button/button.tsx",
+    DELAYED_SPINNER,
+    "  const reduceMotion = useReducedMotion() ?? false;\n  const buttonRef",
+    "  const reduceMotion = useReducedMotion() ?? false;\n  const showLoading = useDelayedFlag(loading);\n  const buttonRef",
+  ),
+  {
+    why: DELAYED_SPINNER,
+    file: "button/button.tsx",
+    find: "        {loading ? (\n",
+    replace: "        {showLoading ? (\n",
+  },
+  {
+    why: DELAYED_SPINNER,
+    file: "button/button.tsx",
+    find: /(?<!show)loading \? styles\.loadingLabel/,
+    replace: "showLoading ? styles.loadingLabel",
+  },
+  {
+    why: "Only menu, popover and dialog triggers count as layer anchors. A tooltip also passes data-state to its trigger, which turned off the press animation of every button with a hint.",
+    file: "button/button.tsx",
+    find: '    props.role === "combobox" ||\n    (props as Record<string, unknown>)["data-state"] !== undefined;\n',
+    replace: '    props.role === "combobox" ||\n    props["aria-expanded"] !== undefined;\n',
+  },
+  {
+    why: "Only menu, popover and dialog triggers count as layer anchors. A tooltip also passes data-state to its trigger, which turned off the press animation of every button with a hint.",
+    file: "button/button.module.css",
+    find: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [data-state], [role="combobox"])',
+    replace: '.button:is([aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded], [role="combobox"])',
+  },
+  addition(
+    "button/button.module.css",
+    "A pressed ghost button gets a deeper fill than its hover, so a click on a hovered icon button is visible.",
+    ".danger:active:not(:disabled) {\n",
+    ".ghost:active:not(:disabled) {\n  background: color-mix(in oklab, var(--surface-muted), var(--foreground) 7%);\n}\n.danger:active:not(:disabled) {\n",
+  ),
+  {
+    why: "The segmented control's items are 20px, so the whole control (3px track padding and a 1px border on each side) matches the 28px controls beside it.",
+    file: "segmented-control/segmented-control.module.css",
+    find: "  min-height: var(--control-height-sm);\n",
+    replace: "  min-height: calc(var(--control-height-md) - 8px);\n",
+  },
+  ...[
+    [
+      "  margin-block: calc((var(--text-lg) * var(--leading-body) - 2rem) / 2);\n",
+      "  margin-block: calc((var(--text-lg) * var(--leading-body) - var(--control-height-md)) / 2);\n",
+    ],
+    ["  width: 2rem;\n  height: 2rem;\n", "  width: var(--control-height-md);\n  height: var(--control-height-md);\n"],
+  ].map(([find, replace]) => ({
+    why: "The dialog close button uses the control height (28px), the same as every other icon button, instead of a fixed 32px.",
+    file: "dialog/dialog.module.css",
+    find,
+    replace,
+  })),
+  ...[
+    ["  width: 42px;\n  height: 24px;\n", "  width: 36px;\n  height: 20px;\n"],
+    ["  padding: 3px;\n", "  padding: 2px;\n"],
+    ["  width: 18px;\n  height: 18px;\n", "  width: 16px;\n  height: 16px;\n"],
+  ].map(([find, replace]) => ({
+    why: "The switch is 36×20 with a 16px thumb, so it sits inside the 28px row height beside the other desktop controls.",
+    file: "switch/switch.module.css",
+    find,
+    replace,
+  })),
+  ...[
+    [
+      "/** Track inner width (42 - 6 padding) minus the 18px thumb; keep in sync with switch.module.css. */\nconst size = 18;\nconst travel = 18;",
+      "/** Track inner width (36 - 4 padding) minus the 16px thumb; keep in sync with switch.module.css. */\nconst size = 16;\nconst travel = 16;",
+    ],
+  ].map(([find, replace]) => ({
+    why: "The switch is 36×20 with a 16px thumb, so it sits inside the 28px row height beside the other desktop controls.",
+    file: "switch/switch.tsx",
+    find,
+    replace,
+  })),
+  {
+    why: "Desktop tooltips are compact: a hint is one short line next to the pointer, not a touch callout.",
+    file: "tooltip/tooltip.module.css",
+    find: "  padding: var(--space-3) var(--space-4);\n",
+    replace: "  padding: var(--space-2) var(--space-3);\n",
   },
 ];
 

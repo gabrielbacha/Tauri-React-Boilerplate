@@ -34,7 +34,7 @@ export function SettingRow({
   children: ReactNode;
 }): ReactElement {
   return (
-    <div id={`setting-${settingId}`} tabIndex={-1} className={styles.row}>
+    <div id={`setting-${settingId}`} className={styles.row}>
       <div className={styles.rowText}>
         <h3>{title}</h3>
         <p>{description}</p>

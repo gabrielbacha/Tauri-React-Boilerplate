@@ -4,6 +4,7 @@
   height: 100%;
   margin: 0 auto;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: var(--space-10) var(--content-gutter) var(--space-24);
 }
 
@@ -55,9 +56,10 @@
   scroll-margin-top: var(--space-8);
 }
 
-/* Search results focus a row from script (tabindex="-1"), where Arc's foundation removes outlines. */
-.row:focus-visible,
-.row:focus {
+/* A search result focuses a row from script (see focusFromScript), where Arc's foundation removes outlines. */
+.row[data-highlight],
+.permission[data-highlight],
+.diagnostics[data-highlight] {
   box-shadow: 0 0 0 2px var(--focus-outline);
   border-radius: var(--radius-control);
 }

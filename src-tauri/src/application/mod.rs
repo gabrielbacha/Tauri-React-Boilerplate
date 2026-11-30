@@ -6,7 +6,7 @@ mod links;
 mod quit;
 mod workspace;
 
-pub use events::{on_page_load, on_run_event, on_window_event, window_ready};
+pub use events::{on_page_load, on_run_event, on_window_event, reveal_window, window_ready};
 pub use interruptions::{
     request_quit, request_reload, request_update_restart, resolve_interruption, set_dirty_sources,
 };
@@ -106,6 +106,12 @@ fn open_state<R: Runtime>(app: &AppHandle<R>) -> Result<AppState, String> {
     app.plugin(
         tauri_plugin_log::Builder::new()
             .level(if is_development() { log::LevelFilter::Debug } else { log::LevelFilter::Info })
+            // Debug output of the window and webview crates is a line per event, and each one also reaches the
+            // webview's console. Keep them at Info; the app's own Debug lines stay.
+            .level_for("tao", log::LevelFilter::Info)
+            .level_for("wry", log::LevelFilter::Info)
+            .level_for("tauri", log::LevelFilter::Info)
+            .level_for("tauri_runtime_wry", log::LevelFilter::Info)
             // The plugin default discards the file at 40 KB. Keep five 1 MB files for "Open logs" and bug reports.
             .max_file_size(1_000_000)
             .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(5))
@@ -209,10 +215,15 @@ pub fn apply_theme<R: Runtime>(app: &AppHandle<R>, theme: ThemeMode) {
     });
 }
 
-/// Apply and broadcast a preferences change.
-pub fn preferences_changed<R: Runtime>(app: &AppHandle<R>, preferences: &AppPreferences) {
-    apply_theme(app, preferences.theme);
-    menu::install(app);
+/// Apply and broadcast a preferences change. Only the native state that changed is touched:
+/// rebuilding the menu and resetting the window theme are slow and redraw native chrome.
+pub fn preferences_changed<R: Runtime>(app: &AppHandle<R>, before: &AppPreferences, preferences: &AppPreferences) {
+    if before.theme != preferences.theme {
+        apply_theme(app, preferences.theme);
+    }
+    if before.shortcuts != preferences.shortcuts {
+        menu::install(app);
+    }
     if let Err(error) = PreferencesChanged(preferences.clone()).emit(app) {
         log::error!("Unable to send preferences: {error}");
     }

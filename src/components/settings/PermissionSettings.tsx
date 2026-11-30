@@ -39,7 +39,6 @@ export default function PermissionSettings(): ReactElement {
         <div
           key={permission.capability}
           id={`setting-${permission.capability}`}
-          tabIndex={-1}
           className={styles.permission}
           role="group"
           aria-labelledby={`permission-${permission.capability}`}
@@ -52,10 +51,11 @@ export default function PermissionSettings(): ReactElement {
             <Button
               size="sm"
               variant="ghost"
-              disabled={busy || permission.decision === "prompt"}
+              loading={pending === permission.capability}
+              disabled={pending !== permission.capability && (busy || permission.decision === "prompt")}
               onClick={() => resetPermission(permission.capability)}
             >
-              {pending === permission.capability ? "Resetting…" : "Reset"}
+              Reset
             </Button>
           </MediaPermissionActions>
         </div>
