@@ -8,31 +8,41 @@ export interface SplitComponent<P> {
   load: () => Promise<Module<P>>;
 }
 
+/** A promise that also records its result, which React's `use` reads to return without suspending. */
+type Tracked<T> = Promise<T> & { status?: "fulfilled" | "rejected"; value?: T; reason?: unknown };
+
 /**
  * A code-split component that renders at once when its module is already loaded.
  *
  * `React.lazy` suspends on its first render even when the module is in memory, because it only learns
  * of the loaded module from a promise callback. React then holds the content back for up to 300ms
- * (its fallback throttle), which shows as a lag the first time a dialog or page opens. Here the
- * component reads the loaded module directly and suspends only while the download is really running.
+ * (its fallback throttle), which shows as a lag the first time a dialog or page opens. Here the shared
+ * promise records its result when it settles, so `use` returns the module at once and suspends only
+ * while the download is really running.
  */
-function split<P extends object>(importer: () => Promise<Module<P>>): SplitComponent<P> {
-  let loaded: Module<P> | undefined;
-  let pending: Promise<Module<P>> | undefined;
+export function split<P extends object>(importer: () => Promise<Module<P>>): SplitComponent<P> {
+  let pending: Tracked<Module<P>> | undefined;
   const load = (): Promise<Module<P>> => {
-    pending ??= importer().then(
-      (module) => (loaded = module),
+    if (pending) return pending;
+    const promise: Tracked<Module<P>> = importer().then(
+      (module) => {
+        promise.status = "fulfilled";
+        promise.value = module;
+        return module;
+      },
       (error: unknown) => {
-        // Let a later render try again instead of keeping the failure.
-        pending = undefined;
+        promise.status = "rejected";
+        promise.reason = error;
+        // The next render tries again instead of keeping the failure.
+        if (pending === promise) pending = undefined;
         throw error;
       },
     );
-    return pending;
+    pending = promise;
+    return promise;
   };
   function Split(props: P) {
-    const module = loaded ?? use(load());
-    return createElement(module.default, props);
+    return createElement(use(load()).default, props);
   }
   return { Component: Split, load };
 }
