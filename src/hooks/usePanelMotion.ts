@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useInterfacePreferences } from "@/preferences/interface-preferences";
 
-// Matches the extracted shell's duration-based spring. Clamp layout, not the spring itself.
+// The one spring for the sidebar and details panels. Slower than Arc's spring.smooth (0.3s), which is sized for
+// height changes: a panel travels 275 to 320px. Clamp layout, not the spring itself.
 export const PANEL_SPRING = { type: "spring", duration: 0.5, bounce: 0 } as const;
 
 /**

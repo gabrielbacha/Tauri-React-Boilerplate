@@ -17,9 +17,10 @@
 .heading h1 {
   text-wrap: balance;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  /* The same page title as the Overview (HomePage.module.css). */
+  font-size: var(--text-xl);
   font-weight: 600;
-  letter-spacing: var(--tracking-body);
+  letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
 }
 

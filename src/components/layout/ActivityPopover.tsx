@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import Bell from "lucide-react/dist/esm/icons/bell.mjs";
 import CheckCircle2 from "lucide-react/dist/esm/icons/check-circle-2.mjs";
 import Workflow from "lucide-react/dist/esm/icons/workflow.mjs";
@@ -13,13 +14,33 @@ import { notify } from "@/utils/notify";
 
 import styles from "./ActivityPopover.module.css";
 
+/** The popover lists this many running tasks; a last row counts the rest and opens the task list. */
+const VISIBLE_TASKS = 3;
+
 export default function ActivityPopover(): ReactElement {
   const { permissions, updateState } = useDesktop();
   const tasks = useTasks();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [requestingNotifications, setRequestingNotifications] = useState(false);
   const activeTasks = tasks.filter(isActiveTask);
+  const hiddenTasks = activeTasks.length - VISIBLE_TASKS;
   const notificationPermission = permissions.find((permission) => permission.capability === "notifications");
+  const notificationsBlocked = notificationPermission?.decision === "denied";
   const hasAttention = activeTasks.length > 0 || updateState.status === "ready";
+
+  const openPermissions = (): void => {
+    setOpen(false);
+    void router.navigate({ to: "/settings", search: { section: "permissions" } });
+  };
+  const permissionsAction = { label: "Open Permissions", onClick: openPermissions };
+
+  const showTasks = (): void => {
+    setOpen(false);
+    void router.navigate({ to: "/" }).then(() => {
+      document.getElementById(`task-${activeTasks[VISIBLE_TASKS]?.id}`)?.scrollIntoView({ block: "start" });
+    });
+  };
 
   const enableNotifications = async (): Promise<void> => {
     setRequestingNotifications(true);
@@ -31,17 +52,17 @@ export default function ActivityPopover(): ReactElement {
         });
         notify.success("Notifications enabled");
       } else {
-        notify.info("Notification access was not enabled.");
+        notify.info("Notifications are off. You can allow them in Permissions settings.", permissionsAction);
       }
     } catch {
-      notify.error("Unable to request notification access. Try again in Settings, Permissions.");
+      notify.error("Unable to request notification access. Allow it in Permissions settings.", permissionsAction);
     } finally {
       setRequestingNotifications(false);
     }
   };
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <Hint label="Activity" side="bottom">
         <PopoverTrigger asChild>
           <IconButton label={hasAttention ? "Activity, needs attention" : "Activity"}>
@@ -57,7 +78,7 @@ export default function ActivityPopover(): ReactElement {
         </div>
         <ul className={styles.list}>
           {activeTasks.length ? (
-            activeTasks.slice(0, 3).map((task) => (
+            activeTasks.slice(0, VISIBLE_TASKS).map((task) => (
               <li key={task.id} className={styles.item}>
                 <Workflow aria-hidden="true" />
                 <div className={styles.text}>
@@ -77,6 +98,13 @@ export default function ActivityPopover(): ReactElement {
               </div>
             </li>
           )}
+          {hiddenTasks > 0 ? (
+            <li className={styles.more}>
+              <Button type="button" variant="ghost" className={styles.action} onClick={showTasks}>
+                {hiddenTasks === 1 ? "1 more task" : `${hiddenTasks} more tasks`}
+              </Button>
+            </li>
+          ) : null}
           {updateState.status === "ready" ? (
             <li className={styles.item}>
               <span className={styles.indicator} aria-hidden="true" />
@@ -87,11 +115,15 @@ export default function ActivityPopover(): ReactElement {
             </li>
           ) : null}
         </ul>
-        {notificationPermission?.decision === "prompt" || notificationPermission?.decision === "denied" ? (
+        {notificationsBlocked ? (
+          // Once access is denied the system does not ask again, so the action goes where it can be changed.
+          <Button type="button" variant="ghost" className={styles.action} onClick={openPermissions}>
+            Allow notifications in Permissions
+          </Button>
+        ) : notificationPermission?.decision === "prompt" ? (
           <Button
             type="button"
             variant="ghost"
-
             className={styles.action}
             loading={requestingNotifications}
             onClick={() => void enableNotifications()}

@@ -67,6 +67,17 @@ button.trigger:disabled {
   outline: 0;
 }
 
+/* The field has no border, so keyboard focus underlines it; the foundation's outline would be clipped by the menu. */
+.search:has(> input:focus-visible) {
+  box-shadow: inset 0 -2px var(--focus-outline);
+}
+
+/* Options wrap, so two long titles that share a beginning stay distinguishable. The trigger keeps its ellipsis. */
+.menu [role="menuitemradio"] span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .empty {
   padding: var(--space-2) var(--space-3);
   color: var(--text-secondary);

@@ -36,12 +36,11 @@
   font-size: var(--text-xs);
 }
 
+/* Rows are separated by hairlines; the popover's own edge frames the list, so it has no border or radius of its own. */
 .list {
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-block: 1px solid var(--border);
   list-style: none;
 }
 
@@ -79,13 +78,27 @@
   overflow-wrap: anywhere;
 }
 
+/* A 16px box like the icons in the other rows, with the dot centred in it. */
 .indicator {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  margin: 5px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin: 5px 4px;
   border-radius: var(--radius-pill);
   background: var(--success);
+}
+
+.more {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.more:last-child {
+  border-bottom: 0;
+}
+
+.more button.action {
+  margin-top: 0;
 }
 
 button.action {

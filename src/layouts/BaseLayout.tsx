@@ -280,7 +280,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
               id="details-trigger"
               ref={detailsTriggerRef}
               label={detailsOpen ? "Close details" : "Open details"}
-              aria-pressed={detailsOpen}
+              aria-expanded={detailsOpen}
               aria-controls="app-details"
               onClick={() => executeCommand("toggleDetails")}
             >

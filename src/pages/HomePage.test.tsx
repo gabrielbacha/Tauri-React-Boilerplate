@@ -25,7 +25,7 @@ describe("task state rendering", () => {
   it("shows running progress and an accessible action menu", () => {
     render(<TaskRow task={baseTask} />);
     expect(screen.getByText("running")).toBeTruthy();
-    expect(screen.getByRole("progressbar", { name: "File hash progress" })).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Hash progress for example.txt" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Actions for example.txt" })).toBeTruthy();
   });
 

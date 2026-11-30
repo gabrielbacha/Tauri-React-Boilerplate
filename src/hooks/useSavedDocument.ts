@@ -293,7 +293,7 @@ export function useSavedDocument(
     [refresh, run],
   );
   return {
-    statusLabel: dirty ? "Unsaved changes" : document ? "Saved to this device" : "New document",
+    statusLabel: dirty ? "Unsaved changes" : document ? "Saved to this device" : "Not saved yet",
     hasMore,
     listError,
     refreshDocuments: refresh,

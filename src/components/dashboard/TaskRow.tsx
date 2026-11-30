@@ -1,9 +1,11 @@
 import CircleStop from "lucide-react/dist/esm/icons/circle-stop.mjs";
+import Copy from "lucide-react/dist/esm/icons/copy.mjs";
 import File from "lucide-react/dist/esm/icons/file.mjs";
+import GitCompare from "lucide-react/dist/esm/icons/git-compare.mjs";
 import MoreHorizontal from "lucide-react/dist/esm/icons/more-horizontal.mjs";
 import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw.mjs";
 import X from "lucide-react/dist/esm/icons/x.mjs";
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
 import { Input } from "@/components/arc/input/input";
@@ -39,6 +41,9 @@ const formatBytes = (bytes: number): string => {
 export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
   const [compare, setCompare] = useState(false);
   const [expected, setExpected] = useState("");
+  const compareField = useRef<HTMLInputElement>(null);
+  // Set when the menu opens the comparison, so focus goes to its field instead of back to the menu button.
+  const focusCompare = useRef(false);
   const { runAction, isRunning: pending } = useAsyncAction();
   const act = async (action: () => Promise<unknown>): Promise<void> => {
     await runAction(task.id, action, {
@@ -50,8 +55,8 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
   const running = isActiveTask(task);
   const name = task.result?.fileName ?? task.title.replace(/^Hash /, "");
   const percent = Math.round(task.progress * 100);
-  const comparison = !expected
-    ? "Paste a digest to compare."
+  const verdict = !expected
+    ? ""
     : !/^[0-9a-f]{64}$/i.test(expected.trim())
       ? "Enter 64 hexadecimal characters."
       : expected.trim().toLowerCase() === task.result?.sha256
@@ -82,10 +87,19 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
                 </IconButton>
               </MenuTrigger>
             </Hint>
-            <MenuContent align="end">
+            <MenuContent
+              align="end"
+              onCloseAutoFocus={(event) => {
+                if (!focusCompare.current) return;
+                focusCompare.current = false;
+                event.preventDefault();
+                compareField.current?.focus();
+              }}
+            >
               {task.result ? (
                 <>
                   <MenuItem
+                    icon={<Copy />}
                     disabled={pending}
                     onSelect={() =>
                       void act(async () => {
@@ -96,7 +110,15 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
                   >
                     Copy SHA-256
                   </MenuItem>
-                  <MenuItem onSelect={() => setCompare((open) => !open)}>Compare digest</MenuItem>
+                  <MenuItem
+                    icon={<GitCompare />}
+                    onSelect={() => {
+                      focusCompare.current = !compare;
+                      setCompare(!compare);
+                    }}
+                  >
+                    {compare ? "Hide digest comparison" : "Compare digest"}
+                  </MenuItem>
                 </>
               ) : null}
               {task.canCancel ? (
@@ -130,17 +152,24 @@ export function TaskRow({ task }: { task: BackgroundTask }): ReactElement {
           </Menu>
         </div>
 
-        {running ? <Progress className={styles.progress} value={percent} label="File hash progress" showValue /> : null}
+        {running ? (
+          <Progress className={styles.progress} value={percent} label={`Hash progress for ${name}`} showValue />
+        ) : null}
         {task.result ? <code className={styles.digest}>{task.result.sha256}</code> : null}
         {compare && task.result ? (
           <div className={styles.compare}>
             <Input
+              ref={compareField}
               label="Expected SHA-256"
               value={expected}
               onChange={(event) => setExpected(event.target.value)}
               maxLength={256}
-              description={comparison}
+              description="Paste a 64-character SHA-256 digest."
             />
+            {/* A live region, mounted empty with the field, so each new verdict is announced. */}
+            <p role="status" className={styles.verdict}>
+              {verdict}
+            </p>
           </div>
         ) : null}
       </div>

@@ -33,8 +33,13 @@
   background: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 
+/* The current page differs from a hovered row by more than fill: an accent icon and a heavier label. */
+.item[data-active="true"] {
+  font-weight: 500;
+}
+
 .item[data-active="true"] svg {
-  color: var(--foreground);
+  color: var(--accent);
 }
 
 .label {

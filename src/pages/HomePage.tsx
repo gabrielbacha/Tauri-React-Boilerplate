@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 
 import { COMMANDS, type CommandId } from "@/shared/commands";
 import { KNOWN_DESTINATIONS } from "@/shared/known-destinations";
+import { APP_ROUTES } from "@/shared/routes";
 import { notify } from "@/utils/notify";
 
 import { useShortcutLabel } from "../actions/workspace-actions";
@@ -96,7 +97,7 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <h1>Overview</h1>
+        <h1>{APP_ROUTES.home.label}</h1>
         <p>Built-in tools that use real files, preferences and device permissions.</p>
       </header>
       <div className={styles.grid}>
@@ -110,7 +111,7 @@ export default function HomePage() {
                 if (!busy) void selectDocument(value || null);
               }}
               options={[
-                { value: "", label: "New document" },
+                { value: "", label: "Untitled (not saved)" },
                 ...(document && !documents.some((item) => item.id === document.id)
                   ? [{ value: document.id, label: document.title }]
                   : []),
@@ -123,7 +124,7 @@ export default function HomePage() {
               loading={pendingAction === "select"}
               onClick={() => void selectDocument(null)}
             >
-              New
+              New document
             </Button>
             <Menu>
               <Hint label="More document actions" side="top">

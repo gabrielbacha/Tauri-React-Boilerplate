@@ -83,15 +83,20 @@ button {
   white-space: nowrap;
 }
 
-/* The in-app Motion setting. "System" follows the OS, unless the user chose full motion in the app. */
+/* The in-app Motion setting. "System" follows the OS, unless the user chose full motion in the app.
+   [data-highlight] keeps its animation: it is a colour fade that marks a search result, not movement. */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-reduced-motion="false"]) *,
   html:not([data-reduced-motion="false"]) *::before,
   html:not([data-reduced-motion="false"]) *::after {
     scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  html:not([data-reduced-motion="false"]) :not([data-highlight]),
+  html:not([data-reduced-motion="false"]) *::before,
+  html:not([data-reduced-motion="false"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
 
@@ -99,9 +104,20 @@ html[data-reduced-motion="true"] *,
 html[data-reduced-motion="true"] *::before,
 html[data-reduced-motion="true"] *::after {
   scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-reduced-motion="true"] :not([data-highlight]),
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+}
+
+/* Icon lines keep one screen width at every icon size: lucide draws on a 24-unit grid, so a scaled stroke would be
+   1px at 14px and 1.3px at 18px. --icon-stroke is then a width in pixels. */
+svg[stroke="currentColor"] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  vector-effect: non-scaling-stroke;
 }
 
 /* Set for two frames while the theme changes (DesktopContext), so all colours switch at once. */

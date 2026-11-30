@@ -59,7 +59,7 @@ pub enum CommandGroup {
 /// The catalogue, in menu and palette order. tauri-specta exports it to TypeScript as `COMMAND_REGISTRY`.
 pub const COMMANDS: [CommandSpec; 20] = [
     spec(CommandId::NewWindow, "New window", CommandGroup::Workspace, Some("Mod+N")),
-    spec(CommandId::Workspace, "Workspace", CommandGroup::Workspace, Some("Mod+1")),
+    spec(CommandId::Workspace, "Overview", CommandGroup::Workspace, Some("Mod+1")),
     spec(CommandId::Settings, "Settings…", CommandGroup::Workspace, Some("Mod+,")),
     spec(CommandId::Shortcuts, "Keyboard shortcuts", CommandGroup::Workspace, None),
     spec(CommandId::ToggleSidebar, "Toggle sidebar", CommandGroup::Workspace, None),

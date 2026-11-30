@@ -27,7 +27,8 @@
   --icon-sm: 14px;
   --icon-md: 16px;
   --icon-lg: 18px;
-  --icon-stroke: 1.75;
+  /* Drawn at a fixed screen width (see app.css), so a 14px chevron and an 18px glyph have the same line as 13px text. */
+  --icon-stroke: 1.5;
 
   /* Brand. One hue tints every neutral and sets the accent, so changing --brand-hue re-themes the app.
      Neutrals carry a trace of the hue (chroma under 0.013), which reads as designed rather than default grey. */
@@ -47,6 +48,9 @@
   --border: oklch(92% 0.005 var(--brand-hue));
   --border-subtle: oklch(95% 0.004 var(--brand-hue));
   --border-strong: oklch(83% 0.007 var(--brand-hue));
+  /* Text field edges, 3:1 against the surface (WCAG 1.4.11), apart from --border-strong, which scrollbars, menus and
+     skeletons also use and which can stay lighter. Input and textarea read it through a patch in scripts/arc-patches.mjs. */
+  --border-input: oklch(66.5% 0.007 var(--brand-hue));
 
   /* The accent marks a chosen control (switch, selection) and keyboard focus. Primary buttons stay ink, as Arc draws
      them, so colour stays rare. White text on the accent is at least 4.5:1. */
@@ -56,8 +60,9 @@
   --accent-foreground: oklch(100% 0 0);
   --control-on: var(--accent);
   --control-on-subtle: var(--accent-subtle);
-  --control-track: oklch(89.5% 0.006 var(--brand-hue));
-  --control-track-hover: oklch(86% 0.007 var(--brand-hue));
+  /* An off switch has only its track to show it is there: 3:1 against the panel and against its white thumb. */
+  --control-track: oklch(66% 0.007 var(--brand-hue));
+  --control-track-hover: oklch(62% 0.008 var(--brand-hue));
   --focus-outline: oklch(58% 0.17 var(--brand-hue));
 
   --shadow-resting: 0 1px 2px oklch(20% 0.02 var(--brand-hue) / 0.04);
@@ -83,9 +88,10 @@
   --border: oklch(28% 0.009 var(--brand-hue));
   --border-subtle: oklch(24% 0.008 var(--brand-hue));
   --border-strong: oklch(38% 0.01 var(--brand-hue));
+  --border-input: oklch(50% 0.01 var(--brand-hue));
 
   --accent: oklch(57% 0.19 var(--brand-hue));
-  --accent-strong: oklch(63% 0.18 var(--brand-hue));
+  --accent-strong: oklch(70% 0.15 var(--brand-hue));
   --accent-subtle: oklch(65% 0.17 var(--brand-hue) / 0.16);
   --accent-foreground: oklch(100% 0 0);
   --control-on: var(--accent);
@@ -94,6 +100,8 @@
   --control-track: oklch(32% 0.01 var(--brand-hue));
   --control-track-hover: oklch(36% 0.011 var(--brand-hue));
   --control-fill: var(--accent);
+  /* The chosen segment is lighter than its track, so it reads as raised in dark mode too. */
+  --control-selected: oklch(32% 0.01 var(--brand-hue));
   --focus-outline: oklch(70% 0.14 var(--brand-hue));
 
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / 0.2);

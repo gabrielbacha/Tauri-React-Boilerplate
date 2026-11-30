@@ -1,5 +1,5 @@
 export const APP_ROUTES = {
-  home: { path: "/", label: "Workspace" },
+  home: { path: "/", label: "Overview" },
   settings: { path: "/settings", label: "Settings" },
 } as const;
 export type AppRouteId = keyof typeof APP_ROUTES;

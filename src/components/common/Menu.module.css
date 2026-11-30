@@ -42,7 +42,9 @@
   color: var(--text-secondary);
 }
 
-.indicator svg {
+/* The submenu chevron carries the class itself, so it is reached directly as well as inside a slot. */
+.indicator svg,
+svg.indicator {
   width: var(--icon-sm);
   height: var(--icon-sm);
   stroke-width: var(--icon-stroke);

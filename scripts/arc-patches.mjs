@@ -204,6 +204,30 @@ export const PATCHES = [
     find,
     replace,
   })),
+  ...["input/input.module.css", "textarea/textarea.module.css"].map((file) => ({
+    why: "Text fields draw their edge from --border-input, a 3:1 border (WCAG 1.4.11), instead of the lighter --border-strong that scrollbars and menus share.",
+    file,
+    find: "  border: 1px solid var(--border-strong);\n",
+    replace: "  border: 1px solid var(--border-input, var(--border-strong));\n",
+  })),
+  ...[
+    ["input/input.module.css", ".input"],
+    ["textarea/textarea.module.css", ".control"],
+  ].map(([file, field]) =>
+    addition(
+      file,
+      "A field with an error keeps its red border on focus, so focus adds a second red line inside it: without it, focus on an invalid field changed nothing.",
+      `${field}[aria-invalid="true"] {\n  border-color: var(--danger);\n}\n`,
+      `${field}[aria-invalid="true"] {\n  border-color: var(--danger);\n}\n${field}[aria-invalid="true"]:focus-visible {\n  box-shadow: inset 0 0 0 1px var(--danger);\n}\n`,
+    ),
+  ),
+  {
+    why: "The chosen segment takes --control-selected where the theme sets one, so in dark mode it is lighter than the track and reads as raised, not pressed in.",
+    file: "segmented-control/segmented-control.module.css",
+    find: "  border-radius: inherit;\n  background: var(--surface);\n  box-shadow: var(--shadow-resting);\n",
+    replace:
+      "  border-radius: inherit;\n  background: var(--control-selected, var(--surface));\n  box-shadow: var(--shadow-resting);\n",
+  },
   {
     why: "Desktop tooltips are compact: a hint is one short line next to the pointer, not a touch callout.",
     file: "tooltip/tooltip.module.css",

@@ -36,7 +36,7 @@ export default function TaskPanel({
         >
           Clear completed
         </Button>
-        <span className={dashboard.note}>
+        <span className={`${dashboard.note} ${dashboard.count}`}>
           {tasks.length} retained · {tasks.filter((task) => task.canCancel).length} active
         </span>
       </div>

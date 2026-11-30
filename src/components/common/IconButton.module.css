@@ -12,10 +12,12 @@ button.icon svg {
   stroke-width: var(--icon-stroke);
 }
 
-/* A toggle that is on, or a trigger whose menu is open. A Hint around the trigger overwrites Radix's data-state,
-   so the open state comes from aria-expanded on a popup trigger. aria-expanded alone (the sidebar toggle) stays flat. */
+/* A toggle that is on, a trigger whose menu is open, or the details toggle while its panel shows. A Hint around the
+   trigger overwrites Radix's data-state, so the open state comes from aria-expanded. The sidebar toggle stays flat:
+   the open sidebar beside it already shows its state. */
 button.icon[aria-pressed="true"],
-button.icon[aria-haspopup][aria-expanded="true"] {
+button.icon[aria-haspopup][aria-expanded="true"],
+button.icon[aria-controls="app-details"][aria-expanded="true"] {
   color: var(--foreground);
   background: var(--surface-muted);
 }

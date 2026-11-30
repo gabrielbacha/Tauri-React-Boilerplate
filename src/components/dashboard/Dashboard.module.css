@@ -14,9 +14,15 @@
 
 .note,
 .empty {
+  max-width: 75ch;
   margin-top: var(--space-3);
   color: var(--text-secondary);
   font-size: var(--text-xs);
+  text-wrap: pretty;
+}
+
+/* Counts that change in place keep their width. */
+.count {
   font-variant-numeric: tabular-nums;
 }
 

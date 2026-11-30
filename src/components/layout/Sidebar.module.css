@@ -11,7 +11,7 @@
   height: 100%;
   overflow: hidden;
   background: var(--sidebar-surface);
-  box-shadow: inset -1px 0 var(--border-subtle);
+  box-shadow: inset -1px 0 var(--border);
 }
 
 .inner {
