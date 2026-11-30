@@ -58,7 +58,7 @@ export function DemoFrame({
   return (
     <>
       <ToolbarPortal slot="actions">
-        {actions}
+        {actions ? <span className={styles.actions}>{actions}</span> : null}
         <span className={styles.bell}>
           <NotificationCenter
             notifications={notifications}
@@ -220,7 +220,7 @@ export function StatusGlyph({ status, progress }: { status: ProjectStatus; progr
   );
 }
 
-export function Progress({ value, width = 72 }: { value: number; width?: number }) {
+export function Progress({ value, width = 72 }: { value: number; width?: number | string }) {
   return (
     <span
       className={styles.progress}

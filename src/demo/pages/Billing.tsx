@@ -108,7 +108,7 @@ export default function Billing() {
           </Section>
         </>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={ui.tableWrap}>
           <table className={ui.table}>
             <thead>
               <tr>

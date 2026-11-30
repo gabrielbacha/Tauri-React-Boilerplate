@@ -1,3 +1,4 @@
+import BellRing from "lucide-react/dist/esm/icons/bell-ring.mjs";
 import CircleCheck from "lucide-react/dist/esm/icons/circle-check.mjs";
 import { useState } from "react";
 
@@ -36,6 +37,7 @@ export default function Status() {
           size="sm"
           onClick={() => notify.success("You'll get an email when something changes.")}
         >
+          <BellRing aria-hidden="true" />
           Subscribe
         </Button>
       }

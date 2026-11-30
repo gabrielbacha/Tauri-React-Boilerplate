@@ -1,6 +1,6 @@
+import Download from "lucide-react/dist/esm/icons/download.mjs";
 import { useState } from "react";
 
-import { Badge } from "@/components/arc/badge/badge";
 import { BarChart } from "@/components/arc/bar-chart/bar-chart";
 import { Button } from "@/components/arc/button/button";
 import { LineChart } from "@/components/arc/line-chart/line-chart";
@@ -59,8 +59,9 @@ export default function Analytics() {
   return (
     <DemoFrame
       actions={
-        <Button type="button" variant="secondary" size="sm" onClick={() => notify.success("Report exported.")}>
-          Export
+        <Button type="button" variant="ghost" size="sm" onClick={() => notify.success("Report exported.")}>
+          <Download aria-hidden="true" />
+          <span className={ui.hideNarrow}>Export</span>
         </Button>
       }
       below={
@@ -147,33 +148,44 @@ export default function Analytics() {
       </Columns>
 
       <Section title="Top expansion" meta="Added MRR this quarter">
-        <div className={styles.tableWrap}>
+        <div className={ui.tableWrap}>
           <table className={ui.table}>
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Plan</th>
-                <th>Last 12 weeks</th>
-                <th className={ui.end}>Growth</th>
-                <th className={ui.end}>Added MRR</th>
+                <th style={{ width: "38%" }}>Account</th>
+                <th data-hide="sm">Plan</th>
+                <th className={ui.end}>Expansion</th>
+                <th data-hide="sm" className={ui.end}>
+                  Seat growth
+                </th>
+                <th data-hide="md" style={{ width: 110 }}>
+                  Seats
+                </th>
               </tr>
             </thead>
             <tbody>
               {EXPANSION.map((item) => (
                 <tr key={item.company}>
                   <td>
-                    <CompanyCell company={item.company} detail={COMPANIES[item.company].domain} />
+                    <div className={ui.primaryCell}>
+                      <CompanyCell company={item.company} />
+                      <div className={ui.mobileLine}>
+                        <span>{item.plan}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{item.growth}% seats</span>
+                      </div>
+                    </div>
                   </td>
-                  <td>{item.plan}</td>
-                  <td>
-                    <TableSparkline data={expansionTrend(item.seed)} label={`${COMPANIES[item.company].name} trend`} />
-                  </td>
+                  <td data-hide="sm">{item.plan}</td>
                   <td className={ui.end}>
-                    <Badge size="sm" tone="success">
-                      +{item.growth}%
-                    </Badge>
+                    <span className={styles.gain}>+{money(item.amount)}</span>
                   </td>
-                  <td className={ui.end}>+{money(item.amount)}</td>
+                  <td data-hide="sm" className={ui.end}>
+                    {item.growth}%
+                  </td>
+                  <td data-hide="md">
+                    <TableSparkline data={expansionTrend(item.seed)} label={`${COMPANIES[item.company].name} seats`} />
+                  </td>
                 </tr>
               ))}
             </tbody>

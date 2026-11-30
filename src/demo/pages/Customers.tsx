@@ -1,16 +1,11 @@
-import Ellipsis from "lucide-react/dist/esm/icons/ellipsis.mjs";
-import Mail from "lucide-react/dist/esm/icons/mail.mjs";
-import Pin from "lucide-react/dist/esm/icons/pin.mjs";
-import Trash2 from "lucide-react/dist/esm/icons/trash-2.mjs";
-import UserRound from "lucide-react/dist/esm/icons/user-round.mjs";
+import Download from "lucide-react/dist/esm/icons/download.mjs";
+import Plus from "lucide-react/dist/esm/icons/plus.mjs";
 import { useState } from "react";
 
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
-import { IconButton } from "@/components/common/IconButton";
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/common/Menu";
 import { notify } from "@/utils/notify";
 
 import { COMPANIES, CUSTOMERS, type Customer, type Plan, type StatData } from "../data";
@@ -24,6 +19,7 @@ import {
   TableSparkline,
   Tabs,
   matches,
+  compactMoney,
   money,
   ui,
 } from "../ui";
@@ -88,8 +84,9 @@ export default function Customers() {
     <DemoFrame
       actions={
         <>
-          <Button type="button" variant="secondary" size="sm" onClick={() => notify.success("Exported 12 customers.")}>
-            Export
+          <Button type="button" variant="ghost" size="sm" onClick={() => notify.success("Exported 12 customers.")}>
+            <Download aria-hidden="true" />
+            <span className={ui.hideNarrow}>Export</span>
           </Button>
           <Button
             type="button"
@@ -97,7 +94,8 @@ export default function Customers() {
             size="sm"
             onClick={() => notify.info("Adding customers is not part of the demo.")}
           >
-            Add customer
+            <Plus aria-hidden="true" />
+            <span className={ui.hideNarrow}>Add customer</span>
           </Button>
         </>
       }
@@ -121,7 +119,7 @@ export default function Customers() {
     >
       <StatGrid stats={STATS} />
 
-      <div className={styles.tableWrap}>
+      <div className={ui.tableWrap}>
         <table className={ui.table}>
           <thead>
             <tr>
@@ -133,13 +131,22 @@ export default function Customers() {
                 />
               </th>
               <th>Customer</th>
-              <th>Plan</th>
-              <th className={ui.end}>MRR</th>
-              <th className={ui.end}>Seats</th>
-              <th>Last 12 weeks</th>
-              <th>Health</th>
-              <th>Owner</th>
-              <th aria-label="Actions" />
+              <th data-hide="sm" style={{ width: "15%" }}>
+                Plan
+              </th>
+              <th data-hide="sm" className={ui.end} style={{ width: "10%" }}>
+                MRR
+              </th>
+              <th data-hide="md" className={ui.end} style={{ width: "10%" }}>
+                Seats
+              </th>
+              <th data-hide="md" style={{ width: 120 }}>
+                Last 12 weeks
+              </th>
+              <th data-hide="sm" style={{ width: "11%" }}>
+                Health
+              </th>
+              <th data-hide="md">Owner</th>
             </tr>
           </thead>
           <tbody>
@@ -160,9 +167,17 @@ export default function Customers() {
                     />
                   </td>
                   <td>
-                    <CompanyCell company={item.company} detail={COMPANIES[item.company].domain} />
+                    <div className={ui.primaryCell}>
+                      <CompanyCell company={item.company} detail={COMPANIES[item.company].domain} />
+                      <div className={ui.mobileLine}>
+                        <span>{item.plan}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{compactMoney(item.mrr)}</span>
+                        <HealthLabel health={item.health} />
+                      </div>
+                    </div>
                   </td>
-                  <td>
+                  <td data-hide="sm">
                     <span className={styles.inline}>
                       {item.plan}
                       {item.flag ? (
@@ -172,54 +187,28 @@ export default function Customers() {
                       ) : null}
                     </span>
                   </td>
-                  <td className={ui.end}>{money(item.mrr)}</td>
-                  <td className={ui.end}>
+                  <td data-hide="sm" className={ui.end}>
+                    {money(item.mrr)}
+                  </td>
+                  <td data-hide="md" className={ui.end}>
                     {item.seats}
                     <span className={ui.muted}> / {item.seatLimit}</span>
                   </td>
-                  <td>
+                  <td data-hide="md">
                     <TableSparkline
                       data={item.trend}
                       label={`${name} usage`}
                       tone={item.health === "At risk" ? "danger" : item.health === "Watch" ? "warning" : "success"}
                     />
                   </td>
-                  <td>
+                  <td data-hide="sm">
                     <HealthLabel health={item.health} />
                   </td>
-                  <td>
+                  <td data-hide="md">
                     <span className={ui.person}>
                       <Avatar name={item.owner} size="sm" />
                       {item.owner}
                     </span>
-                  </td>
-                  <td className={ui.end}>
-                    <Menu>
-                      <MenuTrigger asChild>
-                        <IconButton label={`${name} actions`}>
-                          <Ellipsis aria-hidden="true" />
-                        </IconButton>
-                      </MenuTrigger>
-                      <MenuContent align="end">
-                        <MenuItem icon={<UserRound />} onSelect={() => notify.info(`Opened ${name}.`)}>
-                          Open account
-                        </MenuItem>
-                        <MenuItem icon={<Mail />} onSelect={() => notify.success(`Email drafted to ${name}.`)}>
-                          Email owner
-                        </MenuItem>
-                        <MenuItem icon={<Pin />} onSelect={() => notify.success(`Pinned ${name}.`)}>
-                          Pin to sidebar
-                        </MenuItem>
-                        <MenuSeparator />
-                        <MenuItem
-                          destructive
-                          icon={<Trash2 />}
-                          onSelect={() => notify.info("Archiving is not part of the demo.")}
-                        >
-                          Archive
-                        </MenuItem>
-                      </MenuContent>
-                    </Menu>
                   </td>
                 </tr>
               );

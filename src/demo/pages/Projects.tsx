@@ -1,3 +1,4 @@
+import Plus from "lucide-react/dist/esm/icons/plus.mjs";
 import { useState } from "react";
 
 import { AvatarGroup } from "@/components/arc/avatar-group/avatar-group";
@@ -18,6 +19,43 @@ const PRIORITY_TONE: Record<Project["priority"], BadgeTone> = {
   Medium: "info",
   Low: "neutral",
 };
+
+const PRIORITY_BARS: Record<Project["priority"], number> = { Urgent: 3, High: 3, Medium: 2, Low: 1 };
+
+/** Priority as signal bars and a word, as in Arc's demo; urgent bars are red. */
+function PriorityLabel({ priority }: { priority: Project["priority"] }) {
+  return (
+    <span className={styles.glyph} data-urgent={priority === "Urgent" || undefined}>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        {[
+          [1, 9, 4],
+          [5.5, 6, 7],
+          [10, 3, 10],
+        ].map(([x, y, height], index) => (
+          <rect
+            key={x}
+            x={x}
+            y={y}
+            width="3"
+            height={height}
+            rx="1"
+            className={index < PRIORITY_BARS[priority] ? styles.barOn : styles.barOff}
+          />
+        ))}
+      </svg>
+      <span>{priority}</span>
+    </span>
+  );
+}
+
+function StatusLabel({ status, progress }: { status: ProjectStatus; progress: number }) {
+  return (
+    <span className={styles.glyph}>
+      <StatusGlyph status={status} progress={progress} />
+      <span>{status}</span>
+    </span>
+  );
+}
 
 function Team({ project }: { project: Project }) {
   return project.team.length > 0 ? (
@@ -41,7 +79,8 @@ export default function Projects() {
           size="sm"
           onClick={() => notify.info("New projects are not part of the demo.")}
         >
-          New project
+          <Plus aria-hidden="true" />
+          <span className={ui.hideNarrow}>New project</span>
         </Button>
       }
       below={
@@ -60,45 +99,63 @@ export default function Projects() {
       }
     >
       {view === "list" ? (
-        <div className={styles.tableWrap}>
+        <div className={ui.tableWrap}>
           <table className={ui.table}>
             <thead>
               <tr>
                 <th>Project</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Progress</th>
-                <th>Due</th>
-                <th>Team</th>
+                <th data-hide="sm" style={{ width: "14%" }}>
+                  Status
+                </th>
+                <th data-hide="md" style={{ width: "11%" }}>
+                  Priority
+                </th>
+                <th data-hide="md" style={{ width: "12%" }}>
+                  Team
+                </th>
+                <th data-hide="sm" style={{ width: "15%" }}>
+                  Progress
+                </th>
+                <th data-hide="sm" className={ui.end} style={{ width: "10%" }}>
+                  Due
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((project) => (
                 <tr key={project.name}>
-                  <td className={styles.projectCell}>
-                    <span className={styles.inline}>
-                      <StatusGlyph status={project.status} progress={project.progress} />
-                      <span className={ui.cellText}>
+                  <td>
+                    <div className={ui.primaryCell}>
+                      <span className={styles.projectName}>
                         <span>{project.name}</span>
-                        <span className={ui.muted}>{project.description}</span>
+                        <span className={styles.projectSummary}>{project.description}</span>
                       </span>
-                    </span>
+                      <div className={ui.mobileLine}>
+                        <StatusLabel status={project.status} progress={project.progress} />
+                        <span aria-hidden="true">·</span>
+                        <span>{project.progress}%</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Due {project.due}</span>
+                      </div>
+                    </div>
                   </td>
-                  <td>{project.status}</td>
-                  <td>
-                    <Badge size="sm" tone={PRIORITY_TONE[project.priority]}>
-                      {project.priority}
-                    </Badge>
+                  <td data-hide="sm">
+                    <StatusLabel status={project.status} progress={project.progress} />
                   </td>
-                  <td>
-                    <span className={styles.inline}>
-                      <Progress value={project.progress} />
-                      <span className={ui.muted}>{project.progress}%</span>
-                    </span>
+                  <td data-hide="md">
+                    <PriorityLabel priority={project.priority} />
                   </td>
-                  <td>{project.due}</td>
-                  <td>
+                  <td data-hide="md">
                     <Team project={project} />
+                  </td>
+                  <td data-hide="sm">
+                    <span className={styles.projectProgress}>
+                      <Progress value={project.progress} width="100%" />
+                      <span>{project.progress}%</span>
+                    </span>
+                  </td>
+                  <td data-hide="sm" className={ui.end}>
+                    {project.due}
                   </td>
                 </tr>
               ))}

@@ -1,16 +1,16 @@
+import Plus from "lucide-react/dist/esm/icons/plus.mjs";
 import ScrollText from "lucide-react/dist/esm/icons/scroll-text.mjs";
 import Webhook from "lucide-react/dist/esm/icons/webhook.mjs";
 import { useState } from "react";
 
-import { Badge } from "@/components/arc/badge/badge";
+import { Avatar } from "@/components/arc/avatar/avatar";
 import { Button } from "@/components/arc/button/button";
-import { CopyButton } from "@/components/arc/copy-button/copy-button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { notify } from "@/utils/notify";
 
 import { API_KEYS } from "../data";
-import { DemoFrame, Section, Tabs, ui } from "../ui";
+import { DemoFrame, Tabs, ui } from "../ui";
 
 import styles from "./pages.module.css";
 
@@ -33,7 +33,8 @@ export default function Developers() {
           size="sm"
           onClick={() => notify.info("Creating keys is not part of the demo.")}
         >
-          Create key
+          <Plus aria-hidden="true" />
+          <span className={ui.hideNarrow}>Create key</span>
         </Button>
       }
       below={
@@ -50,50 +51,62 @@ export default function Developers() {
       }
     >
       {tab === "keys" ? (
-        <Section title="API keys" meta="Keys act with the permissions of the person who made them">
-          <div className={styles.tableWrap}>
-            <table className={ui.table}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Key</th>
-                  <th>Environment</th>
-                  <th>Created by</th>
-                  <th>Created</th>
-                  <th>Last used</th>
-                  <th aria-label="Actions" />
-                </tr>
-              </thead>
-              <tbody>
-                {keys.map((key) => (
-                  <tr key={key.last4}>
-                    <td>{key.name}</td>
-                    <td>
-                      <span className={styles.inline}>
-                        <code className={styles.code}>{masked(key)}</code>
-                        <CopyButton iconOnly variant="plain" value={masked(key)} label={`Copy ${key.name} key`} />
+        <div className={ui.tableWrap}>
+          <table className={ui.table}>
+            <thead>
+              <tr>
+                <th style={{ width: "24%" }}>Name</th>
+                <th style={{ width: "26%" }}>Key</th>
+                <th data-hide="sm">Environment</th>
+                <th data-hide="md">Created by</th>
+                <th data-hide="sm">Last used</th>
+                <th aria-label="Actions" className={ui.end} style={{ width: 96 }} />
+              </tr>
+            </thead>
+            <tbody>
+              {keys.map((key) => (
+                <tr key={key.last4}>
+                  <td>
+                    <div className={ui.primaryCell}>
+                      {key.name}
+                      <div className={ui.mobileLine}>
+                        <span>{key.environment}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{key.lastUsed === "Never" ? "Never used" : `Used ${key.lastUsed}`}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <code className={styles.token}>{masked(key)}</code>
+                  </td>
+                  <td data-hide="sm">
+                    <span className={styles.env} data-env={key.environment === "Production" ? "production" : undefined}>
+                      {key.environment}
+                    </span>
+                  </td>
+                  <td data-hide="md">
+                    <span className={ui.person}>
+                      <Avatar name={key.createdBy} size="sm" />
+                      <span className={styles.memberText}>
+                        <span>{key.createdBy}</span>
+                        <span className={styles.memberEmail}>{key.created}</span>
                       </span>
-                    </td>
-                    <td>
-                      <Badge size="sm" tone={key.environment === "Production" ? "success" : "neutral"} dot>
-                        {key.environment}
-                      </Badge>
-                    </td>
-                    <td>{key.createdBy}</td>
-                    <td>{key.created}</td>
-                    <td className={key.lastUsed === "Never" ? ui.muted : undefined}>{key.lastUsed}</td>
-                    <td className={ui.end}>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setRevoking(key)}>
-                        Revoke
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {keys.length === 0 ? <p className={ui.empty}>No API keys. Create one to call the API.</p> : null}
-          </div>
-        </Section>
+                    </span>
+                  </td>
+                  <td data-hide="sm" className={key.lastUsed === "Never" ? ui.muted : undefined}>
+                    {key.lastUsed}
+                  </td>
+                  <td className={ui.end}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setRevoking(key)}>
+                      Revoke
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {keys.length === 0 ? <p className={ui.empty}>No API keys. Create one to call the API.</p> : null}
+        </div>
       ) : tab === "webhooks" ? (
         <EmptyState
           icon={<Webhook aria-hidden="true" />}
