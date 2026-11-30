@@ -2,7 +2,7 @@
   position: relative;
   z-index: 20;
   display: flex;
-  height: calc(var(--toolbar-height) - var(--shell-inset));
+  height: var(--header-row);
   flex: 0 0 auto;
   align-items: center;
   gap: var(--space-3);
@@ -16,7 +16,7 @@
     )
     0
     max(
-      20px,
+      var(--toolbar-start, 20px),
       calc(
         var(--safe-header-left) + var(--icon-button-size) + var(--space-3) - var(--sidebar-width) *
           var(--sidebar-progress, 1)
@@ -31,6 +31,8 @@
 
 /* No details toggle on these pages, so the right edge only clears the window controls. */
 .toolbar[data-page-controls="true"] {
+  /* Arc's demo header row: the title starts 32px in, level with the page content. */
+  --toolbar-start: 32px;
   padding-right: calc(var(--space-4) + var(--caption-controls-width));
 }
 
@@ -41,7 +43,7 @@
   font-size: var(--text-base);
   font-weight: 500;
   letter-spacing: var(--tracking-display);
-  line-height: 1.3;
+  line-height: 1.1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

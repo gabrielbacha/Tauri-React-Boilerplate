@@ -209,6 +209,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         data-platform={platform}
         data-details-open={detailsOpen}
         data-details-available={detailsAvailable}
+        data-demo={isDemo || undefined}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || event.defaultPrevented) return;
           if (preview.open) {

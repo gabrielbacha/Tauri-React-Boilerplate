@@ -9,6 +9,11 @@
   line-height: var(--leading-body);
 }
 
+/* Arc's demo header row is 56px, which leaves room for the bell's badge above its 42px button. */
+.shell[data-demo] {
+  --header-row: 56px;
+}
+
 /* As in Arc's demo shell: buttons and controls take the shell's 13px regular text and tracking instead of Arc's
    500 weight, so only names and titles are medium. */
 .shell button {
@@ -28,7 +33,7 @@
   left: 0;
   z-index: 50;
   display: flex;
-  height: calc(var(--toolbar-height) - var(--shell-inset));
+  height: var(--header-row);
   align-items: center;
   padding-left: var(--safe-header-left);
   pointer-events: none;
@@ -97,7 +102,7 @@
   right: calc(var(--space-5) + var(--caption-controls-width));
   z-index: 50;
   display: flex;
-  height: calc(var(--toolbar-height) - var(--shell-inset));
+  height: var(--header-row);
   align-items: center;
 }
 

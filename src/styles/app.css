@@ -5,6 +5,8 @@
   /* The gap around the content panel, which sits as a white sheet on the grey window. */
   --shell-inset: 8px;
   --shell-radius: 12px;
+  /* The header's first row inside the panel. Demo pages make it 56px, as Arc's demo header row. */
+  --header-row: calc(var(--toolbar-height) - var(--shell-inset));
   --sidebar-width: 248px;
   --details-width: 320px;
   /* The readable width of a settings page, as the row width of Arc's demo settings. */
