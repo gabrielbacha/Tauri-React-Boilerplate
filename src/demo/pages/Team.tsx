@@ -16,14 +16,15 @@ import styles from "./pages.module.css";
 const DEPARTMENTS: Department[] = ["Growth", "Product", "Engineering", "Success", "Sales"];
 
 export default function Team() {
-  const [department, setDepartment] = useState<"all" | Department>("all");
+  const [department, setDepartment] = useState<"all" | "invited" | Department>("all");
   const [query, setQuery] = useState("");
   const [roles, setRoles] = useState<Record<string, Role>>(() =>
     Object.fromEntries(PEOPLE.map((person) => [person.name, person.role])),
   );
   const rows = PEOPLE.filter(
     (person) =>
-      (department === "all" || person.team === department) && matches(query, person.name, person.email, person.title),
+      (department === "all" || (department === "invited" ? person.invited : person.team === department)) &&
+      matches(query, person.name, person.email, person.title),
   );
 
   return (
@@ -40,12 +41,9 @@ export default function Team() {
             value={department}
             onValueChange={setDepartment}
             options={[
-              { value: "all", label: "All", count: PEOPLE.length },
-              ...DEPARTMENTS.map((value) => ({
-                value,
-                label: value,
-                count: PEOPLE.filter((person) => person.team === value).length,
-              })),
+              { value: "all", label: "Everyone" },
+              ...DEPARTMENTS.map((value) => ({ value, label: value })),
+              { value: "invited", label: "Invited", count: PEOPLE.filter((person) => person.invited).length },
             ]}
           />
           <DemoSearch label="Search people" value={query} onValueChange={setQuery} />

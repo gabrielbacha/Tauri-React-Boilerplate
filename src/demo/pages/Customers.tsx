@@ -9,17 +9,36 @@ import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { Checkbox } from "@/components/arc/checkbox/checkbox";
-import { Sparkline } from "@/components/arc/sparkline/sparkline";
 import { IconButton } from "@/components/common/IconButton";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/common/Menu";
 import { notify } from "@/utils/notify";
 
-import { COMPANIES, CUSTOMERS, type Health, type Plan, type StatData } from "../data";
-import { CompanyCell, DemoFrame, DemoSearch, FilterMenu, HealthLabel, StatGrid, Tabs, matches, money, ui } from "../ui";
+import { COMPANIES, CUSTOMERS, type Customer, type Plan, type StatData } from "../data";
+import {
+  CompanyCell,
+  DemoFrame,
+  DemoSearch,
+  FilterMenu,
+  HealthLabel,
+  StatGrid,
+  TableSparkline,
+  Tabs,
+  matches,
+  money,
+  ui,
+} from "../ui";
 
 import styles from "./pages.module.css";
 
-type Segment = "all" | Health;
+// The demo's segments: everyone, the accounts at risk, open trials and late payers.
+type Segment = "all" | "risk" | "trial" | "due";
+const SEGMENTS: Record<Segment, (item: Customer) => boolean> = {
+  all: () => true,
+  risk: (item) => item.health === "At risk",
+  trial: (item) => item.flag === "Trial",
+  due: (item) => item.flag === "Past due",
+};
+const count = (segment: Segment): number => CUSTOMERS.filter(SEGMENTS[segment]).length;
 const PLANS: { value: "all" | Plan; label: string }[] = [
   { value: "all", label: "All plans" },
   { value: "Enterprise", label: "Enterprise" },
@@ -28,17 +47,28 @@ const PLANS: { value: "all" | Plan; label: string }[] = [
   { value: "Starter", label: "Starter" },
 ];
 
-const count = (health: Health): number => CUSTOMERS.filter((item) => item.health === health).length;
-const totalMrr = CUSTOMERS.reduce((sum, item) => sum + item.mrr, 0);
-const seatUse =
-  (CUSTOMERS.reduce((sum, item) => sum + item.seats, 0) / CUSTOMERS.reduce((sum, item) => sum + item.seatLimit, 0)) *
-  100;
+const sum = (items: Customer[], key: "mrr" | "seats"): number => items.reduce((total, item) => total + item[key], 0);
+const atRisk = CUSTOMERS.filter(SEGMENTS.risk);
 
 const STATS: StatData[] = [
-  { label: "Customers", value: CUSTOMERS.length, delta: "2 this month", trend: "up", good: true },
-  { label: "Recurring revenue", value: totalMrr, prefix: "$", delta: "8.2% this month", trend: "up", good: true },
-  { label: "Seat use", value: seatUse, suffix: "%", decimals: 1, delta: "1.4 pts", trend: "up", good: true },
-  { label: "At risk", value: count("At risk"), delta: "1 more than last month", trend: "up", good: false },
+  {
+    label: "Recurring revenue",
+    value: sum(CUSTOMERS, "mrr"),
+    prefix: "$",
+    delta: "4.6% this month",
+    trend: "up",
+    good: true,
+  },
+  { label: "Accounts", value: CUSTOMERS.length, delta: `${count("trial")} trials started`, trend: "up", good: true },
+  { label: "Active seats", value: sum(CUSTOMERS, "seats"), delta: "3.1% this month", trend: "up", good: true },
+  {
+    label: "MRR at risk",
+    value: sum(atRisk, "mrr"),
+    prefix: "$",
+    delta: `${atRisk.length} accounts`,
+    trend: "up",
+    good: false,
+  },
 ];
 
 export default function Customers() {
@@ -48,9 +78,9 @@ export default function Customers() {
   const [selected, setSelected] = useState<string[]>([]);
   const rows = CUSTOMERS.filter(
     (item) =>
-      (segment === "all" || item.health === segment) &&
+      SEGMENTS[segment](item) &&
       (plan === "all" || item.plan === plan) &&
-      matches(query, COMPANIES[item.company].name, item.plan, item.owner),
+      matches(query, COMPANIES[item.company].name, COMPANIES[item.company].domain, item.plan, item.owner),
   );
   const allSelected = rows.length > 0 && rows.every((item) => selected.includes(item.company));
 
@@ -74,18 +104,18 @@ export default function Customers() {
       below={
         <>
           <Tabs
-            label="Health"
+            label="Segment"
             value={segment}
             onValueChange={setSegment}
             options={[
-              { value: "all", label: "All", count: CUSTOMERS.length },
-              { value: "Healthy", label: "Healthy", count: count("Healthy") },
-              { value: "Watch", label: "Watch", count: count("Watch") },
-              { value: "At risk", label: "At risk", count: count("At risk") },
+              { value: "all", label: "All", count: count("all") },
+              { value: "risk", label: "At risk", count: count("risk") },
+              { value: "trial", label: "Trials", count: count("trial") },
+              { value: "due", label: "Past due", count: count("due") },
             ]}
           />
           <FilterMenu label="Plan" options={PLANS} value={plan} onValueChange={setPlan} />
-          <DemoSearch label="Search customers" value={query} onValueChange={setQuery} />
+          <DemoSearch label="Filter customers" value={query} onValueChange={setQuery} />
         </>
       }
     >
@@ -106,7 +136,7 @@ export default function Customers() {
               <th>Plan</th>
               <th className={ui.end}>MRR</th>
               <th className={ui.end}>Seats</th>
-              <th>Last 12 months</th>
+              <th>Last 12 weeks</th>
               <th>Health</th>
               <th>Owner</th>
               <th aria-label="Actions" />
@@ -130,7 +160,7 @@ export default function Customers() {
                     />
                   </td>
                   <td>
-                    <CompanyCell company={item.company} />
+                    <CompanyCell company={item.company} detail={COMPANIES[item.company].domain} />
                   </td>
                   <td>
                     <span className={styles.inline}>
@@ -148,11 +178,9 @@ export default function Customers() {
                     <span className={ui.muted}> / {item.seatLimit}</span>
                   </td>
                   <td>
-                    <Sparkline
+                    <TableSparkline
                       data={item.trend}
                       label={`${name} usage`}
-                      width={96}
-                      height={24}
                       tone={item.health === "At risk" ? "danger" : item.health === "Watch" ? "warning" : "success"}
                     />
                   </td>

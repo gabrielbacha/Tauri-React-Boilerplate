@@ -10,6 +10,7 @@ import { Button } from "@/components/arc/button/button";
 import { NotificationCenter, type NotificationItem } from "@/components/arc/notification-center/notification-center";
 import { SearchField } from "@/components/arc/search-field/search-field";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Sparkline } from "@/components/arc/sparkline/sparkline";
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/components/common/Menu";
 import { ToolbarPortal } from "@/components/layout/ToolbarSlots";
 
@@ -125,13 +126,7 @@ export function StatGrid({ stats }: { stats: StatData[] }) {
         <div key={stat.label} className={styles.stat}>
           <dt className={styles.statLabel}>{stat.label}</dt>
           <dd className={styles.statValue}>
-            <AnimatedCounter
-              value={stat.value}
-              prefix={stat.prefix}
-              suffix={stat.suffix}
-              decimals={stat.decimals}
-              label={stat.label}
-            />
+            <AnimatedCounter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} decimals={stat.decimals} />
           </dd>
           <dd className={styles.statDelta} data-good={stat.good}>
             {stat.trend === "up" ? <TrendingUp aria-hidden="true" /> : <TrendingDown aria-hidden="true" />}
@@ -167,11 +162,11 @@ const SHAPES: Record<MarkShape, ReactNode> = {
   ),
 };
 
-/** A company's small logo: a plain shape in its tone. */
+/** A company's small logo: a plain shape in the text colour, as the demo draws them. */
 export function Mark({ company, size = 20 }: { company: CompanyId; size?: number }) {
-  const { tone, shape } = COMPANIES[company];
+  const { shape } = COMPANIES[company];
   return (
-    <span className={styles.mark} style={{ width: size, height: size, color: toneColor(tone) }} aria-hidden="true">
+    <span className={styles.mark} style={{ width: size, height: size }} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor">
         {SHAPES[shape]}
       </svg>
@@ -266,7 +261,7 @@ export function DemoSearch({
 }) {
   return (
     <span className={styles.search}>
-      <SearchField label={label} placeholder={label} value={value} onValueChange={onValueChange} />
+      <SearchField label={label} placeholder="Filter" value={value} onValueChange={onValueChange} />
     </span>
   );
 }
@@ -355,6 +350,23 @@ export function SettingRow({ label, hint, children }: { label: string; hint?: Re
       </div>
       <div className={styles.settingControl}>{children}</div>
     </div>
+  );
+}
+
+/** A sparkline sized for a table cell. Arc's sparkline fills its box and carries a caption, so the box sets the size and the caption is kept for assistive technology only. */
+export function TableSparkline({
+  data,
+  label,
+  tone = "success",
+}: {
+  data: number[];
+  label: string;
+  tone?: "accent" | "success" | "warning" | "danger";
+}) {
+  return (
+    <span className={styles.spark}>
+      <Sparkline data={data} label={label} width={96} height={24} tone={tone} />
+    </span>
   );
 }
 

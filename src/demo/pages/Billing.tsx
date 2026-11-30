@@ -67,8 +67,16 @@ export default function Billing() {
 
           <Section title="Usage" meta="This billing period">
             <div className={styles.meters}>
-              <UsageMeter label="Seats" segments={SEAT_USE} limit={PLAN.seats} unit="seats" freeLabel="available" />
-              <UsageMeter label="API requests" segments={API_USE} limit={2.5} unit="M" decimals={2} warnAt={0.8} />
+              <UsageMeter label="Seats" segments={SEAT_USE} limit={PLAN.seats} decimals={0} freeLabel="Open" />
+              <UsageMeter
+                label="API requests until Dec 14"
+                segments={API_USE}
+                limit={2.5}
+                unit="M"
+                decimals={2}
+                freeLabel="Remaining"
+                warnAt={0.8}
+              />
             </div>
           </Section>
 

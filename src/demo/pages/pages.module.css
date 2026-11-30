@@ -196,17 +196,24 @@
   list-style: none;
 }
 
+.day {
+  display: grid;
+  gap: 4px;
+}
+
+.dayTitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
 .event {
   display: flex;
   min-height: 52px;
   align-items: flex-start;
   gap: 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 0;
-}
-
-.event:last-child {
-  border-bottom: 0;
+  padding: 10px 0;
 }
 
 .event strong {
@@ -305,11 +312,13 @@
 .banner {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border: 1px solid color-mix(in oklab, var(--success) 30%, var(--border));
-  border-radius: 12px;
-  padding: 14px 16px;
-  background: color-mix(in oklab, var(--success) 6%, var(--surface));
+  gap: 10px;
+}
+
+.bannerText {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .banner > svg {
@@ -321,6 +330,8 @@
 }
 
 .bannerTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
   font-weight: 500;
 }
 
@@ -335,6 +346,12 @@
 .service {
   display: grid;
   gap: 8px;
+}
+
+.uptimeValue {
+  margin-left: 6px;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
 }
 
 .serviceHead {
@@ -367,7 +384,7 @@
 }
 
 .uptime > [data-state="up"] {
-  opacity: 0.75;
+  background: color-mix(in oklab, var(--success) 28%, var(--surface));
 }
 
 .legend {
@@ -410,36 +427,47 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@container (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .integration {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 12px;
+  gap: 8px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px 16px;
   background: var(--surface);
 }
 
 .integrationHead {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .appMark {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 5px;
   color: white;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -454,8 +482,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 12px;
+  padding-top: 8px;
 }
 
 .integrationFoot > :only-child {
@@ -469,16 +496,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 18px;
-  background: var(--surface);
 }
 
 .planName {
   font-family: var(--font-display);
-  font-size: var(--text-base);
+  font-size: 20px;
   font-weight: 500;
+  letter-spacing: var(--tracking-display);
 }
 
 .meters {
@@ -488,6 +512,7 @@
 }
 
 .select {
+  display: block;
   min-width: 220px;
 }
 
@@ -498,8 +523,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.danger {
-  border-top-color: color-mix(in oklab, var(--danger) 35%, var(--border-subtle));
 }

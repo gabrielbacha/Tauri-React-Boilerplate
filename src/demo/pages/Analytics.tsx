@@ -4,12 +4,12 @@ import { Badge } from "@/components/arc/badge/badge";
 import { BarChart } from "@/components/arc/bar-chart/bar-chart";
 import { Button } from "@/components/arc/button/button";
 import { LineChart } from "@/components/arc/line-chart/line-chart";
-import { Sparkline } from "@/components/arc/sparkline/sparkline";
 import { notify } from "@/utils/notify";
 
 import {
   ANALYTICS_RANGES,
   ANALYTICS_STATS,
+  COMPANIES,
   EXPANSION,
   FUNNEL,
   MOVEMENT_WEEKS,
@@ -17,7 +17,18 @@ import {
   expansionTrend,
   type AnalyticsRange,
 } from "../data";
-import { CompanyCell, Columns, DemoFrame, Section, StatGrid, Tabs, compactMoney, money, ui } from "../ui";
+import {
+  CompanyCell,
+  Columns,
+  DemoFrame,
+  Section,
+  StatGrid,
+  TableSparkline,
+  Tabs,
+  compactMoney,
+  money,
+  ui,
+} from "../ui";
 
 import styles from "./pages.module.css";
 
@@ -41,10 +52,18 @@ export default function Analytics() {
   const [movement, setMovement] = useState<Movement>("new");
   const period = ANALYTICS_RANGES.find((item) => item.value === range)?.period ?? "";
   const top = FUNNEL[0].value;
+  const latest = PLAN_WEEKS[PLAN_WEEKS.length - 1];
+  const total = latest[2] + latest[3] + latest[4] + latest[5];
+  const convert = Math.round((FUNNEL[FUNNEL.length - 1].value / top) * 100);
 
   return (
     <DemoFrame
       actions={
+        <Button type="button" variant="secondary" size="sm" onClick={() => notify.success("Report exported.")}>
+          Export
+        </Button>
+      }
+      below={
         <>
           <Tabs
             label="Range"
@@ -52,51 +71,23 @@ export default function Analytics() {
             onValueChange={setRange}
             options={ANALYTICS_RANGES.map(({ value, label }) => ({ value, label }))}
           />
-          <Button type="button" variant="secondary" size="sm" onClick={() => notify.success("Report exported.")}>
-            Export
-          </Button>
+          <span className={ui.muted}>{period}</span>
         </>
       }
     >
       <StatGrid stats={ANALYTICS_STATS[range]} />
 
-      <Columns wide>
-        <Section title="Revenue by plan" meta="Weekly recurring revenue">
-          <LineChart
-            label="Revenue by plan"
-            categoryLabel="Week"
-            height={260}
-            data={PLAN_DATA}
-            series={PLAN_SERIES}
-            formatValue={(value) => money(value)}
-            formatTick={compactMoney}
-          />
-        </Section>
-
-        <Section title="Trial to paid" meta={period}>
-          <ol className={styles.funnel}>
-            {FUNNEL.map((step, index) => (
-              <li key={step.label} className={styles.funnelStep}>
-                <span className={styles.funnelHead}>
-                  <span>{step.label}</span>
-                  <span>
-                    {step.value}
-                    {index > 0 ? (
-                      <span className={ui.muted}> · {Math.round((step.value / FUNNEL[index - 1].value) * 100)}%</span>
-                    ) : null}
-                  </span>
-                </span>
-                <span className={styles.funnelBar}>
-                  <span style={{ transform: `scaleX(${step.value / top})` }} />
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className={ui.muted}>
-            {Math.round((FUNNEL[FUNNEL.length - 1].value / top) * 100)}% of trials became paying customers.
-          </p>
-        </Section>
-      </Columns>
+      <Section title="Recurring revenue by plan" meta={compactMoney(total)}>
+        <LineChart
+          label="Recurring revenue by plan"
+          categoryLabel="Week"
+          height={280}
+          data={PLAN_DATA}
+          series={PLAN_SERIES}
+          formatValue={(value) => money(value)}
+          formatTick={compactMoney}
+        />
+      </Section>
 
       <Columns>
         <Section
@@ -115,7 +106,7 @@ export default function Analytics() {
         >
           <BarChart
             label={movement === "new" ? "New recurring revenue" : "Churned recurring revenue"}
-            period="Sep 1 to Nov 24, 2026"
+            period={period}
             averageLabel="Weekly average"
             categoryLabel="Week"
             showAverage
@@ -130,48 +121,65 @@ export default function Analytics() {
           />
         </Section>
 
-        <Section title="Top expansion" meta="Added MRR this quarter">
-          <div className={styles.tableWrap}>
-            <table className={ui.table}>
-              <thead>
-                <tr>
-                  <th>Customer</th>
-                  <th>Trend</th>
-                  <th className={ui.end}>Added</th>
-                </tr>
-              </thead>
-              <tbody>
-                {EXPANSION.map((item) => (
-                  <tr key={item.company}>
-                    <td>
-                      <CompanyCell company={item.company} detail={item.plan} />
-                    </td>
-                    <td>
-                      <Sparkline
-                        data={expansionTrend(item.seed)}
-                        label={`${item.plan} trend`}
-                        width={80}
-                        height={24}
-                        tone="success"
-                      />
-                    </td>
-                    <td className={ui.end}>
-                      <span className={ui.cellText}>
-                        <span>+{money(item.amount)}</span>
-                        <span>
-                          <Badge size="sm" tone="success">
-                            {item.growth}%
-                          </Badge>
-                        </span>
+        <Section title="Trial to paid" meta={`${convert}% convert`}>
+          <ol className={styles.funnel}>
+            {FUNNEL.map((step, index) => (
+              <li key={step.label} className={styles.funnelStep}>
+                <span className={styles.funnelHead}>
+                  <span>{step.label}</span>
+                  <span>
+                    {step.value}
+                    {index > 0 ? (
+                      <span className={ui.muted}>
+                        {" "}
+                        {Math.round((step.value / FUNNEL[index - 1].value) * 100)}% of previous
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    ) : null}
+                  </span>
+                </span>
+                <span className={styles.funnelBar}>
+                  <span style={{ transform: `scaleX(${step.value / top})` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
         </Section>
       </Columns>
+
+      <Section title="Top expansion" meta="Added MRR this quarter">
+        <div className={styles.tableWrap}>
+          <table className={ui.table}>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Plan</th>
+                <th>Last 12 weeks</th>
+                <th className={ui.end}>Growth</th>
+                <th className={ui.end}>Added MRR</th>
+              </tr>
+            </thead>
+            <tbody>
+              {EXPANSION.map((item) => (
+                <tr key={item.company}>
+                  <td>
+                    <CompanyCell company={item.company} detail={COMPANIES[item.company].domain} />
+                  </td>
+                  <td>{item.plan}</td>
+                  <td>
+                    <TableSparkline data={expansionTrend(item.seed)} label={`${COMPANIES[item.company].name} trend`} />
+                  </td>
+                  <td className={ui.end}>
+                    <Badge size="sm" tone="success">
+                      +{item.growth}%
+                    </Badge>
+                  </td>
+                  <td className={ui.end}>+{money(item.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
     </DemoFrame>
   );
 }

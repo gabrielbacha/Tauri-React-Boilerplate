@@ -42,7 +42,7 @@ export default function Status() {
     >
       <div className={styles.banner} role="status">
         <CircleCheck aria-hidden="true" />
-        <span className={ui.cellText}>
+        <span className={[ui.cellText, styles.bannerText].join(" ")}>
           <span className={styles.bannerTitle}>All systems operational</span>
           <span className={ui.muted}>Checked 1 minute ago</span>
         </span>
@@ -54,7 +54,9 @@ export default function Status() {
             <li key={service.name} className={styles.service}>
               <span className={styles.serviceHead}>
                 <span>{service.name}</span>
-                <span className={ui.muted}>{service.uptime}% uptime</span>
+                <span className={ui.muted}>
+                  Operational <span className={styles.uptimeValue}>{service.uptime}%</span>
+                </span>
               </span>
               <UptimeBars name={service.name} incidents={service.incidents} />
             </li>

@@ -1,4 +1,5 @@
-import CreditCard from "lucide-react/dist/esm/icons/credit-card.mjs";
+import ArrowRight from "lucide-react/dist/esm/icons/arrow-right.mjs";
+import ChevronRight from "lucide-react/dist/esm/icons/chevron-right.mjs";
 import { useState } from "react";
 
 import { AvatarGroup } from "@/components/arc/avatar-group/avatar-group";
@@ -68,7 +69,7 @@ export default function Overview() {
       <StatGrid stats={OVERVIEW_STATS[range]} />
 
       <Columns wide>
-        <Section title="Recurring revenue" meta={`Last ${MONTHS[range]} months`}>
+        <Section title="Recurring revenue" meta={`${data[0].label} to ${data[data.length - 1].label}`}>
           <LineChart
             label="Recurring revenue"
             categoryLabel="Month"
@@ -99,7 +100,10 @@ export default function Overview() {
                   <span className={ui.rowTitle}>{COMPANIES[item.company].name}</span>
                   <span className={ui.rowMeta}>{item.detail}</span>
                 </span>
-                <span className={ui.rowAction}>{item.action}</span>
+                <span className={ui.rowAction}>
+                  {item.action}
+                  <ChevronRight aria-hidden="true" />
+                </span>
               </button>
             ))}
           </div>
@@ -118,9 +122,7 @@ export default function Overview() {
                 <StatusGlyph status={project.status} progress={project.progress} />
                 <span className={ui.rowText}>
                   <span className={ui.rowTitle}>{project.name}</span>
-                  <span className={ui.rowMeta}>
-                    {project.status} · Due {project.due}
-                  </span>
+                  <span className={ui.rowMeta}>Due {project.due}</span>
                 </span>
                 <span className={styles.meter}>
                   <Progress value={project.progress} />
@@ -140,7 +142,7 @@ export default function Overview() {
                   <Avatar name={fullName(event.actor)} size="sm" />
                 ) : (
                   <span className={styles.system} aria-hidden="true">
-                    <CreditCard />
+                    <ArrowRight />
                   </span>
                 )}
                 <span className={ui.rowText}>

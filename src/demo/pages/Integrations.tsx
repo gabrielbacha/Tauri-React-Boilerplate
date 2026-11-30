@@ -54,10 +54,7 @@ export default function Integrations() {
                 <span className={styles.appMark} style={{ background: toneColor(item.tone) }} aria-hidden="true">
                   {item.name[0]}
                 </span>
-                <span className={ui.cellText}>
-                  <span className={styles.cardTitle}>{item.name}</span>
-                  <span className={ui.muted}>{item.category}</span>
-                </span>
+                <span className={styles.cardTitle}>{item.name}</span>
               </div>
               <p className={styles.integrationText}>{item.description}</p>
               <div className={styles.integrationFoot}>

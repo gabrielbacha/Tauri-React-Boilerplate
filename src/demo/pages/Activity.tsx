@@ -6,7 +6,7 @@ import { ChipGroup } from "@/components/arc/chip-group/chip-group";
 import { Switch } from "@/components/arc/switch/switch";
 
 import { ACTIVITY_DAYS, LIVE_EVENTS, type ActivityCategory, type ActivityEvent } from "../data";
-import { DemoFrame, DemoSearch, Section, matches, toneColor, ui } from "../ui";
+import { DemoFrame, DemoSearch, matches, toneColor, ui } from "../ui";
 
 import styles from "./pages.module.css";
 
@@ -91,13 +91,14 @@ export default function Activity() {
       }
     >
       {days.map((day) => (
-        <Section key={day.day} title={day.day} count={day.events.length}>
+        <section key={day.day} className={styles.day} aria-label={day.day}>
+          <h2 className={styles.dayTitle}>{day.day}</h2>
           <ul className={styles.feed}>
             {day.events.map((event) => (
               <Event key={event.id ?? `${event.text}-${event.time}`} event={event} />
             ))}
           </ul>
-        </Section>
+        </section>
       ))}
       {days.length === 0 ? <p className={ui.empty}>No activity matches these filters.</p> : null}
     </DemoFrame>

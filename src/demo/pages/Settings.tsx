@@ -65,6 +65,7 @@ export default function Settings() {
               <SettingRow label="Name" hint="Shown in the sidebar and on invoices">
                 <InlineEdit
                   label="Workspace name"
+                  variant="body"
                   value={workspace}
                   validate={required("The name")}
                   onSave={(next) => {
@@ -78,19 +79,15 @@ export default function Settings() {
                 <CopyButton value={`https://${address}`} label="Copy address" iconOnly variant="plain" />
               </SettingRow>
               <SettingRow label="Time zone" hint="Rotas and reports use this time">
-                <Select
-                  className={styles.select}
-                  label="Time zone"
-                  options={TIME_ZONES}
-                  value={timeZone}
-                  onValueChange={setTimeZone}
-                />
+                <span className={styles.select}>
+                  <Select label="Time zone" options={TIME_ZONES} value={timeZone} onValueChange={setTimeZone} />
+                </span>
               </SettingRow>
             </div>
           </Section>
 
           <Section title="Danger zone">
-            <div className={[ui.settings, styles.danger].join(" ")}>
+            <div className={ui.settings}>
               <SettingRow
                 label="Delete workspace"
                 hint="Removes every customer, project and person. You can't undo this."
@@ -119,6 +116,7 @@ export default function Settings() {
             <SettingRow label="Name">
               <InlineEdit
                 label="Your name"
+                variant="body"
                 value={name}
                 validate={required("Your name")}
                 onSave={(next) => {

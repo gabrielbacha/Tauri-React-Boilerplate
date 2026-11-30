@@ -18,7 +18,7 @@
   padding: 10px 32px 12px;
 }
 
-.below > :last-child:not(:first-child) {
+.below > .search {
   margin-left: auto;
 }
 
@@ -101,6 +101,10 @@
 
 .stat:first-child {
   padding-left: 0;
+}
+
+.stat dd {
+  margin: 0;
 }
 
 .statLabel {
@@ -367,6 +371,24 @@ button.row:hover {
   padding: 48px 0;
   color: var(--text-muted);
   text-align: center;
+}
+
+.spark {
+  display: block;
+  width: 96px;
+}
+
+.spark figure {
+  gap: 0;
+}
+
+.spark figcaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .dot {
