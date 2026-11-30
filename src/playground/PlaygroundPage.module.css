@@ -5,21 +5,37 @@
   padding: var(--page-padding);
 }
 
-.page h1,
-.page h2,
-.page h3,
-.page h4 {
+/* As Tailwind's reset on arc-site: headings in the display face, links without their default colour and underline.
+   :where keeps these below every class, so a demo's own classes win. */
+:where(.page) :is(h1, h2, h3, h4) {
   font-family: var(--font-display);
+}
+
+:where(.page) a {
+  color: inherit;
+  text-decoration: inherit;
 }
 
 .header {
   display: grid;
   justify-items: start;
-  gap: 12px;
+  gap: 16px;
   margin-bottom: var(--section-gap);
 }
 
-.description {
+.intro {
+  display: grid;
+  gap: 6px;
+}
+
+.intro h1 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+}
+
+.intro p {
   max-width: var(--content-width);
   color: var(--text-secondary);
 }
@@ -32,9 +48,9 @@
 
 /* Two classes, to win over the shell's `button { font: inherit }`. */
 .index button.jump {
-  min-height: 28px;
+  min-height: 26px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding: 0 10px;
   background: var(--surface);
   color: var(--text-secondary);
@@ -46,6 +62,6 @@
 }
 
 .index button.jump:hover {
-  border-color: var(--border-strong);
+  border-color: color-mix(in oklab, var(--foreground) 30%, transparent);
   color: var(--foreground);
 }

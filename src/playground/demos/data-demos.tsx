@@ -329,9 +329,9 @@ export function ReleaseGate({ version }: { version: string }) {
   const [approved, setApproved] = useState(false);
 
   return (
-    <div className={tw("flex items-center justify-between gap-4 rounded-xl border p-4")}>
-      <div className={tw("flex items-center gap-2.5")}>
-        <span className={tw("font-medium")}>Release {version}</span>
+    <div className="flex items-center justify-between gap-4 rounded-xl border p-4">
+      <div className="flex items-center gap-2.5">
+        <span className="font-medium">Release {version}</span>
         <Badge tone={approved ? "success" : "warning"} dot>
           {approved ? "Approved" : "Pending sign-off"}
         </Badge>

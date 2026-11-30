@@ -7,7 +7,7 @@ import { split, type SplitComponent } from "@/routes/lazy-modules";
 import { focusFromScript } from "@/utils/script-focus";
 
 import { PLAYGROUND_CATEGORIES, getItemsByCategory } from "./catalog";
-import { PLAYGROUND_LABEL, PLAYGROUND_PATH, validatePlaygroundSearch } from "./playground-route";
+import { PLAYGROUND_PATH, validatePlaygroundSearch } from "./playground-route";
 
 import styles from "./PlaygroundPage.module.css";
 
@@ -35,7 +35,6 @@ export default function PlaygroundPage(): ReactElement {
 
   return (
     <div className={styles.page}>
-      <h1 className="visually-hidden">{PLAYGROUND_LABEL}</h1>
       <header className={styles.header}>
         <SegmentedControl
           label="Component category"
@@ -44,16 +43,18 @@ export default function PlaygroundPage(): ReactElement {
           onOptionIntent={(value) => void DEMOS[value]?.load().catch(() => undefined)}
           onValueChange={(value) => void navigate({ to: PLAYGROUND_PATH, search: { category: value } })}
         />
-        <p className={styles.description}>
-          {current.description} {items.length} components.
-        </p>
+        <div className={styles.intro}>
+          <h1>{current.label}</h1>
+          <p>
+            {current.description} {items.length} components.
+          </p>
+        </div>
         <nav className={styles.index} aria-label={`${current.label} components`}>
           {items.map((item) => (
             <button
               key={item.slug}
               type="button"
               className={styles.jump}
-              title={item.summary}
               onClick={() => {
                 const stage = document.getElementById(item.slug);
                 if (!stage) return;

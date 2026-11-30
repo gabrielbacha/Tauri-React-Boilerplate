@@ -67,13 +67,10 @@ import { ThemeSwitch } from "@/components/arc/theme-switch/theme-switch";
 import { UserMenu } from "@/components/arc/user-menu/user-menu";
 import type { ThemePreference, UserMenuItem, UserStatus } from "@/components/arc/user-menu/user-menu";
 
-import { getItemsByCategory } from "../catalog";
 import { DemoStage } from "../DemoStage";
 import { media } from "../media";
 import { useArcTheme } from "../theme";
 import { tw } from "../tw";
-
-const ACTION_ITEMS = getItemsByCategory("actions");
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -534,35 +531,6 @@ export function ActionsDemos() {
 
   return (
     <div className={tw("flex flex-col gap-8")}>
-      <header className={tw("flex flex-col gap-4")}>
-        <div className={tw("flex flex-wrap items-center gap-2")}>
-          <Badge tone="neutral" size="sm">
-            {ACTION_ITEMS.length} components
-          </Badge>
-          <Badge tone="success" size="sm" dot>
-            Live interactive state
-          </Badge>
-        </div>
-        <h1 className={tw("font-display text-3xl font-medium tracking-tight text-foreground")}>Actions</h1>
-        <p className={tw("max-w-2xl text-sm leading-relaxed text-muted-foreground")}>
-          Buttons, async triggers, grouped toolbars, menus, hold and swipe gestures, stateful icons, and all four View
-          Transition theme switches.
-        </p>
-        <div className={tw("flex flex-wrap gap-1.5")}>
-          {ACTION_ITEMS.map((item) => (
-            <a
-              key={item.slug}
-              href={`#${item.slug}`}
-              className={tw(
-                "rounded-md border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground",
-              )}
-            >
-              {item.title}
-            </a>
-          ))}
-        </div>
-      </header>
-
       <div className={tw("flex flex-col gap-6")}>
         {/* 1. button */}
         <DemoStage

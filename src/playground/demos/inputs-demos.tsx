@@ -55,12 +55,9 @@ import { Textarea } from "@/components/arc/textarea/textarea";
 import { TimePicker } from "@/components/arc/time-picker/time-picker";
 import { ToggleGroup, ToggleGroupItem } from "@/components/arc/toggle-group/toggle-group";
 
-import { getItemsByCategory } from "../catalog";
 import { DemoStage } from "../DemoStage";
 import { media } from "../media";
 import { tw } from "../tw";
-
-const INPUT_ITEMS = getItemsByCategory("inputs");
 
 const REGION_OPTIONS = [
   { value: "us-east", label: "US East (Virginia)" },
@@ -390,35 +387,6 @@ export function InputsDemos() {
 
   return (
     <div className={tw("flex flex-col gap-8")}>
-      <header className={tw("flex flex-col gap-4")}>
-        <div className={tw("flex flex-wrap items-center gap-2")}>
-          <Badge tone="neutral" size="sm">
-            {INPUT_ITEMS.length} components
-          </Badge>
-          <Badge tone="success" size="sm" dot>
-            Live controlled forms
-          </Badge>
-        </div>
-        <h1 className={tw("font-display text-3xl font-medium tracking-tight text-foreground")}>Inputs &amp; Pickers</h1>
-        <p className={tw("max-w-2xl text-sm leading-relaxed text-muted-foreground")}>
-          Text inputs, dropdown and morphing selects, comboboxes, toggles, faceted chips, tag builders, file dropzones,
-          calendars, and date/time pickers.
-        </p>
-        <div className={tw("flex flex-wrap gap-1.5")}>
-          {INPUT_ITEMS.map((item) => (
-            <a
-              key={item.slug}
-              href={`#${item.slug}`}
-              className={tw(
-                "rounded-md border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground",
-              )}
-            >
-              {item.title}
-            </a>
-          ))}
-        </div>
-      </header>
-
       <div className={tw("flex flex-col gap-6")}>
         {/* 1. input */}
         <DemoStage

@@ -1,7 +1,6 @@
 import { Minus, Plus, RotateCcw, Redo2, Undo2, Volume1, Volume2 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { Badge } from "@/components/arc/badge/badge";
 import { BillingPrice, BillingToggle } from "@/components/arc/billing-toggle/billing-toggle";
 import type { BillingToggleOption } from "@/components/arc/billing-toggle/billing-toggle";
 import { Button } from "@/components/arc/button/button";
@@ -27,12 +26,9 @@ import { SignaturePad } from "@/components/arc/signature-pad/signature-pad";
 import type { InkStroke } from "@/components/arc/signature-pad/signature-pad";
 import { Slider } from "@/components/arc/slider/slider";
 
-import { getItemsByCategory } from "../catalog";
 import { DemoStage } from "../DemoStage";
 import { media } from "../media";
 import { tw } from "../tw";
-
-const ADVANCED_INPUT_ITEMS = getItemsByCategory("advanced-inputs");
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -186,37 +182,6 @@ export function AdvancedInputsDemos() {
 
   return (
     <div className={tw("flex flex-col gap-8")}>
-      <header className={tw("flex flex-col gap-4")}>
-        <div className={tw("flex flex-wrap items-center gap-2")}>
-          <Badge tone="neutral" size="sm">
-            {ADVANCED_INPUT_ITEMS.length} components
-          </Badge>
-          <Badge tone="success" size="sm" dot>
-            High-craft interactive controls
-          </Badge>
-        </div>
-        <h1 className={tw("font-display text-3xl font-medium tracking-tight text-foreground")}>
-          Sliders, Advanced Fields &amp; Editors
-        </h1>
-        <p className={tw("max-w-2xl text-sm leading-relaxed text-muted-foreground")}>
-          Tactile sliders, Figma-style scrubbers, inline editors, color/phone/money fields, keyboard shortcut recorders,
-          tokenized mentions, rich text editing, and a velocity-sensitive ink pad.
-        </p>
-        <div className={tw("flex flex-wrap gap-1.5")}>
-          {ADVANCED_INPUT_ITEMS.map((item) => (
-            <a
-              key={item.slug}
-              href={`#${item.slug}`}
-              className={tw(
-                "rounded-md border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground",
-              )}
-            >
-              {item.title}
-            </a>
-          ))}
-        </div>
-      </header>
-
       <div className={tw("flex flex-col gap-6")}>
         {/* 1. rating */}
         <DemoStage
