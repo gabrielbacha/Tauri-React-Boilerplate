@@ -26,6 +26,25 @@ const addition = (file, why, find, replace) => ({
 /** Each patch names one file, or `files` to match several, and edits it with either find/replace or transform/applied. */
 export const PATCHES = [
   {
+    why: "The sorted column's tint followed the table's width through React state, so any width change (the details panel opening, a window resize) re-rendered every row on each frame. The observer now moves the tint element itself.",
+    file: "sortable-data-table/sortable-data-table.tsx",
+    find: "  const [band, setBand] = useState<{ left: number; width: number } | null>(null);\n",
+    replace: "  const bandRef = useRef<HTMLSpanElement>(null);\n",
+  },
+  {
+    why: "The sorted column's tint is placed by its resize observer, without a render.",
+    file: "sortable-data-table/sortable-data-table.tsx",
+    find: "      setBand((current) =>\n        !cell\n          ? null\n          : current?.left === cell.offsetLeft && current.width === cell.offsetWidth\n            ? current\n            : { left: cell.offsetLeft, width: cell.offsetWidth },\n      );\n",
+    replace:
+      "      const node = bandRef.current;\n      if (!node) return;\n      node.hidden = !cell;\n      if (cell) {\n        node.style.left = `${cell.offsetLeft}px`;\n        node.style.width = `${cell.offsetWidth}px`;\n      }\n",
+  },
+  {
+    why: "The sorted column's tint is always in the DOM, hidden until its observer places it.",
+    file: "sortable-data-table/sortable-data-table.tsx",
+    find: '        {band ? (\n          <span className={styles.band} style={{ left: band.left, width: band.width }} aria-hidden="true" />\n        ) : null}\n',
+    replace: '        <span ref={bandRef} className={styles.band} hidden aria-hidden="true" />\n',
+  },
+  {
     why: "Motion's plain hook reads only the operating system. The config-aware hook also follows the in-app Motion setting, which InterfacePreferences passes to MotionConfig.",
     files: (path) => path.endsWith(".tsx"),
     transform: (source) =>

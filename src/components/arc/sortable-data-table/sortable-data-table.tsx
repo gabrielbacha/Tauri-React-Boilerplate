@@ -319,20 +319,20 @@ export function SortableDataTable<T extends Record<string, unknown>>({
   }, [signature, widths]);
 
   // A still tint under the sorted column fills the gaps that open while rows pass each other.
-  const [band, setBand] = useState<{ left: number; width: number } | null>(null);
+  const bandRef = useRef<HTMLSpanElement>(null);
   const seenSort = useRef(false);
   useLayoutEffect(() => {
     const table = tableRef.current;
     const key = sort?.key;
     const update = () => {
       const cell = key ? table?.querySelector<HTMLElement>(`thead th[data-key="${CSS.escape(key)}"]`) : null;
-      setBand((current) =>
-        !cell
-          ? null
-          : current?.left === cell.offsetLeft && current.width === cell.offsetWidth
-            ? current
-            : { left: cell.offsetLeft, width: cell.offsetWidth },
-      );
+      const node = bandRef.current;
+      if (!node) return;
+      node.hidden = !cell;
+      if (cell) {
+        node.style.left = `${cell.offsetLeft}px`;
+        node.style.width = `${cell.offsetWidth}px`;
+      }
     };
     update();
     if (!table || !key) return;
@@ -458,9 +458,7 @@ export function SortableDataTable<T extends Record<string, unknown>>({
   return (
     <div className={styles.wrapper} onKeyDown={onKeyDown}>
       <div className={styles.scroller}>
-        {band ? (
-          <span className={styles.band} style={{ left: band.left, width: band.width }} aria-hidden="true" />
-        ) : null}
+        <span ref={bandRef} className={styles.band} hidden aria-hidden="true" />
         <table
           ref={tableRef}
           role="table"
