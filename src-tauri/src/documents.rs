@@ -81,7 +81,7 @@ pub fn write_text_document(path: &Path, content: &str) -> AppResult<SavedText> {
     if !has_text_extension(path) {
         return Err(AppError::invalid("Use a .txt or .md extension."));
     }
-    atomic::write(path, content.as_bytes()).map_err(|error| {
+    atomic::write_user_file(path, content.as_bytes()).map_err(|error| {
         log::error!("Text export failed: {error}");
         AppError::storage("Unable to export the text file.")
     })?;
