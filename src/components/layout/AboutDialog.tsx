@@ -44,6 +44,14 @@ export default function AboutDialog({
               <dt>Runtime</dt>
               <dd>{appInfo ? `${appInfo.platform} ${appInfo.arch}` : "—"}</dd>
             </div>
+            {appInfo?.supportEmail ? (
+              <div>
+                <dt>Support</dt>
+                <dd>
+                  <a href={`mailto:${appInfo.supportEmail}`}>{appInfo.supportEmail}</a>
+                </dd>
+              </div>
+            ) : null}
           </dl>
           <div className={styles.links}>
             {KNOWN_DESTINATIONS.map((id) => (

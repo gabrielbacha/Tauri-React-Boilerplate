@@ -68,5 +68,6 @@ describe.each(PLAYGROUND_CATEGORIES.map((category) => category.id))("the %s demo
     expect(missing.map((item) => item.slug)).toEqual([]);
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(0);
     expect(warnings.filter((warning) => warning.includes("tw.module.css"))).toEqual([]);
-  });
+    // The first category to run imports most of the 122 components cold, which can pass 5s while the whole suite runs.
+  }, 20_000);
 });

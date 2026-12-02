@@ -118,6 +118,8 @@ export type AppInfo = {
 	arch: string,
 	packaged: boolean,
 	protocol: string,
+	/**  `author.email` in package.json, shown in About. */
+	supportEmail: string,
 };
 
 export type AppPreferences = {

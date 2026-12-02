@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Runtime};
 
-use crate::app_config::{DESCRIPTION, PRODUCT_NAME, PROTOCOL};
+use crate::app_config::{DESCRIPTION, PRODUCT_NAME, PROTOCOL, SUPPORT_EMAIL};
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -17,6 +17,8 @@ pub struct AppInfo {
     pub arch: String,
     pub packaged: bool,
     pub protocol: String,
+    /// `author.email` in package.json, shown in About.
+    pub support_email: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -66,6 +68,7 @@ pub fn app_info<R: Runtime>(app: &AppHandle<R>) -> AppInfo {
         arch: arch().to_owned(),
         packaged: !cfg!(debug_assertions),
         protocol: PROTOCOL.to_owned(),
+        support_email: SUPPORT_EMAIL.to_owned(),
     }
 }
 

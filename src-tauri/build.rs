@@ -12,7 +12,14 @@ use serde::Deserialize;
 struct PackageJson {
     product_name: String,
     description: String,
+    author: Author,
     app_config: AppConfig,
+}
+
+#[derive(Deserialize)]
+struct Author {
+    /// Shown in About as the support contact.
+    email: String,
 }
 
 #[derive(Deserialize)]
@@ -35,7 +42,7 @@ fn main() {
 
     let package: PackageJson =
         serde_json::from_str(&fs::read_to_string("../package.json").expect("read ../package.json"))
-            .expect("package.json must contain productName, description, and appConfig");
+            .expect("package.json must contain productName, description, author.email, and appConfig");
     let config = package.app_config;
     assert!(matches!(config.variant.as_str(), "showcase" | "clean"), "appConfig.variant must be showcase or clean");
     if config.variant == "showcase" {
@@ -56,12 +63,14 @@ fn main() {
          pub const APP_ID: &str = {:?};\n\
          pub const PROTOCOL: &str = {:?};\n\
          pub const STORAGE_NAMESPACE: &str = {:?};\n\
+         pub const SUPPORT_EMAIL: &str = {:?};\n\
          pub const DESTINATIONS: [(&str, &str); {}] = [{destinations}];\n",
         package.product_name,
         package.description,
         config.app_id,
         config.protocol,
         config.storage_namespace,
+        package.author.email,
         DESTINATIONS.len(),
     );
     let out = Path::new(&env::var("OUT_DIR").expect("OUT_DIR")).join("app_config.rs");
