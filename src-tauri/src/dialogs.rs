@@ -51,6 +51,14 @@ pub async fn pick_file<R: Runtime>(
     receiver.await.ok().flatten()
 }
 
+pub async fn pick_folder<R: Runtime>(app: &AppHandle<R>, parent: &WebviewWindow<R>, title: &str) -> Option<PathBuf> {
+    let (sender, receiver) = oneshot::channel();
+    app.dialog().file().set_title(title).set_parent(parent).pick_folder(move |path| {
+        let _ = sender.send(path.and_then(|path| path.into_path().ok()));
+    });
+    receiver.await.ok().flatten()
+}
+
 pub async fn save_file<R: Runtime>(
     app: &AppHandle<R>,
     parent: &WebviewWindow<R>,

@@ -147,6 +147,10 @@ export type BackgroundTask = {
 
 export type CommandGroup = "Appearance" | "Application" | "Development" | "Documents" | "Workspace";
 
+/**
+ *  Saved shortcut overrides are keyed by these ids. When renaming a variant, keep the old name readable with
+ *  `#[serde(alias = "oldName")]`, so overrides people already saved still apply.
+ */
 export type CommandId = "newWindow" | "workspace" | "settings" | "shortcuts" | "toggleSidebar" | "toggleDetails" | "commandPalette" | "about" | "share" | "importText" | "exportText" | "saveSession" | "hashFile" | "zoomIn" | "zoomOut" | "zoomReset" | "checkUpdates" | "copyDiagnostics" | "openLogs" | "reload";
 
 /**  Run a workspace command chosen in the native menu. Sent only to the target window. */

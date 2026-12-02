@@ -86,6 +86,31 @@ export function MenuRadioItem({
   );
 }
 
+/** An item that stays ticked. The menu stays open after a choice, so several can be chosen in a row. */
+export function MenuCheckboxItem({
+  icon,
+  className,
+  children,
+  onSelect,
+  ...props
+}: ComponentProps<typeof Primitive.CheckboxItem> & Pick<ItemParts, "icon">) {
+  return (
+    <Primitive.CheckboxItem
+      className={join(arc.item, styles.item, className)}
+      onSelect={(event) => {
+        event.preventDefault();
+        onSelect?.(event);
+      }}
+      {...props}
+    >
+      <ItemBody icon={icon}>{children}</ItemBody>
+      <Primitive.ItemIndicator className={styles.indicator}>
+        <Check aria-hidden="true" />
+      </Primitive.ItemIndicator>
+    </Primitive.CheckboxItem>
+  );
+}
+
 export function MenuSubTrigger({
   icon,
   className,

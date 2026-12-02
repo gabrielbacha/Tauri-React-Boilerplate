@@ -22,6 +22,8 @@ const fn spec(id: CommandId, label: &'static str, group: CommandGroup, binding: 
     CommandSpec { id, label, group, binding }
 }
 
+/// Saved shortcut overrides are keyed by these ids. When renaming a variant, keep the old name readable with
+/// `#[serde(alias = "oldName")]`, so overrides people already saved still apply.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum CommandId {
