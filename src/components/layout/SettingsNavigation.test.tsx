@@ -5,7 +5,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import SettingsNavigation from "./SettingsNavigation";
 
 vi.mock("@tanstack/react-router", () => ({
-  useLocation: () => ({ pathname: "/settings", search: {} }),
+  useLocation: <T,>(options?: { select?: (location: { pathname: string; search: object }) => T }) => {
+    const location = { pathname: "/settings", search: {} };
+    return options?.select ? options.select(location) : location;
+  },
   useRouter: () => ({ navigate: vi.fn<(...args: unknown[]) => Promise<void>>().mockResolvedValue(undefined) }),
 }));
 afterEach(cleanup);

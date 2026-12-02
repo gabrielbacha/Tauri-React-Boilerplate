@@ -1,14 +1,25 @@
 .slot {
-  width: calc(var(--sidebar-width) * var(--sidebar-progress, 1));
+  /* The sidebar's space in the row opens and closes in one step, so the page beside it lays out and repaints once.
+     The sheet slides over that space (Sidebar.tsx moves it with transform and opacity). Animating this width instead
+     repainted the whole page on every frame, which WebKit can't do at 60fps. */
+  position: relative;
+  width: var(--sidebar-width);
   flex: 0 0 auto;
   min-width: 0;
 }
 
+.slot[data-collapsed="true"] {
+  width: 0;
+}
+
+/* Anchored to the window's left edge, so it can finish sliding out after its space has closed. */
 .sidebar {
-  position: relative;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   z-index: 20;
-  width: 100%;
-  height: 100%;
+  width: var(--sidebar-width);
   overflow: hidden;
   background: var(--sidebar-surface);
 }
@@ -19,7 +30,6 @@
   height: 100%;
   flex-direction: column;
   padding: var(--toolbar-height) var(--shell-inset) var(--shell-inset);
-  opacity: var(--sidebar-progress, 1);
 }
 
 /* The title-bar strip right of the persistent toggle moves the window. */
@@ -76,12 +86,6 @@
   border-right: 1px solid var(--border);
   border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
   box-shadow: var(--shadow-floating);
-  opacity: var(--sidebar-preview-progress, 0);
-  transform: translateX(calc(-8px * (1 - var(--sidebar-preview-progress, 0))));
-}
-
-.sidebar[data-floating="true"] .inner {
-  opacity: 1;
 }
 
 .sidebar[data-floating="true"] [data-resize-handle] {
@@ -105,16 +109,10 @@
     border-right: 1px solid var(--border);
     border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
     box-shadow: var(--shadow-floating);
-    opacity: var(--sidebar-progress, 1);
-    transform: translateX(calc(-8px * (1 - var(--sidebar-progress, 1))));
   }
 
   .sidebar[data-collapsed="true"] {
     pointer-events: none;
-  }
-
-  .inner {
-    opacity: 1;
   }
 
   .sidebar [data-resize-handle] {

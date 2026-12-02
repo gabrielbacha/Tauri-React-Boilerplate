@@ -2,19 +2,29 @@
   display: none;
 }
 
+/* The panel's space in the row changes in one step, so the page beside it lays out and repaints once per open or
+   close. The sheet inside slides over that space; DetailsPanel.tsx moves it with transform and opacity. Animating this
+   width instead repainted the whole page on every frame, which WebKit can't do at 60fps. */
 .panel {
   position: relative;
   z-index: 35;
-  width: calc(var(--details-width) * var(--details-progress, 0));
+  width: 0;
   flex: 0 0 auto;
-  overflow: hidden;
-  background: var(--sidebar-surface);
 }
 
-.inner {
+.panel[data-open="true"] {
   width: var(--details-width);
-  height: 100%;
-  opacity: var(--details-progress, 0);
+}
+
+/* Anchored to the window's right edge, so it can finish sliding out after its space has closed. */
+.inner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--details-width);
+  overflow: hidden;
+  background: var(--sidebar-surface);
 }
 
 .header {
@@ -129,11 +139,17 @@
     right: 0;
     bottom: 0;
     width: var(--details-width);
+    overflow: hidden;
     border-left: 1px solid var(--border);
+    background: var(--sidebar-surface);
     border-radius: var(--radius-surface) 0 0 var(--radius-surface);
     box-shadow: var(--shadow-floating);
-    opacity: var(--details-progress, 0);
-    transform: translateX(calc(8px * (1 - var(--details-progress, 0))));
+  }
+
+  /* The overlay fades and moves the whole panel, so the sheet inside stays put. */
+  .inner {
+    position: static;
+    height: 100%;
   }
 
   .panel[data-open="false"] {

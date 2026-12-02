@@ -3,6 +3,7 @@ import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.mjs";
 import Settings from "lucide-react/dist/esm/icons/settings.mjs";
 import Shapes from "lucide-react/dist/esm/icons/shapes.mjs";
 import Sparkles from "lucide-react/dist/esm/icons/sparkles.mjs";
+import { m, useTransform, type MotionValue } from "motion/react";
 import type { ReactNode } from "react";
 
 import { DEMO_ENABLED, DEMO_LABEL } from "@/demo/demo-route";
@@ -21,6 +22,10 @@ import SidebarSearch from "./SidebarSearch";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
+  /** 0 to 1 as the sidebar closes and opens. */
+  progress: MotionValue<number>;
+  /** 0 to 1 as the hover preview of a closed sidebar hides and shows. */
+  previewProgress: MotionValue<number>;
   chrome: ReactNode;
   resizeHandle: ReactNode;
   collapsed: boolean;
@@ -37,6 +42,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({
+  progress,
+  previewProgress,
   collapsed,
   preview,
   floating,
@@ -50,15 +57,27 @@ export default function Sidebar({
   resizeHandle,
 }: SidebarProps) {
   const shortcutLabel = useShortcutLabel();
-  const location = useLocation();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const navigate = useNavigate();
   const { appInfo } = useDesktop();
+  // Only transform and opacity move, set on the sheet itself, so no frame needs layout or a restyle of what is inside.
+  // Docked, the sheet slides its own width over a space that opens and closes in one step. The hover preview and the
+  // narrow-window overlay float above the page, so they fade and move 8px.
+  const slide = useTransform(progress, (value) => `${(value - 1) * 100}%`);
+  const nudge = useTransform(progress, (value) => (value - 1) * 8);
+  const previewNudge = useTransform(previewProgress, (value) => (value - 1) * 8);
+  const motionStyle = floating
+    ? { opacity: previewProgress, x: previewNudge }
+    : narrow
+      ? { opacity: progress, x: nudge }
+      : { opacity: progress, x: slide };
 
   return (
-    <div className={styles.slot}>
-      <aside
+    <div className={styles.slot} data-collapsed={collapsed}>
+      <m.aside
         id="app-sidebar"
         className={styles.sidebar}
+        style={motionStyle}
         data-collapsed={collapsed}
         data-narrow={narrow}
         data-preview={preview}
@@ -90,14 +109,14 @@ export default function Sidebar({
               <nav className={styles.nav} aria-label="Primary navigation">
                 <NavItem
                   icon={<LayoutGrid />}
-                  active={location.pathname === APP_ROUTES.home.path}
+                  active={pathname === APP_ROUTES.home.path}
                   onClick={() => void actions.workspace.run()}
                 >
                   {APP_ROUTES.home.label}
                 </NavItem>
                 <NavItem
                   icon={<Settings />}
-                  active={location.pathname === APP_ROUTES.settings.path}
+                  active={pathname === APP_ROUTES.settings.path}
                   onClick={() => void actions.settings.run()}
                 >
                   {APP_ROUTES.settings.label}
@@ -105,7 +124,7 @@ export default function Sidebar({
                 {import.meta.env.DEV && (
                   <NavItem
                     icon={<Shapes />}
-                    active={location.pathname === PLAYGROUND_PATH}
+                    active={pathname === PLAYGROUND_PATH}
                     onClick={() => void navigate({ to: PLAYGROUND_PATH, search: {} })}
                   >
                     {PLAYGROUND_LABEL}
@@ -125,7 +144,7 @@ export default function Sidebar({
 
           {footer === undefined ? <AppMenu actions={actions} onAbout={onAbout} onShortcuts={onShortcuts} /> : footer}
         </div>
-      </aside>
+      </m.aside>
     </div>
   );
 }

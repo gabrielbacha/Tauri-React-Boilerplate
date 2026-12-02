@@ -1,4 +1,4 @@
-import { m, type MotionValue } from "motion/react";
+import { m, useTransform, type MotionValue } from "motion/react";
 import type { ReactNode } from "react";
 
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
@@ -18,15 +18,24 @@ import styles from "./DetailsPanel.module.css";
 
 const number = new Intl.NumberFormat();
 
-/** The inspector beside the Overview: the open document, what it holds, and the work running in the background. */
+/**
+ * The inspector beside the Overview: the open document, what it holds, and the work running in the background.
+ *
+ * Docked, its space in the row opens and closes in one step and the sheet slides over that space; as an overlay
+ * (narrow windows), the whole panel fades and moves 8px. Both move only `transform` and `opacity`, set on the element
+ * itself, so a frame of the animation needs no layout and no restyle of what is inside.
+ */
 export default function DetailsPanel({
   open,
   onClose,
   progress,
   size,
+  overlay,
   obscured = false,
 }: {
   open: boolean;
+  /** The narrow-window overlay, as the `max-width: 1099px` rules in DetailsPanel.module.css. */
+  overlay: boolean;
   obscured?: boolean;
   onClose: () => void;
   progress: MotionValue<number>;
@@ -34,6 +43,8 @@ export default function DetailsPanel({
 }) {
   const scratchpad = useOptionalScratchpadState();
   const tasks = useTasks();
+  const slide = useTransform(progress, (value) => `${(1 - value) * 100}%`);
+  const nudge = useTransform(progress, (value) => (1 - value) * 8);
 
   return (
     <>
@@ -50,9 +61,10 @@ export default function DetailsPanel({
       <m.aside
         id="app-details"
         style={
-          { "--details-progress": progress, "--details-width": `${size.width}px` } as React.ComponentProps<
-            typeof m.aside
-          >["style"]
+          {
+            "--details-width": `${size.width}px`,
+            ...(overlay ? { opacity: progress, x: nudge } : {}),
+          } as React.ComponentProps<typeof m.aside>["style"]
         }
         className={styles.panel}
         data-open={open}
@@ -70,7 +82,7 @@ export default function DetailsPanel({
           onCommit={size.commit}
           onReset={size.reset}
         />
-        <div className={styles.inner}>
+        <m.div className={styles.inner} style={overlay ? undefined : { opacity: progress, x: slide }}>
           <div className={styles.header} data-drag-region>
             <h2>Details</h2>
           </div>
@@ -79,7 +91,7 @@ export default function DetailsPanel({
             {scratchpad ? <DocumentDetails {...scratchpad} /> : null}
             <TaskDetails tasks={tasks} />
           </div>
-        </div>
+        </m.div>
       </m.aside>
     </>
   );

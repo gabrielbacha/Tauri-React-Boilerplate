@@ -54,13 +54,17 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  margin: var(--shell-inset) var(--shell-inset) var(--shell-inset)
-    calc(var(--shell-inset) * (1 - var(--sidebar-progress, 1)));
+  margin: var(--shell-inset) var(--shell-inset) var(--shell-inset) 0;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--shell-radius);
   background: var(--surface);
   box-shadow: var(--shadow-resting);
+}
+
+/* With the sidebar closed, a gap opens on the left too. It steps with the sidebar's space (Sidebar.module.css). */
+.shell[data-sidebar-collapsed="true"] .main {
+  margin-left: var(--shell-inset);
 }
 
 .content {
@@ -120,7 +124,6 @@
     border: 0;
     padding: 0;
     background: var(--scrim);
-    opacity: var(--sidebar-progress, 1);
   }
 
   .backdrop[data-open="false"] {

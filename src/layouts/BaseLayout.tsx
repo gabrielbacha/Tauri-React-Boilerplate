@@ -2,7 +2,7 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
 import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
 import { m } from "motion/react";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
 import { Hint } from "@/components/common/Hint";
@@ -30,6 +30,7 @@ import { useWorkspaceCommands } from "@/hooks/useWorkspaceCommands";
 import { PLAYGROUND_LABEL, PLAYGROUND_PATH } from "@/playground/playground-route";
 import { CATEGORIES, DEFAULT_SETTINGS_CATEGORY, validateSettingsSearch } from "@/settings/settings-navigation";
 import { APP_ROUTES, type AppRoutePath } from "@/shared/routes";
+import { isOverlayOpen } from "@/utils/dom-overlays";
 
 import styles from "./BaseLayout.module.css";
 
@@ -37,12 +38,14 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const shortcutLabel = useShortcutLabel();
   const { appInfo, preferences, updatePreferences, updateState } = useDesktop();
   const router = useRouter();
-  const location = useLocation();
+  // Only what the shell shows, so a change to another search parameter doesn't re-render it.
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const settingsSection = useLocation({ select: (location) => validateSettingsSearch(location.search).section });
   const sidebarPreference = useSidebarPreference(preferences?.sidebarCollapsed ?? false, async (sidebarCollapsed) => {
     await updatePreferences({ sidebarCollapsed });
   });
-  const isSettings = location.pathname === APP_ROUTES.settings.path;
-  const isDemo = isDemoPath(location.pathname);
+  const isSettings = pathname === APP_ROUTES.settings.path;
+  const isDemo = isDemoPath(pathname);
   const workspaceSidebar = useCompactSidebar(sidebarPreference.collapsed);
   const { narrow, setNarrowOverride } = workspaceSidebar;
   const [settingsCollapsed, setSettingsCollapsed] = useState(false);
@@ -60,7 +63,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
       heading.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [location.pathname]);
+  }, [pathname]);
   const collapsed = isSettings ? settingsCollapsed : workspaceSidebar.collapsed;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const preview = useSidebarPreview(collapsed && !narrow && !paletteOpen);
@@ -71,7 +74,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const sidebarProgress = sidebarMotion.progress;
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The details panel describes the open document, so only the Overview has one.
-  const detailsAvailable = location.pathname === APP_ROUTES.home.path;
+  const detailsAvailable = pathname === APP_ROUTES.home.path;
   useLayoutEffect(() => {
     if (!detailsAvailable) setDetailsOpen(false);
   }, [detailsAvailable]);
@@ -148,10 +151,10 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   };
   const toggleLabel = collapsed ? "Open sidebar" : "Close sidebar";
   const pageTitle = isDemo
-    ? demoTitle(location.pathname)
+    ? demoTitle(pathname)
     : isSettings
-      ? CATEGORIES[validateSettingsSearch(location.search).section ?? DEFAULT_SETTINGS_CATEGORY].label
-      : import.meta.env.DEV && location.pathname === PLAYGROUND_PATH
+      ? CATEGORIES[settingsSection ?? DEFAULT_SETTINGS_CATEGORY].label
+      : import.meta.env.DEV && pathname === PLAYGROUND_PATH
         ? PLAYGROUND_LABEL
         : APP_ROUTES.home.label;
   const demoSidebar =
@@ -190,6 +193,22 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
       </IconButton>
     </Hint>
   );
+  // On the document, not the shell: after a click WebKit leaves focus on <body>, outside the shell, so a handler there
+  // never saw the key. Dialogs, menus and popovers handle their own Escape.
+  const onEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented || isOverlayOpen()) return;
+    if (preview.open) {
+      preview.close();
+      toggleRef.current?.focus();
+    } else if (narrow && !collapsed) closeSidebar();
+    else if (detailsOpen) closeDetails();
+    else return;
+    event.preventDefault();
+  });
+  useEffect(() => {
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, []);
   return (
     <ToolbarSlotsProvider>
       <m.div
@@ -198,10 +217,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         data-app-shell
         style={
           {
-            "--sidebar-progress": sidebarProgress,
-            "--sidebar-preview-progress": previewProgress,
             "--sidebar-width": `${sidebarSize.width}px`,
-            "--details-progress": detailsProgress,
           } as React.ComponentProps<typeof m.div>["style"]
         }
         data-sidebar-collapsed={collapsed}
@@ -210,21 +226,12 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         data-details-open={detailsOpen}
         data-details-available={detailsAvailable}
         data-demo={isDemo || undefined}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented) return;
-          if (preview.open) {
-            preview.close();
-            toggleRef.current?.focus();
-          } else if (narrow && !collapsed) closeSidebar();
-          else if (detailsOpen) closeDetails();
-          else return;
-          event.preventDefault();
-        }}
       >
         <div className={styles.toggle}>{sidebarToggle}</div>
-        <button
+        <m.button
           type="button"
           className={styles.backdrop}
+          style={{ opacity: sidebarProgress }}
           aria-hidden={collapsed || !narrow}
           tabIndex={-1}
           data-open={narrow && !collapsed}
@@ -232,6 +239,8 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           onClick={closeSidebar}
         />
         <Sidebar
+          progress={sidebarProgress}
+          previewProgress={previewProgress}
           collapsed={collapsed}
           preview={preview.open}
           floating={preview.present}
@@ -304,6 +313,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           onClose={closeDetails}
           progress={detailsProgress}
           size={detailsSize}
+          overlay={detailsOverlay}
         />
         <div
           className={styles.detailsToggle}

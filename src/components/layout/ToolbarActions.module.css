@@ -8,20 +8,20 @@
   gap: var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
   /* The left edge clears the persistent sidebar toggle while the sidebar is closed. The right edge clears the details
-     toggle and window controls, and moves with the details panel (--details-progress, on #app-shell) instead of jumping. */
-  padding: 0
-    calc(
-      var(--space-5) + (22px + var(--icon-button-size) + var(--caption-controls-width) - var(--space-5)) *
-        (1 - var(--details-progress, 0))
-    )
-    0
-    max(
-      var(--toolbar-start, 20px),
-      calc(
-        var(--safe-header-left) + var(--icon-button-size) + var(--space-3) - var(--sidebar-width) *
-          var(--sidebar-progress, 1)
-      )
-    );
+     toggle and window controls while the details panel is closed; open, the toggle sits over the panel. Both edges
+     step with the panels' space instead of following their motion, so no animation frame lays out the toolbar. */
+  padding: 0 calc(22px + var(--icon-button-size) + var(--caption-controls-width)) 0 var(--toolbar-start, 20px);
+}
+
+[data-sidebar-collapsed="true"] .toolbar {
+  padding-left: max(
+    var(--toolbar-start, 20px),
+    calc(var(--safe-header-left) + var(--icon-button-size) + var(--space-3))
+  );
+}
+
+[data-details-open="true"] .toolbar {
+  padding-right: var(--space-5);
 }
 
 /* Pages without a details panel have no toggle to clear. */

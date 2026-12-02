@@ -36,9 +36,9 @@ const icons: Record<SettingsCategory, typeof Keyboard> = {
   advanced: SlidersHorizontal,
 };
 export default function SettingsNavigation({ onBack, onNavigate }: { onBack: () => void; onNavigate: () => void }) {
-  const location = useLocation();
   const router = useRouter();
-  const { section = DEFAULT_SETTINGS_CATEGORY } = validateSettingsSearch(location.search);
+  const section =
+    useLocation({ select: (location) => validateSettingsSearch(location.search).section }) ?? DEFAULT_SETTINGS_CATEGORY;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const results = searchSettings(query);

@@ -26,7 +26,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  useLocation: () => ({ pathname: state.pathname, search: {} }),
+  useLocation: <T,>(options?: { select?: (location: { pathname: string; search: object }) => T }) => {
+    const location = { pathname: state.pathname, search: {} };
+    return options?.select ? options.select(location) : location;
+  },
   useRouter: () => ({ navigate: state.navigate }),
   useNavigate: () => state.navigate,
 }));
@@ -133,6 +136,15 @@ describe("shell keyboard focus", () => {
       expect(screen.getByRole("button", { name: "Open details" })).toBe(toggle);
       expect(document.activeElement).toBe(toggle);
     });
+  });
+
+  it("closes the details panel with Escape while focus is on the page body", async () => {
+    render(<BaseLayout>Workspace</BaseLayout>);
+    fireEvent.click(screen.getByRole("button", { name: "Open details" }));
+    expect(screen.getByRole("button", { name: "Close details" })).toBeTruthy();
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open details" })).toBeTruthy());
   });
 });
 
