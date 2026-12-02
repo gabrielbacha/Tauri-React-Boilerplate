@@ -7,6 +7,9 @@ import { pathToFileURL } from "node:url";
 export const ROOT = resolve(import.meta.dirname, "..");
 export const TEMPLATE_REPOSITORY = "gabrielbacha/Tauri-React-Boilerplate";
 
+/** `owner/name` of the code repository, from package.json `repository.url`. Releases go to `publish`, which may differ. */
+export const codeRepository = (pkg) => pkg.repository.url.replace(/^https:\/\/github\.com\//, "").replace(/\.git$/, "");
+
 export const updaterEndpoint = (owner, repo) =>
   `https://github.com/${owner}/${repo}/releases/latest/download/latest.json`;
 

@@ -45,6 +45,24 @@ test("a renamed installer-only release needs no updater keys", () => {
   assert.deepEqual(verify().errors, []);
 });
 
+test("the workflow must run in the code repository, which may publish elsewhere", () => {
+  assert.deepEqual(verify({ env: { GITHUB_REPOSITORY: "example/notes" } }).errors, []);
+  assert.match(
+    verify({ env: { GITHUB_REPOSITORY: "someone/else" } }).errors.join("\n"),
+    /different repository than package.json/,
+  );
+  applySetup(
+    planSetup(root, {
+      productName: "Notes",
+      appId: "com.example.notes",
+      variant: "clean",
+      repository: "example/notes",
+      "releases-repo": "example/notes-releases",
+    }),
+  );
+  assert.deepEqual(verify({ env: { GITHUB_REPOSITORY: "example/notes" } }).errors, []);
+});
+
 test("update feeds require both public and private keys", () => {
   assert.match(verify({ updates: true }).errors.join("\n"), /TAURI_SIGNING_PRIVATE_KEY/);
   assert.match(

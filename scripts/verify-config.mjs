@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { REQUIRED_ICONS, consistencyErrors, loadProject, releaseConfigurationErrors } from "./configuration.mjs";
-import { ROOT, isMain } from "./project.mjs";
+import { ROOT, codeRepository, isMain } from "./project.mjs";
 
 const APPLE_SIGNING = ["APPLE_CERTIFICATE", "APPLE_CERTIFICATE_PASSWORD", "APPLE_SIGNING_IDENTITY"];
 const APPLE_NOTARIZATION = ["APPLE_API_KEY", "APPLE_API_ISSUER", "APPLE_API_KEY_PATH"];
@@ -29,9 +29,9 @@ export function verifyConfiguration(
   }
   if (strict) {
     errors.push(...releaseConfigurationErrors(project));
-    const { owner, repo } = project.pkg.publish;
-    if (env.GITHUB_REPOSITORY && env.GITHUB_REPOSITORY.toLowerCase() !== `${owner}/${repo}`.toLowerCase())
-      errors.push("The GitHub release repository differs from the configured updater repository.");
+    // The workflow runs in the code repository; it may publish to a separate releases repository (`publish`).
+    if (env.GITHUB_REPOSITORY && env.GITHUB_REPOSITORY.toLowerCase() !== codeRepository(project.pkg).toLowerCase())
+      errors.push("The workflow runs in a different repository than package.json names.");
   }
   const missing = (keys) => keys.filter((key) => !env[key]);
   // The updater verifies its own signature, so the feed needs the updater key. OS signing and notarization

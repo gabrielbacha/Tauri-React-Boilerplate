@@ -21,6 +21,7 @@ import {
 import {
   ROOT,
   TEMPLATE_REPOSITORY,
+  codeRepository,
   escapeHtml,
   isMain,
   paths,
@@ -37,6 +38,7 @@ export const OPTIONS = [
   "variant",
   "protocol",
   "repo",
+  "releases-repo",
   "description",
   "author",
   "email",
@@ -99,9 +101,14 @@ export function planSetup(root, answers) {
     answers["storage-namespace"] ??
     (pkg.appConfig.storageNamespace === "tauri-boilerplate" ? packageName : pkg.appConfig.storageNamespace);
   requireMatch(storageNamespace, STORAGE_NAMESPACE, "Invalid storage namespace.");
-  const configuredRepo = `${pkg.publish.owner}/${pkg.publish.repo}`;
+  const configuredRepo = codeRepository(pkg);
   const effectiveRepo = repository || configuredRepo;
   requireMatch(effectiveRepo, REPOSITORY, "Repository must be owner/name.");
+  // Installers and the update feed go to `publish`. It follows the code repository unless it was set apart.
+  const configuredReleases = `${pkg.publish.owner}/${pkg.publish.repo}`;
+  const releasesRepo =
+    answers["releases-repo"] || (configuredReleases === configuredRepo ? effectiveRepo : configuredReleases);
+  requireMatch(releasesRepo, REPOSITORY, "Releases repository must be owner/name.");
   const rootUrl = `https://github.com/${effectiveRepo}`;
   const changedRepo = effectiveRepo !== configuredRepo;
   const destinations = {
@@ -120,7 +127,7 @@ export function planSetup(root, answers) {
   for (const [key, value] of Object.entries(destinations)) {
     if (!validHttpsUrl(value)) throw new Error(`${key} must be an HTTPS URL without credentials.`);
   }
-  const [owner, repo] = effectiveRepo.split("/");
+  const [owner, repo] = releasesRepo.split("/");
 
   const nextPackage = structuredClone(pkg);
   Object.assign(nextPackage, { name: packageName, productName, description });
@@ -156,7 +163,16 @@ export function planSetup(root, answers) {
   const origin = resolve(root, "template-origin.json");
   const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" });
   return {
-    summary: { productName, packageName, appId, variant, protocol, storageNamespace, repository: effectiveRepo },
+    summary: {
+      productName,
+      packageName,
+      appId,
+      variant,
+      protocol,
+      storageNamespace,
+      repository: effectiveRepo,
+      releases: releasesRepo,
+    },
     writes: [
       [files.packageJson, `${JSON.stringify(nextPackage, null, 2)}\n`],
       [files.tauriConfig, `${JSON.stringify(nextTauri, null, 2)}\n`],
@@ -213,13 +229,19 @@ async function main() {
       "Starter variant (clean/showcase)",
       pkg.productName === "Tauri App" ? "clean" : pkg.appConfig.variant,
     );
-    const configuredRepo = `${pkg.publish.owner}/${pkg.publish.repo}`;
+    const configuredRepo = codeRepository(pkg);
     const repository = await ask(
       "repo",
       "Public GitHub repository (owner/name; optional)",
       configuredRepo === TEMPLATE_REPOSITORY ? "" : configuredRepo,
     );
-    const answers = { ...args, productName, appId, variant, repository };
+    const configuredReleases = `${pkg.publish.owner}/${pkg.publish.repo}`;
+    const releasesRepo = await ask(
+      "releases-repo",
+      "Releases repository for installers and updates (owner/name; blank: the same repository)",
+      configuredReleases === configuredRepo ? "" : configuredReleases,
+    );
+    const answers = { ...args, productName, appId, variant, repository, "releases-repo": releasesRepo };
     let plan = planSetup(ROOT, answers);
     const lines = Object.entries(plan.summary).map(([key, value]) => `  ${key}: ${value}`);
     stdout.write(`\nSetup summary\n${lines.join("\n")}\n\n`);

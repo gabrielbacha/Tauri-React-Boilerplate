@@ -35,6 +35,15 @@ test("releases run every quality gate before building and publishing", () => {
   );
 });
 
+test("releases publish to package.json's publish repository, with RELEASES_TOKEN when it is another one", () => {
+  const step = workflow("release.yml").jobs.publish.steps.find((entry) => entry.name === "Publish GitHub release");
+  assert.equal(step.env.RELEASES_TOKEN, "${{ secrets.RELEASES_TOKEN }}");
+  assert.match(step.run, /require\("\.\/package\.json"\)\.publish/);
+  assert.match(step.run, /GH_TOKEN="\$WORKFLOW_TOKEN" gh release create .*--verify-tag/s);
+  assert.match(step.run, /GH_TOKEN="\$RELEASES_TOKEN" gh release create .*--repo "\$target"/s);
+  assert.match(step.run, /::error::/);
+});
+
 test("release builds cover both Mac architectures, Windows, and Linux", () => {
   const targets = workflow("release.yml").jobs.build.strategy.matrix.include.map((entry) => entry.target);
   assert.deepEqual(targets.toSorted(), [

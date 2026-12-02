@@ -47,6 +47,20 @@ test("renames every identity file consistently", () => {
   assert.match(project.html, /<title>Renamed &lt;Notes&gt;<\/title>/);
 });
 
+test("releases can go to a separate repository while the links name the code", () => {
+  applySetup(planSetup(root, answers({ "releases-repo": "example/notes-releases" })));
+  const project = loadProject(root);
+  assert.deepEqual(consistencyErrors(project), []);
+  assert.deepEqual(project.pkg.publish, { provider: "github", owner: "example", repo: "notes-releases" });
+  assert.match(project.tauri.plugins.updater.endpoints[0], /example\/notes-releases\/releases/);
+  assert.equal(project.pkg.repository.url, "https://github.com/example/renamed-notes.git");
+  assert.equal(project.pkg.appConfig.destinations.repository, "https://github.com/example/renamed-notes");
+  // A later rename of the code repository keeps the separate releases repository.
+  applySetup(planSetup(root, answers({ repository: "example/notes-two" })));
+  assert.equal(loadProject(root).pkg.publish.repo, "notes-releases");
+  assert.throws(() => planSetup(root, answers({ "releases-repo": "nope" })), /Releases repository/);
+});
+
 test("the showcase variant keeps the example commands", () => {
   applySetup(planSetup(root, answers({ variant: "showcase" })));
   assert.ok(loadProject(root).capability.permissions.includes("showcase-commands"));

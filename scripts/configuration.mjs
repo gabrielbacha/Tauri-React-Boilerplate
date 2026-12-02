@@ -11,7 +11,15 @@ import {
   validProductName,
   validProtocol,
 } from "./identity.mjs";
-import { TEMPLATE_REPOSITORY, cargoPackageName, escapeHtml, paths, readJson, updaterEndpoint } from "./project.mjs";
+import {
+  TEMPLATE_REPOSITORY,
+  cargoPackageName,
+  codeRepository,
+  escapeHtml,
+  paths,
+  readJson,
+  updaterEndpoint,
+} from "./project.mjs";
 
 export { updaterEndpoint };
 
@@ -91,9 +99,10 @@ export function consistencyErrors({ pkg, tauri, capability, cargo, html }) {
 /** Template identity that must change before a public release. */
 export function releaseConfigurationErrors({ pkg, cargo }) {
   const errors = [];
-  const repository = `https://github.com/${pkg.publish.owner}/${pkg.publish.repo}`;
+  // Releases may go to another repository (`publish`); the code repository and its link must still agree.
+  const repository = `https://github.com/${codeRepository(pkg)}`;
   if (pkg.repository.url.replace(/\.git$/, "") !== repository || pkg.appConfig.destinations.repository !== repository)
-    errors.push("Repository and updater destinations must agree.");
+    errors.push("The repository URL and the repository link must agree.");
   const template =
     pkg.productName === "Tauri App" ||
     pkg.name === "tauri-gb-boilerplate" ||
@@ -102,6 +111,7 @@ export function releaseConfigurationErrors({ pkg, cargo }) {
     pkg.appConfig.storageNamespace === "tauri-boilerplate" ||
     cargoPackageName(cargo) === "tauri-app" ||
     `${pkg.publish.owner}/${pkg.publish.repo}` === TEMPLATE_REPOSITORY ||
+    codeRepository(pkg) === TEMPLATE_REPOSITORY ||
     Object.values(pkg.appConfig.destinations).some((url) => url.includes(TEMPLATE_REPOSITORY));
   if (template) errors.push("Template identity or destinations remain. Run pnpm run setup before release.");
   return errors;
