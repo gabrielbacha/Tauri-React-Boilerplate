@@ -27,9 +27,11 @@ use crate::error::{AppError, AppResult};
 use crate::events::{PermissionsChanged, TasksChanged};
 use crate::interruption::validate_sources;
 use crate::known_links::KnownDestination;
+use crate::log_export;
 use crate::permissions::{PermissionCapability, PermissionStatus, PromptAnswer};
 use crate::preferences::{AppPreferences, LegacyInterfacePreferences, PreferencesPatch};
 use crate::state::AppState;
+use crate::storage;
 use crate::tasks::BackgroundTask;
 use crate::updater::{UpdateInfo, UpdateState};
 use crate::windows::{WindowSession, WindowSessionPatch};
@@ -432,6 +434,31 @@ pub fn diagnostics_copy_report(app: AppHandle, state: State<'_, AppState>, windo
     let report = serde_json::to_string_pretty(&diagnostics_for(&app, &state, &label))
         .map_err(|_| AppError::internal("Unable to prepare diagnostics."))?;
     app.clipboard().write_text(report).map_err(|_| AppError::unavailable("Unable to copy diagnostics."))
+}
+
+/// Save the diagnostics report and the log files as one zip where the user chooses. `false` when they cancel.
+#[tauri::command]
+#[specta::specta]
+pub async fn diagnostics_export_logs(app: AppHandle, state: State<'_, AppState>, window: Window) -> AppResult<bool> {
+    let label = state.caller(&window)?;
+    let report = serde_json::to_string_pretty(&diagnostics_for(&app, &state, &label))
+        .map_err(|_| AppError::internal("Unable to prepare diagnostics."))?;
+    let name = log_export::file_name(PRODUCT_NAME, &chrono::Local::now().format("%Y-%m-%d").to_string());
+    let Some(target) = dialogs::save_file(&app, &window, "Export logs", &name, ("Zip archive", &["zip"])).await else {
+        return Ok(false);
+    };
+    blocking(&app, move |_, state| {
+        let bytes = log_export::archive(&report, &folder_path(state, AppFolder::Logs)).map_err(|error| {
+            log::error!("Log export failed: {error}");
+            AppError::storage("Unable to collect the logs.")
+        })?;
+        storage::atomic::write_user_file(&target, &bytes).map_err(|error| {
+            log::error!("Log export failed: {error}");
+            AppError::storage("Unable to save the zip.")
+        })?;
+        Ok(true)
+    })
+    .await
 }
 
 /// A folder of the app's profile the interface can show and open.

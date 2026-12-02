@@ -184,6 +184,7 @@ export function createDesktopApi(): DesktopApi {
         return { ...snapshot, app: withPlatform(snapshot.app) };
       },
       copyReport: () => done(commands.diagnosticsCopyReport()),
+      exportLogs: () => commands.diagnosticsExportLogs(),
       getFolders: () => commands.diagnosticsGetFolders(),
       openFolder: (folder) => done(commands.diagnosticsOpenFolder(folder)),
       reload: () => done(commands.diagnosticsReload()),

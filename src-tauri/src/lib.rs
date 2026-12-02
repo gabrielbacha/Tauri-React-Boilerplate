@@ -15,6 +15,7 @@ pub mod features;
 pub mod interruption;
 pub mod ipc;
 pub mod known_links;
+pub mod log_export;
 pub mod menu;
 pub mod navigation;
 pub mod permissions;

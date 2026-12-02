@@ -36,6 +36,7 @@ permissions = [
   "allow-deep-links-ready",
   "allow-diagnostics-get",
   "allow-diagnostics-copy-report",
+  "allow-diagnostics-export-logs",
   "allow-diagnostics-get-folders",
   "allow-diagnostics-open-folder",
   "allow-startup-get-launch-at-login",

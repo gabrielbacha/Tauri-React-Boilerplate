@@ -76,6 +76,25 @@ export default function AdvancedSettings(): ReactElement {
           "Logs",
           "What the app recorded while it ran. Support may ask for these files.",
         )}
+        <SettingRow
+          settingId="export-logs"
+          title="Export logs"
+          description="Save the logs and the diagnostics report as one zip to send to support. Unlike the copied report, log files can include folder paths."
+        >
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={pending === "export"}
+            disabled={busy && pending !== "export"}
+            onClick={() =>
+              void run("export", async () => {
+                if (await window.desktop.diagnostics.exportLogs()) notify.success("Logs exported");
+              })
+            }
+          >
+            Export…
+          </Button>
+        </SettingRow>
       </SettingsSection>
 
       <SettingsSection

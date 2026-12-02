@@ -135,6 +135,8 @@ export interface DesktopApi {
   diagnostics: {
     get: () => Promise<DiagnosticsSnapshot>;
     copyReport: () => Promise<void>;
+    /** Save the report and the log files as one zip. `false` when the user cancels the save dialog. */
+    exportLogs: () => Promise<boolean>;
     getFolders: () => Promise<AppFolders>;
     openFolder: (folder: AppFolder) => Promise<void>;
     reload: () => Promise<void>;

@@ -44,6 +44,8 @@ export const commands = {
 	deepLinksReady: (options?: InvokeOptions) => __TAURI_INVOKE<null>("deep_links_ready", undefined, options),
 	diagnosticsGet: (options?: InvokeOptions) => __TAURI_INVOKE<DiagnosticsSnapshot>("diagnostics_get", undefined, options),
 	diagnosticsCopyReport: (options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_copy_report", undefined, options),
+	/**  Save the diagnostics report and the log files as one zip where the user chooses. `false` when they cancel. */
+	diagnosticsExportLogs: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("diagnostics_export_logs", undefined, options),
 	/**  Where the app keeps its data and logs. Paths only: the folders may not exist yet. */
 	diagnosticsGetFolders: (options?: InvokeOptions) => __TAURI_INVOKE<AppFolders>("diagnostics_get_folders", undefined, options),
 	diagnosticsOpenFolder: (folder: AppFolder, options?: InvokeOptions) => __TAURI_INVOKE<null>("diagnostics_open_folder", { folder }, options),

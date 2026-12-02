@@ -47,6 +47,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             c::deep_links_ready,
             c::diagnostics_get,
             c::diagnostics_copy_report,
+            c::diagnostics_export_logs,
             c::diagnostics_get_folders,
             c::diagnostics_open_folder,
             c::startup_get_launch_at_login,

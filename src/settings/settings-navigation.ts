@@ -121,6 +121,13 @@ export const SETTINGS_INDEX = [
     keywords: "log files debug support troubleshoot",
   },
   {
+    id: "export-logs",
+    category: "advanced",
+    label: "Export logs",
+    description: "Save the logs and diagnostics as a zip for support",
+    keywords: "zip archive log files debug support send bug report",
+  },
+  {
     id: "diagnostics",
     category: "advanced",
     label: "Diagnostics",
