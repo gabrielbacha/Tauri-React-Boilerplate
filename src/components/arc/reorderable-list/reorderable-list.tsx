@@ -3,13 +3,13 @@
 import { GripVertical } from "lucide-react";
 import {
   AnimatePresence,
-  Reorder,
   m,
   useDragControls,
   useMotionValue,
   useReducedMotionConfig as useReducedMotion,
   type Variants,
 } from "motion/react";
+import { Reorder } from "motion/react-m";
 import { useEffect, useRef, useState } from "react";
 
 import { motionTokens } from "../lib/motion-tokens";

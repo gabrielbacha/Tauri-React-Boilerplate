@@ -193,6 +193,13 @@ export const PATCHES = [
     replace:
       "  border-radius: inherit;\n  background: var(--control-selected, var(--surface));\n  box-shadow: var(--shadow-resting);\n",
   },
+  {
+    why: "`Reorder` from motion/react is built on the full `motion` component, which the strict LazyMotion in InterfacePreferences rejects with a warning on every render. motion/react-m has the same `Reorder` built on `m`.",
+    file: "reorderable-list/reorderable-list.tsx",
+    find: '  AnimatePresence,\n  Reorder,\n  m,\n  useDragControls,\n  useMotionValue,\n  useReducedMotionConfig as useReducedMotion,\n  type Variants,\n} from "motion/react";\n',
+    replace:
+      '  AnimatePresence,\n  m,\n  useDragControls,\n  useMotionValue,\n  useReducedMotionConfig as useReducedMotion,\n  type Variants,\n} from "motion/react";\nimport { Reorder } from "motion/react-m";\n',
+  },
 ];
 
 function arcFiles(root) {

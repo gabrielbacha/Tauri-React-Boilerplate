@@ -662,14 +662,11 @@ export function DebugPanel() {
 
     function capture(level: LogDebugEvent["level"], args: unknown[], originalMethod: (...data: unknown[]) => void) {
       const message = debugText(args);
+      const timestamp = new Date().toISOString();
 
-      emitDebugEvent({
-        id: crypto.randomUUID(),
-        kind: "log",
-        level,
-        message,
-        timestamp: new Date().toISOString(),
-      });
+      // Libraries log while a component renders (React and Motion warnings). Recording it then would set this
+      // panel's state inside another component's render, so it waits until that render is over.
+      queueMicrotask(() => emitDebugEvent({ id: crypto.randomUUID(), kind: "log", level, message, timestamp }));
 
       originalMethod(...args);
     }
