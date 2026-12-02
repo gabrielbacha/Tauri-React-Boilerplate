@@ -31,6 +31,12 @@ pub fn run() {
     let bridge = ipc::builder();
     let mut builder = tauri::Builder::default();
 
+    // A development relaunch (`tauri dev` after a Rust change) comes up behind the active app instead of in front.
+    #[cfg(all(target_os = "macos", debug_assertions))]
+    {
+        builder = builder.activate_ignoring_other_apps(false);
+    }
+
     #[cfg(desktop)]
     {
         // Single instance must be registered first so a second launch exits before opening storage.

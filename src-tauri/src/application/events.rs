@@ -21,6 +21,10 @@ use crate::windows::lifecycle::{CloseAction, close_action};
 const REVEAL_FALLBACK: Duration = Duration::from_secs(5);
 
 /// Show a hidden window and focus it. A visible window, such as one whose page reloaded, is left alone.
+///
+/// Debug builds only show it. `tauri dev` relaunches the app after every Rust change, and focusing would pull it in
+/// front of whatever you are working in. A window you open from inside the app still becomes the key window,
+/// because the app is already active then.
 pub fn reveal_window<R: Runtime>(app: &AppHandle<R>, label: &str) {
     let Some(window) = app.get_webview_window(label) else {
         return;
@@ -29,6 +33,7 @@ pub fn reveal_window<R: Runtime>(app: &AppHandle<R>, label: &str) {
         return;
     }
     let _ = window.show();
+    #[cfg(not(debug_assertions))]
     let _ = window.set_focus();
 }
 
