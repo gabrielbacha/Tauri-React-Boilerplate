@@ -20,7 +20,7 @@ TypeScript: explicit return types on exported APIs; two-space indentation, doubl
 
 ## Testing & QA Guidelines
 
-Put Rust tests beside the logic in `#[cfg(test)]` modules, Vitest tests beside interface code (`*.test.ts[x]`, jsdom per file), and script tests as `scripts/*.test.mjs`. Mock the bridge with `window.desktop` or `@tauri-apps/api/mocks`. Do manual QA for native behavior: menus, dialogs, deep links, signing, and updates.
+Put Rust tests beside the logic in `#[cfg(test)]` modules, Vitest tests beside interface code (`*.test.ts[x]`, jsdom per file), and script tests as `scripts/*.test.mjs`. Mock the bridge with `window.desktop` or `@tauri-apps/api/mocks`. To check a UI change, run `pnpm run screenshot` (once: `pnpm run screenshot:install`) and look at the PNGs in `screenshots/<theme>-<width>/`: it renders every page (routes, settings sections, playground categories, demo pages) in Playwright WebKit on the stand-in bridge in `src/platform/desktop-preview.ts`, without opening the app. `--page settings`, `--width 1024,1440`, `--theme light,dark`, `--full` and `--browser chromium` narrow or widen the run; console errors fail it. Native parts (menus, title bar, dialogs) are not in the pictures. Do manual QA for native behavior: menus, dialogs, deep links, signing, and updates.
 
 ## Commit & Pull Request Guidelines
 

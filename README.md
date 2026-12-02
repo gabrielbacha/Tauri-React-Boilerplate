@@ -37,6 +37,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 | `pnpm run test:template`              | Rename both variants, validate, test a generated feature, build, launch, and run E2E where supported |
 | `pnpm run verify:config`              | Check identity, links, icons, and release prerequisites                                              |
 | `pnpm run scaffold:feature -- <name>` | Create a Rust command with tests and wiring steps                                                    |
+| `pnpm run screenshot`                 | Screenshots of every page in WebKit, no app window (`screenshot:install` once first)                 |
 | `pnpm run scaffold:core [-- --cli]`   | Add a Tauri-free core crate to the Rust workspace, and optionally a command-line binary              |
 | `pnpm run ui:add -- <name>`           | Copy a free [Arc UI](https://uiarc.dev) component into `src/components/arc/`                         |
 
