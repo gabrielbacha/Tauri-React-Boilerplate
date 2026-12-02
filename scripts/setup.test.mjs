@@ -33,7 +33,8 @@ const answers = (overrides = {}) => ({
 });
 
 test("renames every identity file consistently", () => {
-  applySetup(planSetup(root, answers({ package: "renamed-notes", pubkey: "PUBLIC" })));
+  // Name the protocol: setup derives it from the package name only on the untouched template.
+  applySetup(planSetup(root, answers({ package: "renamed-notes", protocol: "renamed-notes", pubkey: "PUBLIC" })));
   const project = loadProject(root);
   assert.deepEqual(consistencyErrors(project), []);
   assert.equal(project.pkg.name, "renamed-notes");
