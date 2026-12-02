@@ -4,3 +4,7 @@ allowBuilds:
   # tauri-driver provides the native WebDriver; the browser drivers WebdriverIO bundles are not used.
   edgedriver: false
   geckodriver: false
+patchedDependencies:
+  # AnimatePresence mode="popLayout" pins the leaving element with inline styles instead of a <style> block: adding or
+  # removing a stylesheet makes WebKit restyle the whole window (100ms or more) on every exit. Redo it when Motion moves.
+  framer-motion@14.14.0: patches/framer-motion@14.14.0.patch

@@ -1,0 +1,246 @@
+diff --git a/dist/cjs/index.js b/dist/cjs/index.js
+index b758f94770378bd9bf6c1e23e0b75bfbc8acd198..41d0122969f966c009d44f7499e7286faba556bf 100644
+--- a/dist/cjs/index.js
++++ b/dist/cjs/index.js
+@@ -196,54 +196,47 @@ function PopChild({ children, isPresent, anchorX, anchorY, root, pop, popNode })
+      * forward it), its outermost motion component's element (#2503).
+      */
+     const getElement = () => ref.current || popNode?.current?.current;
+-    const insertPopRule = (sheet) => {
++    const POP_PROPERTIES = ["position", "width", "height", "top", "right", "bottom", "left"];
++    /**
++     * Patched in this repo (patches/framer-motion@14.14.0.patch): pin the
++     * popped element with !important inline styles, and put back the
++     * element's own values afterwards, instead of a <style> block. Adding or
++     * removing a stylesheet makes WebKit restyle the whole document, which
++     * cost 100ms or more per exit in a large page.
++     */
++    const applyPop = (element) => {
+         const { width, height, top, left, right, bottom, direction } = size.current;
+         const isRTL = direction === "rtl";
+-        const x = anchorX === "left"
+-            ? (isRTL ? `right:${right}` : `left:${left}`)
+-            : (isRTL ? `left:${left}` : `right:${right}`);
+-        const y = anchorY === "bottom" ? `bottom:${bottom}` : `top:${top}`;
+-        sheet?.insertRule(`[data-motion-pop-id="${id}"]{position:absolute!important;width:${width}px!important;height:${height}px!important;${x}px!important;${y}px!important}`);
++        const xSide = anchorX === "left"
++            ? (isRTL ? "right" : "left")
++            : (isRTL ? "left" : "right");
++        const ySide = anchorY === "bottom" ? "bottom" : "top";
++        const offsets = { top, right, bottom, left };
++        const { style } = element;
++        style.setProperty("position", "absolute", "important");
++        style.setProperty("width", `${width}px`, "important");
++        style.setProperty("height", `${height}px`, "important");
++        style.setProperty(xSide, `${offsets[xSide]}px`, "important");
++        style.setProperty(ySide, `${offsets[ySide]}px`, "important");
+     };
+-    /**
+-     * We create and inject a style block so we can apply this explicit
+-     * sizing in a non-destructive manner by just deleting the style block.
+-     *
+-     * We can't apply size via render as the measurement happens
+-     * in getSnapshotBeforeUpdate (post-render), likewise if we apply the
+-     * styles directly on the DOM node, we might be overwriting
+-     * styles set via the style prop.
+-     */
+     React.useInsertionEffect(() => {
+         const { width, height } = size.current;
+         const element = getElement();
+         if (isPresent || pop === false || !element || !width || !height)
+             return;
+         element.dataset.motionPopId = id;
+-        /**
+-         * Use the element's own document so this works when rendering
+-         * into another window or iframe (e.g. via window.open()).
+-         */
+-        const doc = element.ownerDocument;
+-        const style = doc.createElement("style");
+-        if (nonce)
+-            style.nonce = nonce;
+-        const parent = root ?? doc.head;
+-        parent.appendChild(style);
+-        insertPopRule(style.sheet);
++        const { style } = element;
++        const saved = POP_PROPERTIES.map((name) => [
++            name,
++            style.getPropertyValue(name),
++            style.getPropertyPriority(name),
++        ]);
++        let active = true;
++        applyPop(element);
+         /**
+          * Popping the element out of the layout can move its offsetParent,
+-         * which we've pinned it to. For instance, a bottom-anchored or
+-         * centred container shrinks around its remaining children (#2348).
+-         * So once the whole commit is in the DOM, measure how far the
+-         * element moved and offset it back.
+-         *
+-         * This runs on the microtask frameloop, so before paint even if
+-         * this commit happens within an animation frame. Every popped
+-         * element is measured in its first step, then corrected at the
+-         * start of the read step: before the projection system, which
+-         * schedules its layout measurement there from layout effects, so
+-         * layout animations see the corrected position.
++         * which we've pinned it to (#2348). Once the whole commit is in the
++         * DOM, measure how far the element moved and offset it back.
+          */
+         let dx = 0;
+         let dy = 0;
+@@ -253,25 +246,23 @@ function PopChild({ children, isPresent, anchorX, anchorY, root, pop, popNode })
+             dy = size.current.point[1] - y;
+         });
+         motionDom.microtask.read(() => {
+-            /**
+-             * The style has no sheet if it's been removed since, because
+-             * the element is present again.
+-             */
+-            const { sheet } = style;
+-            if (!sheet || (!dx && !dy))
++            if (!active || (!dx && !dy))
+                 return;
+             const s = size.current;
+             s.left += dx;
+             s.right -= dx;
+             s.top += dy;
+             s.bottom -= dy;
+-            sheet.deleteRule(0);
+-            insertPopRule(sheet);
++            applyPop(element);
+         });
+         return () => {
++            active = false;
+             element.removeAttribute("data-motion-pop-id");
+-            if (parent.contains(style)) {
+-                parent.removeChild(style);
++            for (const [name, value, priority] of saved) {
++                if (value)
++                    style.setProperty(name, value, priority);
++                else
++                    style.removeProperty(name);
+             }
+         };
+     }, [isPresent]);
+diff --git a/dist/es/components/AnimatePresence/PopChild.mjs b/dist/es/components/AnimatePresence/PopChild.mjs
+index 9ccae05d4a11e085ef1566d8df313ab4ac5c971d..f8af5a4c150febb7f3bb209b204353bd0940d051 100644
+--- a/dist/es/components/AnimatePresence/PopChild.mjs
++++ b/dist/es/components/AnimatePresence/PopChild.mjs
+@@ -116,54 +116,47 @@ function PopChild({ children, isPresent, anchorX, anchorY, root, pop, popNode })
+      * forward it), its outermost motion component's element (#2503).
+      */
+     const getElement = () => ref.current || popNode?.current?.current;
+-    const insertPopRule = (sheet) => {
++    const POP_PROPERTIES = ["position", "width", "height", "top", "right", "bottom", "left"];
++    /**
++     * Patched in this repo (patches/framer-motion@14.14.0.patch): pin the
++     * popped element with !important inline styles, and put back the
++     * element's own values afterwards, instead of a <style> block. Adding or
++     * removing a stylesheet makes WebKit restyle the whole document, which
++     * cost 100ms or more per exit in a large page.
++     */
++    const applyPop = (element) => {
+         const { width, height, top, left, right, bottom, direction } = size.current;
+         const isRTL = direction === "rtl";
+-        const x = anchorX === "left"
+-            ? (isRTL ? `right:${right}` : `left:${left}`)
+-            : (isRTL ? `left:${left}` : `right:${right}`);
+-        const y = anchorY === "bottom" ? `bottom:${bottom}` : `top:${top}`;
+-        sheet?.insertRule(`[data-motion-pop-id="${id}"]{position:absolute!important;width:${width}px!important;height:${height}px!important;${x}px!important;${y}px!important}`);
++        const xSide = anchorX === "left"
++            ? (isRTL ? "right" : "left")
++            : (isRTL ? "left" : "right");
++        const ySide = anchorY === "bottom" ? "bottom" : "top";
++        const offsets = { top, right, bottom, left };
++        const { style } = element;
++        style.setProperty("position", "absolute", "important");
++        style.setProperty("width", `${width}px`, "important");
++        style.setProperty("height", `${height}px`, "important");
++        style.setProperty(xSide, `${offsets[xSide]}px`, "important");
++        style.setProperty(ySide, `${offsets[ySide]}px`, "important");
+     };
+-    /**
+-     * We create and inject a style block so we can apply this explicit
+-     * sizing in a non-destructive manner by just deleting the style block.
+-     *
+-     * We can't apply size via render as the measurement happens
+-     * in getSnapshotBeforeUpdate (post-render), likewise if we apply the
+-     * styles directly on the DOM node, we might be overwriting
+-     * styles set via the style prop.
+-     */
+     useInsertionEffect(() => {
+         const { width, height } = size.current;
+         const element = getElement();
+         if (isPresent || pop === false || !element || !width || !height)
+             return;
+         element.dataset.motionPopId = id;
+-        /**
+-         * Use the element's own document so this works when rendering
+-         * into another window or iframe (e.g. via window.open()).
+-         */
+-        const doc = element.ownerDocument;
+-        const style = doc.createElement("style");
+-        if (nonce)
+-            style.nonce = nonce;
+-        const parent = root ?? doc.head;
+-        parent.appendChild(style);
+-        insertPopRule(style.sheet);
++        const { style } = element;
++        const saved = POP_PROPERTIES.map((name) => [
++            name,
++            style.getPropertyValue(name),
++            style.getPropertyPriority(name),
++        ]);
++        let active = true;
++        applyPop(element);
+         /**
+          * Popping the element out of the layout can move its offsetParent,
+-         * which we've pinned it to. For instance, a bottom-anchored or
+-         * centred container shrinks around its remaining children (#2348).
+-         * So once the whole commit is in the DOM, measure how far the
+-         * element moved and offset it back.
+-         *
+-         * This runs on the microtask frameloop, so before paint even if
+-         * this commit happens within an animation frame. Every popped
+-         * element is measured in its first step, then corrected at the
+-         * start of the read step: before the projection system, which
+-         * schedules its layout measurement there from layout effects, so
+-         * layout animations see the corrected position.
++         * which we've pinned it to (#2348). Once the whole commit is in the
++         * DOM, measure how far the element moved and offset it back.
+          */
+         let dx = 0;
+         let dy = 0;
+@@ -173,25 +166,23 @@ function PopChild({ children, isPresent, anchorX, anchorY, root, pop, popNode })
+             dy = size.current.point[1] - y;
+         });
+         microtask.read(() => {
+-            /**
+-             * The style has no sheet if it's been removed since, because
+-             * the element is present again.
+-             */
+-            const { sheet } = style;
+-            if (!sheet || (!dx && !dy))
++            if (!active || (!dx && !dy))
+                 return;
+             const s = size.current;
+             s.left += dx;
+             s.right -= dx;
+             s.top += dy;
+             s.bottom -= dy;
+-            sheet.deleteRule(0);
+-            insertPopRule(sheet);
++            applyPop(element);
+         });
+         return () => {
++            active = false;
+             element.removeAttribute("data-motion-pop-id");
+-            if (parent.contains(style)) {
+-                parent.removeChild(style);
++            for (const [name, value, priority] of saved) {
++                if (value)
++                    style.setProperty(name, value, priority);
++                else
++                    style.removeProperty(name);
+             }
+         };
+     }, [isPresent]);

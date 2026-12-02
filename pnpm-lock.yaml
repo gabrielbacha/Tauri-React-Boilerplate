@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  framer-motion@14.14.0: 466186998d7cc7160b72a9e6899ead04a3a80380197a7a3a3ee5b556732a863e
+
 importers:
 
   .:
@@ -5472,7 +5475,7 @@ snapshots:
 
   find-up-simple@1.0.1: {}
 
-  framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  framer-motion@14.14.0(patch_hash=466186998d7cc7160b72a9e6899ead04a3a80380197a7a3a3ee5b556732a863e)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       motion-dom: 14.14.0
       motion-utils: 14.7.0
@@ -5886,7 +5889,7 @@ snapshots:
 
   motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      framer-motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      framer-motion: 14.14.0(patch_hash=466186998d7cc7160b72a9e6899ead04a3a80380197a7a3a3ee5b556732a863e)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tslib: 2.9.1
     optionalDependencies:
       react: 19.3.1
