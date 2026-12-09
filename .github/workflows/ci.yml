@@ -1,8 +1,14 @@
 name: CI
 
+# Manual only. macOS minutes bill 10x and Windows 2x, so those runners run only when all_platforms is ticked.
+# See .github/README.md.
 on:
   workflow_dispatch:
     inputs:
+      all_platforms:
+        description: Also run macOS and Windows (macOS bills 10x, Windows 2x). Leave off unless you need them.
+        type: boolean
+        default: false
       template:
         description: Also rename and verify both starter variants (slow)
         type: boolean
@@ -11,12 +17,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   quality:
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux build dependencies
@@ -46,8 +57,10 @@ jobs:
       - run: dbus-run-session -- xvfb-run -a pnpm run test:e2e
 
   smoke:
+    if: inputs.all_platforms
+    timeout-minutes: 30
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -75,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        os: ${{ fromJSON(inputs.all_platforms && '["ubuntu-22.04","macos-latest","windows-latest"]' || '["ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
