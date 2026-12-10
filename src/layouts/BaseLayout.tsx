@@ -1,7 +1,7 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import PanelLeft from "lucide-react/dist/esm/icons/panel-left.mjs";
 import PanelRight from "lucide-react/dist/esm/icons/panel-right.mjs";
-import { m } from "motion/react";
+import { motion } from "motion/react";
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { createWorkspaceActions, useShortcutLabel } from "@/actions/workspace-actions";
@@ -211,14 +211,14 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   }, []);
   return (
     <ToolbarSlotsProvider>
-      <m.div
+      <motion.div
         id="app-shell"
         className={styles.shell}
         data-app-shell
         style={
           {
             "--sidebar-width": `${sidebarSize.width}px`,
-          } as React.ComponentProps<typeof m.div>["style"]
+          } as React.ComponentProps<typeof motion.div>["style"]
         }
         data-sidebar-collapsed={collapsed}
         data-sidebar-preview={preview.open}
@@ -228,7 +228,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
         data-demo={isDemo || undefined}
       >
         <div className={styles.toggle}>{sidebarToggle}</div>
-        <m.button
+        <motion.button
           type="button"
           className={styles.backdrop}
           style={{ opacity: sidebarProgress }}
@@ -338,7 +338,7 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
           </Hint>
         </div>
         <DragWindowRegion />
-      </m.div>
+      </motion.div>
 
       <WorkspaceDialogs
         {...{

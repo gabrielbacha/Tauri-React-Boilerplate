@@ -3,7 +3,7 @@ import LayoutGrid from "lucide-react/dist/esm/icons/layout-grid.mjs";
 import Settings from "lucide-react/dist/esm/icons/settings.mjs";
 import Shapes from "lucide-react/dist/esm/icons/shapes.mjs";
 import Sparkles from "lucide-react/dist/esm/icons/sparkles.mjs";
-import { m, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
 import type { ReactNode } from "react";
 
 import { DEMO_ENABLED, DEMO_LABEL } from "@/demo/demo-route";
@@ -74,7 +74,7 @@ export default function Sidebar({
 
   return (
     <div className={styles.slot} data-collapsed={collapsed}>
-      <m.aside
+      <motion.aside
         id="app-sidebar"
         className={styles.sidebar}
         style={motionStyle}
@@ -144,7 +144,7 @@ export default function Sidebar({
 
           {footer === undefined ? <AppMenu actions={actions} onAbout={onAbout} onShortcuts={onShortcuts} /> : footer}
         </div>
-      </m.aside>
+      </motion.aside>
     </div>
   );
 }

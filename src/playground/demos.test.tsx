@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { LazyMotion, domMax } from "motion/react";
 import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -57,13 +56,9 @@ it("covers every free Arc component once", () => {
 });
 
 describe.each(PLAYGROUND_CATEGORIES.map((category) => category.id))("the %s demos", (id) => {
-  it("render every component of the category under strict LazyMotion, with every class mapped", async () => {
+  it("render every component of the category, with every class mapped", async () => {
     const Demos = await DEMOS[id]();
-    render(
-      <LazyMotion features={domMax} strict>
-        <Demos />
-      </LazyMotion>,
-    );
+    render(<Demos />);
     const missing = CATALOG_ITEMS.filter((item) => item.category === id && !document.getElementById(item.slug));
     expect(missing.map((item) => item.slug)).toEqual([]);
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(0);

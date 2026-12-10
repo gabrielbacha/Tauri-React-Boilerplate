@@ -1,4 +1,4 @@
-import { m, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
 import type { ReactNode } from "react";
 
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
@@ -48,7 +48,7 @@ export default function DetailsPanel({
 
   return (
     <>
-      <m.button
+      <motion.button
         type="button"
         className={styles.backdrop}
         aria-label="Close details panel"
@@ -58,13 +58,13 @@ export default function DetailsPanel({
         style={{ opacity: progress }}
         onClick={onClose}
       />
-      <m.aside
+      <motion.aside
         id="app-details"
         style={
           {
             "--details-width": `${size.width}px`,
             ...(overlay ? { opacity: progress, x: nudge } : {}),
-          } as React.ComponentProps<typeof m.aside>["style"]
+          } as React.ComponentProps<typeof motion.aside>["style"]
         }
         className={styles.panel}
         data-open={open}
@@ -82,7 +82,7 @@ export default function DetailsPanel({
           onCommit={size.commit}
           onReset={size.reset}
         />
-        <m.div className={styles.inner} style={overlay ? undefined : { opacity: progress, x: slide }}>
+        <motion.div className={styles.inner} style={overlay ? undefined : { opacity: progress, x: slide }}>
           <div className={styles.header} data-drag-region>
             <h2>Details</h2>
           </div>
@@ -91,8 +91,8 @@ export default function DetailsPanel({
             {scratchpad ? <DocumentDetails {...scratchpad} /> : null}
             <TaskDetails tasks={tasks} />
           </div>
-        </m.div>
-      </m.aside>
+        </motion.div>
+      </motion.aside>
     </>
   );
 }
