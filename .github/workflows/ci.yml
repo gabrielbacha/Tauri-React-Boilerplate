@@ -90,6 +90,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(inputs.all_platforms && '["ubuntu-22.04","macos-latest","windows-latest"]' || '["ubuntu-22.04"]') }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux build and WebDriver dependencies

@@ -71,13 +71,34 @@ test("every job supplies pnpm's supported major version", () => {
   }
 });
 
-test("template acceptance stays opt in and covers all desktop platforms", () => {
-  const job = workflow("ci.yml").jobs.template;
+/** The two runner lists of a matrix written as `fromJSON(inputs.all_platforms && '[…]' || '[…]')`. */
+function platformMatrix(expression) {
+  const match = /^\$\{\{ fromJSON\(inputs\.all_platforms && '(\[[^']*\])' \|\| '(\[[^']*\])'\) \}\}$/.exec(expression);
+  assert.ok(match, `not an all_platforms matrix: ${expression}`);
+  return { all: JSON.parse(match[1]), default: JSON.parse(match[2]) };
+}
+
+test("template acceptance stays opt in, on Linux unless all_platforms is ticked", () => {
+  const ci = workflow("ci.yml");
+  assert.equal(ci.on.workflow_dispatch.inputs.all_platforms.default, false);
+  const job = ci.jobs.template;
   assert.equal(job.if, "inputs.template");
-  assert.deepEqual(job.strategy.matrix.os, ["ubuntu-22.04", "macos-latest", "windows-latest"]);
+  assert.deepEqual(platformMatrix(job.strategy.matrix.os), {
+    all: ["ubuntu-22.04", "macos-latest", "windows-latest"],
+    default: ["ubuntu-22.04"],
+  });
   assert.ok(commands(job).has("dbus-run-session -- xvfb-run -a pnpm run test:template"));
   assert.ok(commands(job).has("pnpm run test:template"));
   assert.ok(
     job.steps.some((step) => step.name === "Install matching Edge WebDriver" && step.if === "runner.os == 'Windows'"),
   );
+});
+
+test("every job has a timeout and every workflow a concurrency group", () => {
+  for (const name of ["ci.yml", "release.yml"]) {
+    const file = workflow(name);
+    assert.ok(file.concurrency?.group, `${name} has no concurrency group`);
+    for (const [id, job] of Object.entries(file.jobs))
+      assert.ok(Number.isInteger(job["timeout-minutes"]), `${name} job ${id} has no timeout-minutes`);
+  }
 });
