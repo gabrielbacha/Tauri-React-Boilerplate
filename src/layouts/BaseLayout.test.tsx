@@ -110,7 +110,10 @@ describe("shell keyboard focus", () => {
 
   it("opens the command palette from the sidebar search field", async () => {
     render(<BaseLayout>Workspace</BaseLayout>);
-    fireEvent.click(screen.getByRole("button", { name: "Search commands" }));
+    // The palette is code-split: React shows it only when the suspended update is awaited inside act.
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Search commands" }));
+    });
     expect(await screen.findByRole("combobox", { name: "Search commands" })).toBeTruthy();
   });
 
@@ -171,7 +174,10 @@ describe("Northstar demo", () => {
 
   it("swaps in the demo sidebar and drops the app's header actions", async () => {
     state.pathname = "/demo/customers";
-    render(<BaseLayout>Page</BaseLayout>);
+    // The demo sidebar is code-split: await the suspended render inside act.
+    await act(async () => {
+      render(<BaseLayout>Page</BaseLayout>);
+    });
     const nav = await screen.findByRole("navigation", { name: "Demo navigation" });
     expect(
       within(nav)
@@ -187,7 +193,9 @@ describe("Northstar demo", () => {
 
   it("returns to the app from the workspace menu", async () => {
     state.pathname = "/demo/overview";
-    render(<BaseLayout>Page</BaseLayout>);
+    await act(async () => {
+      render(<BaseLayout>Page</BaseLayout>);
+    });
     const workspace = await screen.findByRole("button", { name: /Northstar/ });
     fireEvent.keyDown(workspace, { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Back to app" }));
