@@ -32,4 +32,4 @@ Keep credentials out of source control; pass signing secrets through CI. Add pri
 
 ## GitHub Actions cost (do not reverse)
 
-The Actions quota is limited and macOS minutes bill 10x, Windows 2x. Do not add `push`, `pull_request`, `merge_group` or `schedule` triggers to checks and tests, do not make macOS or Windows run by default, and do not remove `fail-fast`, `timeout-minutes` or `concurrency` from the workflows. Debug locally, not in CI. Reasons and what runs in `.github/README.md`.
+The Actions quota is limited and macOS minutes bill 10x, Windows 2x. Do not add `push`, `pull_request`, `merge_group` or `schedule` triggers to checks and tests, do not make macOS or Windows run by default, and do not remove `fail-fast`, `timeout-minutes` or `concurrency` from the workflows. Every `upload-artifact` step keeps `retention-days: 1`. Debug locally, not in CI. Reasons and what runs in `.github/README.md`.

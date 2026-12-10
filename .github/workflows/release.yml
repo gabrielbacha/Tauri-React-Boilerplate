@@ -121,6 +121,7 @@ jobs:
         run: node scripts/make.mjs --dist --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: ${{ matrix.target }}
           path: dist/release-input/
           if-no-files-found: error

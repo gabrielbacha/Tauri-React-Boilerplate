@@ -13,6 +13,8 @@ CI is manual and Linux only unless `all_platforms` is ticked. A `vX.Y.Z` tag bui
 - **Fail fast.** One failing platform cancels the others in a release build.
 - **Timeouts and concurrency.** Jobs have `timeout-minutes`; a new run on the same ref replaces an older one (a tag release is never cancelled).
 
+- **Artifacts live one day.** Every `upload-artifact` step sets `retention-days: 1`. Stored artifacts bill by the hour against a small separate allowance; installers kept for the default 90 days used it up in December 2026.
+
 ## Before you start a macOS or Windows run
 
 1. Run the checks and tests on your own machine and reproduce a failure there. Do not debug in CI.
