@@ -37,7 +37,7 @@
 .headerCell[data-align="end"] { justify-content: flex-end; }
 .headerLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort {
-  display: inline-flex; min-width: 0; height: 28px; align-items: center; gap: 4px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: 10px;
+  display: inline-flex; min-width: 0; height: 28px; align-items: center; gap: 4px; margin: 0 -8px; padding: 0 8px; border: 0; border-radius: calc(10px * var(--radius-scale, 1));
   background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }
@@ -48,7 +48,7 @@
 .sortIcon[data-sorted] { opacity: 1; translate: 0 0; }
 .sortIcon[data-sorted="descending"] { rotate: 180deg; }
 .expandAll {
-  display: grid; flex: none; width: 28px; height: 28px; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px;
+  display: grid; flex: none; width: 28px; height: 28px; place-items: center; margin: 0; padding: 0; border: 0; border-radius: calc(10px * var(--radius-scale, 1));
   background: transparent; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-out);
 }
@@ -85,7 +85,7 @@
 .guide[data-active] { background: var(--border-strong); }
 
 .chevron {
-  display: grid; flex: none; width: var(--tt-chevron); height: var(--tt-chevron); place-items: center; padding: 0; border: 0; border-radius: 8px;
+  display: grid; flex: none; width: var(--tt-chevron); height: var(--tt-chevron); place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
 }

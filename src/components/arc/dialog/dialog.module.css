@@ -1,4 +1,4 @@
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(10% 0 0 / .5); }
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); }
 /* Centered with auto margins (like a native modal dialog), so transform stays free for the entrance. */
 .content { position: fixed; z-index: 51; inset: 0; width: min(calc(100vw - var(--space-8)), 440px); height: fit-content; max-height: calc(100vh - var(--space-8)); max-height: calc(100dvh - var(--space-8)); margin: auto; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface-raised); color: var(--foreground); box-shadow: var(--shadow-floating); }
 .overlay[data-state="open"] { animation: fade-in var(--duration-standard) var(--ease-out) both; }

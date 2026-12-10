@@ -1,7 +1,7 @@
 // Copy free Arc UI items from Gabriel's fork (@gbarc, https://github.com/gabrielbacha/uiarc) into src/components/arc/.
 // Usage: pnpm run ui:add <name>... [shadcn flags, such as --overwrite]
 // Never edit the copied files: a reinstall replaces them. A fix for every app goes into the fork; a look for this app only
-// is a token in src/styles/arc-overrides.css (rules: the fork's skills/arc/SKILL.md, "Change and update").
+// is a token in src/styles/arc-theme.css (rules: the fork's skills/arc/SKILL.md, "Change and update" and "Theme an app").
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 

@@ -68,7 +68,7 @@
 .token {
   margin: 0 -3px;
   padding: 1px 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--accent-subtle);
   color: var(--accent-strong);
   box-decoration-break: clone;
@@ -83,7 +83,7 @@
   max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: calc(18px * var(--radius-scale, 1));
   background: var(--surface-raised);
   box-shadow: var(--shadow-floating);
   animation: popover-in var(--duration-fast) var(--ease-out);
@@ -101,7 +101,7 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px 7px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--text-sm);
   -webkit-tap-highlight-color: transparent;

@@ -6,7 +6,7 @@
   --badge-foreground: color-mix(in oklab, var(--badge-tone) var(--badge-ink), var(--foreground));
   --badge-color: color-mix(in oklab, var(--badge-tone) 88%, var(--foreground));
   --badge-border: transparent;
-  --badge-radius: 6px;
+  --badge-radius: var(--radius-xs);
   --badge-height: 24px;
   --badge-pad: 10px;
   --badge-gap: 5px;
@@ -40,9 +40,9 @@
 :global(:root[data-theme="dark"]) .outline { --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--border)); }
 
 /* Sizes on the four point grid. The leading edge tightens beside a mark so the visual padding matches the trailing edge. */
-.sm { --badge-height: 20px; --badge-radius: 5px; --badge-pad: 8px; --badge-gap: 4px; --badge-icon: 12px; --badge-dot: 5px; font-size: 11px; }
-.md { --badge-height: 24px; --badge-radius: 6px; --badge-pad: 10px; --badge-gap: 5px; --badge-icon: 14px; --badge-dot: 6px; }
-.lg { --badge-height: 28px; --badge-radius: 7px; --badge-pad: 12px; --badge-gap: 6px; --badge-icon: 16px; --badge-dot: 7px; font-size: var(--text-sm); }
+.sm { --badge-height: 20px; --badge-radius: calc(5px * var(--radius-scale, 1)); --badge-pad: 8px; --badge-gap: 4px; --badge-icon: 12px; --badge-dot: 5px; font-size: 11px; }
+.md { --badge-height: 24px; --badge-radius: var(--radius-xs); --badge-pad: 10px; --badge-gap: 5px; --badge-icon: 14px; --badge-dot: 6px; }
+.lg { --badge-height: 28px; --badge-radius: calc(7px * var(--radius-scale, 1)); --badge-pad: 12px; --badge-gap: 6px; --badge-icon: 16px; --badge-dot: 7px; font-size: var(--text-sm); }
 /* Full round ends, the original look. Declared after the sizes so it wins over their radius. */
 .pill { --badge-radius: var(--radius-pill); }
 .withIcon { padding-inline-start: calc(var(--badge-pad) - 2px); }

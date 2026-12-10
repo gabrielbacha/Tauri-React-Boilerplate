@@ -30,7 +30,7 @@
 
 /* The list panel lines up with the field's outer edge, at most 340px wide. It starts 4px toward the field at .98 scale and
    transparent and settles in 160ms; it closes at once. */
-.panel { position: absolute; z-index: 2; top: calc(100% + 6px); left: -1px; box-sizing: border-box; width: min(340px, calc(100% + 2px)); overflow: clip; padding: 0 6px 6px; border-radius: 22px; background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: top left; }
+.panel { position: absolute; z-index: 2; top: calc(100% + 6px); left: -1px; box-sizing: border-box; width: min(340px, calc(100% + 2px)); overflow: clip; padding: 0 6px 6px; border-radius: calc(22px * var(--radius-scale, 1)); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: top left; }
 .panel::after { content: ""; position: absolute; inset: 0; z-index: 3; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; }
 .panel[data-state="open"] { animation: panel-in var(--duration-standard) var(--ease-out); }
 @keyframes panel-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
@@ -51,7 +51,7 @@
 .group + .group { margin-top: 4px; }
 .groupLabel { padding: 8px 10px 4px; color: var(--text-muted); font-size: var(--text-xs); }
 /* The active row gets a plain background, set at once. */
-.option { position: relative; display: flex; min-height: 36px; box-sizing: border-box; align-items: center; gap: 10px; padding: 0 10px; border-radius: 16px; color: var(--text-secondary); cursor: pointer; font-size: var(--text-sm); user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
+.option { position: relative; display: flex; min-height: 36px; box-sizing: border-box; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--radius-lg); color: var(--text-secondary); cursor: pointer; font-size: var(--text-sm); user-select: none; -webkit-user-select: none; transition: color var(--duration-fast) var(--ease-standard); }
 .option[data-active] { background: color-mix(in oklab, var(--foreground) 6.5%, transparent); }
 .option[data-active], .option[aria-selected="true"] { color: var(--foreground); }
 .name { min-width: 0; flex: 1; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }

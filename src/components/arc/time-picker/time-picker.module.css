@@ -20,7 +20,7 @@
 @keyframes menu-in { from { opacity: 0; transform: scale(.98); } }
 @keyframes menu-fade-in { from { opacity: 0; } }
 /* Arrow keys move the highlight often, so it changes almost instantly (80ms, under the instant token). The dot marks the chosen time, so only one row is ever highlighted. */
-.option { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: space-between; border: 0; border-radius: calc(var(--radius-panel) - 5px); padding: 0 12px; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; transition: background-color 80ms var(--ease-standard); }
+.option { display: flex; width: 100%; min-height: 36px; align-items: center; justify-content: space-between; border: 0; border-radius: calc(var(--radius-panel) - 5px); padding: 0 12px; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; transition: background-color var(--duration-hover) var(--ease-standard); }
 .option[data-active="true"] { background: var(--surface-muted); }
-.dot { width: 6px; height: 6px; border-radius: 999px; background: var(--foreground); }
+.dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--foreground); }
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron, .option { transition: none; } .menu { animation-name: menu-fade-in; } }

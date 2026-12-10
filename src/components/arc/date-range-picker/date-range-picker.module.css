@@ -30,7 +30,7 @@
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
-  border-radius: 18px;
+  border-radius: calc(18px * var(--radius-scale, 1));
   background: var(--surface-raised);
   box-shadow: var(--shadow-resting);
   -webkit-tap-highlight-color: transparent;
@@ -46,7 +46,7 @@
 
 /* Panel. Fork (MOTION.md): opens like popover, 4px toward the trigger at .98 scale and transparent, settling in 160ms; it
    closes at once. The component sets its left offset and transform origin once it is placed. */
-.panel { position: absolute; top: calc(100% + 6px); left: 0; width: max-content; padding: 10px; --cell: 36px; overflow: clip; border-radius: 26px; background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: 20px 0; }
+.panel { position: absolute; top: calc(100% + 6px); left: 0; width: max-content; padding: 10px; --cell: 36px; overflow: clip; border-radius: calc(26px * var(--radius-scale, 1)); background: var(--surface-raised); box-shadow: var(--shadow-floating); transform-origin: 20px 0; }
 .panel::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; }
 .panel[data-state="open"] { animation: panel-in var(--duration-standard) var(--ease-out); }
 @keyframes panel-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
@@ -62,7 +62,7 @@
   align-items: center;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;

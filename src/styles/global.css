@@ -4,5 +4,5 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/geist";
 @import "../components/arc/foundation.css" layer(arc);
-@import "./arc-overrides.css";
+@import "./arc-theme.css";
 @import "./app.css";

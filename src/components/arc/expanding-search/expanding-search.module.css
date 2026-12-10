@@ -20,7 +20,7 @@
 .icon { position: absolute; top: calc(50% - 9px); left: calc(var(--control-height-md) / 2 - 10px); pointer-events: none; }
 /* Typed text uses the field size, 16px on phones, so focusing never zooms iOS Safari while the field opens. */
 .input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 40px 0 38px; border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-field); letter-spacing: var(--tracking-body); text-overflow: ellipsis; outline: none; opacity: 0; transition: opacity var(--duration-exit) var(--ease-exit); }
-.shell[data-expanded] .input { opacity: 1; transition: opacity var(--duration-standard) var(--ease-out) 60ms; }
+.shell[data-expanded] .input { opacity: 1; transition: opacity var(--duration-standard) var(--ease-out) 60ms; } /* fixed: the text waits for the field to start opening */
 .input:focus-visible { outline: none; }
 .input::placeholder { color: var(--text-muted); opacity: 1; }
 .input[inert] { pointer-events: none; }

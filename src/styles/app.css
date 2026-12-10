@@ -1,5 +1,5 @@
 /* The app's own layout tokens and page defaults. Colours, type, spacing and motion come from Arc's tokens
-   (src/components/arc/foundation.css, tuned in arc-overrides.css); component styles live in CSS modules. */
+   (src/components/arc/foundation.css, tuned in arc-theme.css); component styles live in CSS modules. */
 :root {
   --toolbar-height: 52px;
   /* The gap around the content panel, which sits as a white sheet on the grey window. */

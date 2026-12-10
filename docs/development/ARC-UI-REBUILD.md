@@ -48,7 +48,7 @@ The bridge, data and logic layers stay as they are: `window.desktop`, the TanSta
 
 ## Arc patches the template must carry
 
-These come from the `better-interface` review below. Put each as a token override in `src/styles/arc-overrides.css` (loaded after `foundation.css`) or a small edit in the copied module, with a comment saying why. Every edit to a copied file is a patch in `scripts/arc-patches.mjs`: `ui:add` re-applies them after each install, and `pnpm test` fails when one is missing or no longer matches Arc's source.
+These come from the `better-interface` review below. Put each as a token override in `src/styles/arc-theme.css` (loaded after `foundation.css`) or a small edit in the copied module, with a comment saying why. Every edit to a copied file is a patch in `scripts/arc-patches.mjs`: `ui:add` re-applies them after each install, and `pnpm test` fails when one is missing or no longer matches Arc's source.
 
 1. **Switch focus.** `switch.module.css` sets `.switch:focus-visible { outline: none; }` and draws nothing else, so keyboard users can't see focus. Delete the rule, so the foundation's `:focus-visible` outline applies.
 2. **Reduced motion follows the in-app setting.** Arc reads only the system setting (`useReducedMotion()`). Wrap the root in `<MotionConfig reducedMotion={reduced ? "always" : "user"}>` and switch the copied files to the config-aware hook. Keep the `html[data-reduced-motion]` CSS reset after the Arc modules.
@@ -96,7 +96,7 @@ These come from the `better-interface` review below. Put each as a token overrid
 
 Every phase ends with `pnpm run check` and the e2e suite green, so the app keeps working throughout.
 
-1. **Foundation (no visible change).** Add `components.json` registries and the `ui:add` script. Install `arc-foundation` and `arc-motion-tokens`. Wrap `foundation.css` in `@layer arc` and rename the current colliding variables to `--legacy-*`, because both stylesheets define `--background`, `--foreground`, `--radius-*`, `--text-*` and `--ease-*`, and an `hsl(var(--background))` reading Arc's oklch value breaks every surface. Add `arc-overrides.css`, the `data-theme` switch, `MotionConfig`, the font decision and the licence notice.
+1. **Foundation (no visible change).** Add `components.json` registries and the `ui:add` script. Install `arc-foundation` and `arc-motion-tokens`. Wrap `foundation.css` in `@layer arc` and rename the current colliding variables to `--legacy-*`, because both stylesheets define `--background`, `--foreground`, `--radius-*`, `--text-*` and `--ease-*`, and an `hsl(var(--background))` reading Arc's oklch value breaks every surface. Add `arc-theme.css`, the `data-theme` switch, `MotionConfig`, the font decision and the licence notice.
 2. **Primitives.** `ui:add` button, dialog, dropdown-menu, context-menu, popover, tooltip, select, segmented-control, switch, toast-stack, input, textarea, card, badge, progress, skeleton, empty-state, alert, scroll-area, resizable-panels, shortcut-recorder and copy-button. Apply the Arc patches. Rebuild `ConfirmDialog` and `notify.ts`.
 3. **Shell.** BaseLayout, Sidebar, toolbar, AppMenu, DragWindowRegion, DetailsPanel and resizable panels.
 4. **Overlays.** Command palette, Quit, Update, Share, About and Activity.

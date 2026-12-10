@@ -24,7 +24,7 @@
 .action { position: relative; z-index: 1; display: flex; flex: none; flex-wrap: wrap; gap: var(--space-3); }
 
 /* The quick look is a plain dialog: a dim backdrop, a 160ms fade and .98 scale in, a 100ms fade out. */
-.overlay { position: fixed; inset: 0; z-index: 50; background: oklch(10% 0 0 / .5); }
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); }
 .overlay[data-state="open"] { animation: fade-in var(--duration-standard) var(--ease-out) both; }
 .overlay[data-state="closed"], .panel[data-state="closed"] { animation: fade-out var(--duration-exit) var(--ease-exit) both; pointer-events: none; }
 .panel[data-state="open"] { animation: panel-in var(--duration-standard) var(--ease-out) both; }

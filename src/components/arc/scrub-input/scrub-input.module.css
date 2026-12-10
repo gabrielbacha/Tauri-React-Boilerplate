@@ -15,7 +15,7 @@
   letter-spacing: var(--tracking-body);
   isolation: isolate;
 }
-.root[data-size="sm"] { --scrub-height: 30px; --scrub-radius: 9px; font-size: var(--text-xs); }
+.root[data-size="sm"] { --scrub-height: 30px; --scrub-radius: calc(9px * var(--radius-scale, 1)); font-size: var(--text-xs); }
 
 .shell {
   position: absolute;
@@ -80,7 +80,7 @@
   height: 22px;
   padding: 0 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -127,7 +127,7 @@
 .cursor { position: fixed; z-index: 2147483647; top: 0; left: 0; display: flex; align-items: center; gap: 4px; margin: -8px 0 0 -13px; pointer-events: none; animation: fade-in var(--duration-instant) var(--ease-out); }
 .cursorGlyph { display: block; filter: drop-shadow(0 1px 2px oklch(0% 0 0 / .3)); }
 .cursorGlyph path { fill: oklch(15% 0 0); stroke: white; stroke-width: 1.4; stroke-linejoin: round; }
-.multiplier { padding: 1px 6px; border-radius: 9999px; background: oklch(15% 0 0); color: white; font-family: var(--font-body, sans-serif); font-size: var(--text-xs, .75rem); font-variant-numeric: tabular-nums; line-height: 16px; animation: fade-in var(--duration-fast) var(--ease-out); }
+.multiplier { padding: 1px 6px; border-radius: var(--radius-pill); background: oklch(15% 0 0); color: white; font-family: var(--font-body, sans-serif); font-size: var(--text-xs, .75rem); font-variant-numeric: tabular-nums; line-height: 16px; animation: fade-in var(--duration-fast) var(--ease-out); }
 
 @media (prefers-reduced-motion: reduce) {
   .shell, .handle, .unit[data-cycle] { transition-duration: var(--duration-instant); }

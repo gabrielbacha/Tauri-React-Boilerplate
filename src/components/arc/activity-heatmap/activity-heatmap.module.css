@@ -31,7 +31,7 @@
 @media (hover: hover) and (pointer: fine) { .cell:not([data-empty]):hover { outline-color: color-mix(in oklab, var(--foreground) 45%, transparent); } }
 
 /* The selection ring is the selection indicator: it moves between days on a short CSS transform transition. */
-.ring { position: absolute; top: -3px; left: -3px; width: calc(var(--cell) + 6px); height: calc(var(--cell) + 6px); border: 1.5px solid var(--foreground); border-radius: calc(var(--cell) * .28 + 3px); opacity: 0; pointer-events: none; transform: translate(calc(var(--col) * var(--step)), calc(var(--row) * var(--step))); transition: transform var(--duration-standard) var(--ease-out), opacity var(--duration-fast) var(--ease-standard); }
+.ring { position: absolute; top: -3px; left: -3px; width: calc(var(--cell) + 6px); height: calc(var(--cell) + 6px); border: 1.5px solid var(--foreground); border-radius: calc((var(--cell) * .28 + 3px) * var(--radius-scale, 1)); opacity: 0; pointer-events: none; transform: translate(calc(var(--col) * var(--step)), calc(var(--row) * var(--step))); transition: transform var(--duration-standard) var(--ease-out), opacity var(--duration-fast) var(--ease-standard); }
 .ring[data-shown] { opacity: 1; }
 
 .legend { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
@@ -44,8 +44,8 @@
 .legendText { line-height: 1; }
 .swatches { display: flex; }
 /* The visible square stays the size of a day while the button keeps a comfortable target around it. */
-.swatch { position: relative; display: grid; width: 15px; height: 20px; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.swatch::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: var(--level-0); }
+.swatch { position: relative; display: grid; width: 15px; height: 20px; place-items: center; padding: 0; border: 0; border-radius: calc(4px * var(--radius-scale, 1)); background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.swatch::before { content: ""; width: 11px; height: 11px; border-radius: calc(3px * var(--radius-scale, 1)); background: var(--level-0); }
 .swatch[data-level="1"]::before { background: var(--level-1); }
 .swatch[data-level="2"]::before { background: var(--level-2); }
 .swatch[data-level="3"]::before { background: var(--level-3); }

@@ -20,7 +20,7 @@
   gap: 4px 12px;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   cursor: pointer;
   user-select: none;
@@ -38,7 +38,7 @@
   z-index: 1;
   inset: -1px;
   border: 1.5px solid var(--control-on);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   pointer-events: none;
 }
 .card[aria-disabled="true"] { background: var(--surface-muted); cursor: not-allowed; }

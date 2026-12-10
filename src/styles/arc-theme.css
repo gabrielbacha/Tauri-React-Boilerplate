@@ -1,7 +1,8 @@
 /* The app's values for Arc's tokens. Unlayered, so they win over the foundation in @layer arc.
    The look is Arc's own, as in its Northstar demo: neutral greys, ink controls, Inter for text and Geist for titles.
    Only the values below differ from Arc, each for a reason given beside it. Change tokens here rather than editing
-   src/components/arc/foundation.css, which a registry update replaces. */
+   src/components/arc/foundation.css, which a registry update replaces. Every token an app can set (accent or
+   data-accent="brand" with --brand, grey tint, --radius-scale, fonts): the fork's arc skill, "Theme an app". */
 :root {
   /* Both fonts are bundled (src/styles/global.css), because the CSP allows only local fonts. No font features, as in
      Arc's demo: Inter's default letterforms. */

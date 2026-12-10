@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 50;
   /* Fork (MOTION.md): a plain dim, no backdrop blur. */
-  background: oklch(10% 0 0 / .42);
+  background: color-mix(in oklab, var(--scrim) 84%, transparent);
 }
 
 .content {
@@ -28,10 +28,10 @@
 /* Radix writes pointer-events inline on the overlay, so the closing state has to win over it. */
 .overlay[data-state="closed"], .content[data-state="closed"] { pointer-events: none !important; }
 
-.content[data-side="right"] { inset: 0 0 0 auto; border-width: 1px 0 1px 1px; border-radius: 22px 0 0 22px; }
-.content[data-side="left"] { inset: 0 auto 0 0; border-width: 1px 1px 1px 0; border-radius: 0 22px 22px 0; }
-.content[data-side="top"] { inset: 0 0 auto; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 0 0 1px; border-radius: 0 0 22px 22px; }
-.content[data-side="bottom"] { inset: auto 0 0; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 1px 0 0; border-radius: 22px 22px 0 0; }
+.content[data-side="right"] { inset: 0 0 0 auto; border-width: 1px 0 1px 1px; border-radius: calc(22px * var(--radius-scale, 1)) 0 0 calc(22px * var(--radius-scale, 1)); }
+.content[data-side="left"] { inset: 0 auto 0 0; border-width: 1px 1px 1px 0; border-radius: 0 calc(22px * var(--radius-scale, 1)) calc(22px * var(--radius-scale, 1)) 0; }
+.content[data-side="top"] { inset: 0 0 auto; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 0 0 1px; border-radius: 0 0 calc(22px * var(--radius-scale, 1)) calc(22px * var(--radius-scale, 1)); }
+.content[data-side="bottom"] { inset: auto 0 0; width: 100%; max-width: none; max-height: min(32rem, 100dvh); border-width: 1px 0 0; border-radius: calc(22px * var(--radius-scale, 1)) calc(22px * var(--radius-scale, 1)) 0 0; }
 .content[data-side="bottom"]::before { position: absolute; top: 9px; left: 50%; width: 2.25rem; height: 4px; border-radius: var(--radius-pill); background: var(--border-strong); content: ""; opacity: .75; transform: translateX(-50%); }
 
 /* Motion springs the panel from its edge. Keyframes only run when DrawerContent sits under a bare Radix root. */
@@ -45,7 +45,7 @@
 .content:focus { outline: none; }
 /* Inside a container the layers anchor to that element instead of the viewport. */
 .overlay[data-contained], .content[data-contained] { position: absolute; }
-.overlay[data-contained] { z-index: 1; background: oklch(10% 0 0 / .16); }
+.overlay[data-contained] { z-index: 1; background: color-mix(in oklab, var(--scrim) 32%, transparent); }
 .content[data-contained] { --drawer-size: min(22rem, calc(100% - var(--space-8))); z-index: 2; max-height: 100%; box-shadow: none; }
 .content[data-contained][data-side="top"], .content[data-contained][data-side="bottom"] { max-height: min(32rem, calc(100% - var(--space-8))); }
 /* The container already draws the outer edges, so only the inner edge keeps a border. */
@@ -70,10 +70,10 @@
 
 @media (max-width: 40rem) {
   .content { --drawer-size: calc(100vw - var(--space-3)); }
-  .content[data-side="right"] { border-radius: 18px 0 0 18px; }
-  .content[data-side="left"] { border-radius: 0 18px 18px 0; }
-  .content[data-side="top"] { border-radius: 0 0 18px 18px; }
-  .content[data-side="bottom"] { border-radius: 18px 18px 0 0; }
+  .content[data-side="right"] { border-radius: calc(18px * var(--radius-scale, 1)) 0 0 calc(18px * var(--radius-scale, 1)); }
+  .content[data-side="left"] { border-radius: 0 calc(18px * var(--radius-scale, 1)) calc(18px * var(--radius-scale, 1)) 0; }
+  .content[data-side="top"] { border-radius: 0 0 calc(18px * var(--radius-scale, 1)) calc(18px * var(--radius-scale, 1)); }
+  .content[data-side="bottom"] { border-radius: calc(18px * var(--radius-scale, 1)) calc(18px * var(--radius-scale, 1)) 0 0; }
   .header, .body { padding: var(--space-5); }
 }
 

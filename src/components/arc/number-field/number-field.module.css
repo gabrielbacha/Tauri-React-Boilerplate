@@ -30,7 +30,7 @@
 /* At a limit the button dims and refuses, but stays in the tab order; pressing it tints the button and the value for a moment. */
 .step[aria-disabled="true"] { opacity: .32; cursor: not-allowed; }
 .step:disabled { opacity: .35; cursor: not-allowed; }
-.control[data-strain="max"] .step[aria-disabled="true"]:last-child, .control[data-strain="min"] .step[aria-disabled="true"]:first-child { opacity: .6; color: var(--nf-limit); transition: opacity 60ms linear, color 60ms linear; }
+.control[data-strain="max"] .step[aria-disabled="true"]:last-child, .control[data-strain="min"] .step[aria-disabled="true"]:first-child { opacity: .6; color: var(--nf-limit); transition: opacity var(--duration-hover) linear, color var(--duration-hover) linear; }
 .control[data-strain] .value { color: var(--nf-limit); transition: none; }
 .valueWrap { position: relative; display: flex; min-width: 0; flex: 1; align-self: stretch; align-items: center; justify-content: center; cursor: text; }
 .control[data-disabled] .valueWrap { cursor: not-allowed; }
