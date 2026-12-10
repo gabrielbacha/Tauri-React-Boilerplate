@@ -75,10 +75,9 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition:
-    transform var(--duration-spring) var(--ease-spring),
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+  transition: scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -88,18 +87,11 @@
   }
 }
 
-/* Quick press, spring release. */
 .close:active {
-  transform: scale(0.96);
-  transition-duration: var(--duration-instant);
-  transition-timing-function: var(--ease-standard);
+  scale: 0.96;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .close {
-    transition: none;
-  }
-  .close:active {
-    transform: none;
-  }
+  .close { transition: none; }
+  .close:active { scale: none; }
 }

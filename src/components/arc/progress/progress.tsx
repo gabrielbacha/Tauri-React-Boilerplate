@@ -1,22 +1,6 @@
 "use client";
 
 import { Check } from "lucide-react";
-import {
-  AnimatePresence,
-  animate,
-  m,
-  useIsPresent,
-  useMotionValue,
-  useReducedMotionConfig as useReducedMotion,
-  useTransform,
-  type HTMLMotionProps,
-  type TargetAndTransition,
-  type Transition,
-} from "motion/react";
-import { useEffect } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
 import styles from "./progress.module.css";
 
 export interface ProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -26,106 +10,27 @@ export interface ProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   showValue?: boolean;
 }
 
-const exitFast: Transition = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] };
-const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
-const textOut: TargetAndTransition = {
-  opacity: 0,
-  y: "-0.3em",
-  filter: `blur(${motionTokens.blur.subtle}px)`,
-  transition: exitFast,
-};
-const iconIn: TargetAndTransition = { opacity: 0, scale: 0.7, filter: `blur(${motionTokens.blur.subtle}px)` };
-const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
-const fadeOut: TargetAndTransition = { opacity: 0, transition: { duration: motionTokens.duration.instant } };
-
-/** Outgoing copies are hidden from assistive tech while they fade. */
-function Swap(props: HTMLMotionProps<"span">) {
-  const present = useIsPresent();
-  return <m.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
-}
-
-export function Progress({ value = 0, max = 100, label, showValue = false, className, ...props }: ProgressProps) {
-  const reduce = useReducedMotion();
+/**
+ * Fork (MOTION.md): the fill moves with a CSS transform transition (160ms); the label and the count change at once (no
+ * blur crossfade or counted number); the completion check pops in with a short CSS scale.
+ */
+export function Progress({ value = 0, max = 100, label, showValue = false, className, style, ...props }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
   const safeValue = Math.min(Math.max(value, 0), safeMax);
   const percentage = Math.round((safeValue / safeMax) * 100);
   const complete = percentage >= 100;
-  // One spring drives both the fill and the counted label, so the number always matches the bar.
-  const progress = useMotionValue(percentage);
-  // The fill slides in from the left instead of scaling, so its rounded end keeps its shape at every value.
-  const x = useTransform(progress, (latest) => `${Math.min(Math.max(latest, 0), 100) - 100}%`);
-  const counted = useTransform(progress, (latest) => `${Math.round(Math.min(Math.max(latest, 0), 100))}%`);
-  useEffect(() => {
-    if (reduce) {
-      progress.jump(percentage);
-      return;
-    }
-    const controls = animate(progress, percentage, motionTokens.spring.smooth);
-    return () => controls.stop();
-  }, [percentage, progress, reduce]);
-  const enter: Transition = reduce
-    ? { duration: motionTokens.duration.instant }
-    : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const classes = [styles.progress, className].filter(Boolean).join(" ");
-  return (
-    <div
-      {...props}
-      className={classes}
-      data-complete={complete ? "" : undefined}
-      role="progressbar"
-      aria-label={label ?? "Progress"}
-      aria-valuemin={0}
-      aria-valuemax={safeMax}
-      aria-valuenow={safeValue}
-      aria-valuetext={`${percentage}%`}
-    >
-      {label || showValue ? (
-        <div className={styles.meta}>
-          {label ? (
-            <span className={styles.label}>
-              <AnimatePresence mode="popLayout" initial={false}>
-                <Swap
-                  key={label}
-                  className={styles.line}
-                  initial={reduce ? { opacity: 0 } : textIn}
-                  animate={shown}
-                  exit={reduce ? fadeOut : textOut}
-                  transition={enter}
-                >
-                  {label}
-                </Swap>
-              </AnimatePresence>
-            </span>
-          ) : (
-            <span />
-          )}
-          {showValue ? (
-            <span className={styles.value}>
-              {/* Completion lands as the fill arrives: a check settles in beside the final count. */}
-              <AnimatePresence initial={false}>
-                {complete && (
-                  <m.span
-                    key="done"
-                    className={styles.done}
-                    initial={reduce ? { opacity: 0 } : iconIn}
-                    animate={shown}
-                    exit={reduce ? fadeOut : { ...iconIn, transition: exitFast }}
-                    transition={reduce ? enter : { ...motionTokens.spring.snappy, delay: 0.24 }}
-                  >
-                    <Check size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </m.span>
-                )}
-              </AnimatePresence>
-              <m.span className={styles.count}>{counted}</m.span>
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-      <div className={styles.track}>
-        <m.span className={styles.fill} style={{ x }} />
-      </div>
-    </div>
-  );
+  return <div {...props} style={{ ...style, ["--progress-offset" as string]: `${Math.min(percentage, 100) - 100}%` }} className={classes} data-complete={complete ? "" : undefined} role="progressbar" aria-label={label ?? "Progress"} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue} aria-valuetext={`${percentage}%`}>
+    {(label || showValue) ? <div className={styles.meta}>
+      {label ? <span className={styles.label}>{label}</span> : <span />}
+      {showValue ? <span className={styles.value}>
+        {complete && <span className={styles.done}><Check size={14} strokeWidth={1.75} aria-hidden="true" /></span>}
+        <span className={styles.count}>{percentage}%</span>
+      </span> : null}
+    </div> : null}
+    {/* The fill slides in from the left instead of scaling, so its rounded end keeps its shape at every value. */}
+    <div className={styles.track}><span className={styles.fill} /></div>
+  </div>;
 }
 
 export default Progress;

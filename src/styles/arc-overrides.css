@@ -9,6 +9,9 @@
   --font-display: "Geist Variable", var(--font-body);
   --tracking-display: -0.03em;
 
+  /* Text fields draw the light --border edge, as the fields in Arc's demo do, instead of --border-strong. */
+  --field-border: var(--border);
+
   /* Text fields stay 14px at every width. Arc's 16px step-up below 640px guards against iOS Safari zoom, and a
      desktop window reaches that width at 150% interface zoom. */
   --text-field: 0.875rem;

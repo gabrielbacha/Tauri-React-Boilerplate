@@ -1,13 +1,18 @@
-.icon {
-  display: block;
-  flex: none;
-  overflow: visible;
-}
+.icon { display: block; flex: none; overflow: visible; }
+
+/* Fork (MOTION.md): each icon draws both states; the shown one fades and scales in from .8, the other out, at 120ms.
+   Scale from the centre of the 24 unit grid. */
+.layer { opacity: 0; transform: scale(.8); transform-box: view-box; transform-origin: 50% 50%; transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.layer[data-visible] { opacity: 1; transform: none; }
+.chevron { transform-box: view-box; transform-origin: 50% 50%; transition: transform var(--duration-standard) var(--ease-out); }
 
 /* Liked hearts take the like color; it defaults to the danger role, the conventional red of a like. */
-.heart {
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-.heart[data-on] {
-  color: var(--icon-morph-like, var(--danger));
+.heart { transition: color var(--duration-fast) var(--ease-standard); }
+.heart[data-on] { color: var(--icon-morph-like, var(--danger)); }
+.heartFill { fill-opacity: 0; transition: fill-opacity var(--duration-fast) var(--ease-out); }
+.heart[data-on] .heartFill { fill-opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .layer { transform: none; }
+  .chevron { transition: none; }
 }

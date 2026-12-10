@@ -20,9 +20,7 @@ export async function writeClipboard(text: string): Promise<void> {
   }
   const active = document.activeElement as HTMLElement | null;
   const selection = document.getSelection();
-  const ranges = selection
-    ? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index))
-    : [];
+  const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index)) : [];
   const area = document.createElement("textarea");
   area.value = text;
   // Off screen but rendered (iOS will not select inside an invisible or pointer-less node), at the current scroll
@@ -42,16 +40,9 @@ export async function writeClipboard(text: string): Promise<void> {
   area.contentEditable = "false";
   area.readOnly = true;
   let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  }
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
   area.remove();
-  if (selection) {
-    selection.removeAllRanges();
-    ranges.forEach((range) => selection.addRange(range));
-  }
+  if (selection) { selection.removeAllRanges(); ranges.forEach(range => selection.addRange(range)); }
   active?.focus?.({ preventScroll: true });
   if (!ok) throw new Error("Copy failed");
 }
@@ -69,30 +60,24 @@ export function useCopyFeedback(duration = 1900) {
     setActiveKey(null);
   }, []);
 
-  useEffect(
-    () => () => {
-      if (timeout.current) clearTimeout(timeout.current);
-    },
-    [],
-  );
+  useEffect(() => () => {
+    if (timeout.current) clearTimeout(timeout.current);
+  }, []);
 
-  const copy = useCallback(
-    async (value: string, key = "default") => {
-      if (timeout.current) clearTimeout(timeout.current);
-      setActiveKey(key);
-      try {
-        await writeClipboard(value);
-        setState("copied");
-        timeout.current = setTimeout(reset, duration);
-        return true;
-      } catch {
-        setState("error");
-        timeout.current = setTimeout(reset, duration);
-        return false;
-      }
-    },
-    [duration, reset],
-  );
+  const copy = useCallback(async (value: string, key = "default") => {
+    if (timeout.current) clearTimeout(timeout.current);
+    setActiveKey(key);
+    try {
+      await writeClipboard(value);
+      setState("copied");
+      timeout.current = setTimeout(reset, duration);
+      return true;
+    } catch {
+      setState("error");
+      timeout.current = setTimeout(reset, duration);
+      return false;
+    }
+  }, [duration, reset]);
 
   return { state, activeKey, copy, reset };
 }

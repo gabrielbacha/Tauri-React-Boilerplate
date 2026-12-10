@@ -1,37 +1,35 @@
-.shimmer {
-  --ts-highlight: var(--text-shimmer-highlight, currentColor);
-  --ts-base: var(--text-shimmer-base, color-mix(in oklab, currentColor 12%, var(--text-muted)));
-}
-.stage {
-  position: relative;
-  display: inline-block;
-  max-width: 100%;
-}
+.shimmer { --ts-highlight: var(--text-shimmer-highlight, currentColor); --ts-base: var(--text-shimmer-base, color-mix(in oklab, currentColor 12%, var(--text-muted))); --ts-band: 2.2em; }
+.stage { position: relative; display: inline-block; max-width: 100%; }
+/* Fork (MOTION.md): one CSS loop of background-position. The gradient is twice the text plus the band, with the band in its middle,
+   so moving it from `100% + band` to `0% - band` carries the band from just left of the text to just right of it while the base always
+   covers the text. The last quarter of each cycle holds the band off to the right, the pause between sweeps. */
 .label {
-  display: inline-block;
-  max-width: 100%;
+  display: inline-block; max-width: 100%;
+  background-image: linear-gradient(90deg,
+    var(--ts-base) 0%,
+    var(--ts-base) calc(50% - var(--ts-band)),
+    color-mix(in oklab, var(--ts-highlight) 50%, var(--ts-base)) calc(50% - var(--ts-band) * .5),
+    color-mix(in oklab, var(--ts-highlight) 90%, var(--ts-base)) calc(50% - var(--ts-band) * .2),
+    var(--ts-highlight) 50%,
+    color-mix(in oklab, var(--ts-highlight) 90%, var(--ts-base)) calc(50% + var(--ts-band) * .2),
+    color-mix(in oklab, var(--ts-highlight) 50%, var(--ts-base)) calc(50% + var(--ts-band) * .5),
+    var(--ts-base) calc(50% + var(--ts-band)),
+    var(--ts-base) 100%);
+  background-size: calc(200% + var(--ts-band) * 4) 100%;
+  background-position: calc(100% + var(--ts-band)) 0;
   background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-/* While the line springs to a new width the label keeps its own line, so it never rewraps mid morph. */
-.stage[data-sizing] .label {
-  max-width: none;
-  white-space: nowrap;
+.shimmer[data-state="active"] .label { animation: sweep calc(var(--ts-duration, 1.8s) * 1.32) linear .12s infinite; }
+.stage[data-offscreen] .label { animation-play-state: paused; }
+/* Finished: the band goes and the text settles to solid. */
+.shimmer[data-state="idle"] .label { background: none; -webkit-text-fill-color: var(--ts-highlight); }
+@keyframes sweep {
+  from { background-position: calc(100% + var(--ts-band)) 0; }
+  76% { background-position: calc(0% - var(--ts-band)) 0; }
+  to { background-position: calc(0% - var(--ts-band)) 0; }
 }
-.label::selection {
-  -webkit-text-fill-color: currentColor;
-}
-@supports not (color: color-mix(in oklab, red, blue)) {
-  .label {
-    background: none !important;
-    -webkit-text-fill-color: currentColor;
-  }
-}
-@media (forced-colors: active) {
-  .label {
-    background: none !important;
-    -webkit-text-fill-color: currentColor;
-  }
-}
+.label::selection { -webkit-text-fill-color: currentColor; }
+@media (prefers-reduced-motion: reduce) { .shimmer[data-state="active"] .label { animation: none; } }
+@supports not (color: color-mix(in oklab, red, blue)) { .label { background: none !important; -webkit-text-fill-color: currentColor; } }
+@media (forced-colors: active) { .label { background: none !important; -webkit-text-fill-color: currentColor; } }

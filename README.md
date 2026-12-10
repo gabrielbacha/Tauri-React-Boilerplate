@@ -22,24 +22,24 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 
 ## Commands
 
-| Command                               | Purpose                                                                                              |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                            | Start the app with interface hot reload                                                              |
-| `pnpm run check`                      | Lint, format check, typecheck, unit and script tests, Rust checks, bindings                          |
-| `pnpm run fix`                        | Apply lint and format fixes (Oxlint, Oxfmt, rustfmt)                                                 |
-| `pnpm run bindings`                   | Regenerate `src/shared/bindings.ts` from the Rust commands                                           |
-| `pnpm run package`                    | Build and verify a debug app without installers                                                      |
-| `pnpm run smoke`                      | Launch that build with a temporary profile and check it starts cleanly                               |
-| `pnpm run make`                       | Build installers for this computer into `dist/release-input/`; add `--dist` for the smallest binary  |
-| `pnpm run release`                    | Validate, build, and assemble offline host artifacts; publication uses the tagged workflow           |
-| `pnpm run test:e2e`                   | WebdriverIO tests through tauri-driver (Linux, Windows)                                              |
-| `pnpm run test:e2e:docker`            | The Linux end-to-end suite in Docker, from any computer                                              |
-| `pnpm run test:template`              | Rename both variants, validate, test a generated feature, build, launch, and run E2E where supported |
-| `pnpm run verify:config`              | Check identity, links, icons, and release prerequisites                                              |
-| `pnpm run scaffold:feature -- <name>` | Create a Rust command with tests and wiring steps                                                    |
-| `pnpm run screenshot`                 | Screenshots of every page in WebKit, no app window (`screenshot:install` once first)                 |
-| `pnpm run scaffold:core [-- --cli]`   | Add a Tauri-free core crate to the Rust workspace, and optionally a command-line binary              |
-| `pnpm run ui:add -- <name>`           | Copy a free [Arc UI](https://uiarc.dev) component into `src/components/arc/`                         |
+| Command                               | Purpose                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                            | Start the app with interface hot reload                                                                              |
+| `pnpm run check`                      | Lint, format check, typecheck, unit and script tests, Rust checks, bindings                                          |
+| `pnpm run fix`                        | Apply lint and format fixes (Oxlint, Oxfmt, rustfmt)                                                                 |
+| `pnpm run bindings`                   | Regenerate `src/shared/bindings.ts` from the Rust commands                                                           |
+| `pnpm run package`                    | Build and verify a debug app without installers                                                                      |
+| `pnpm run smoke`                      | Launch that build with a temporary profile and check it starts cleanly                                               |
+| `pnpm run make`                       | Build installers for this computer into `dist/release-input/`; add `--dist` for the smallest binary                  |
+| `pnpm run release`                    | Validate, build, and assemble offline host artifacts; publication uses the tagged workflow                           |
+| `pnpm run test:e2e`                   | WebdriverIO tests through tauri-driver (Linux, Windows)                                                              |
+| `pnpm run test:e2e:docker`            | The Linux end-to-end suite in Docker, from any computer                                                              |
+| `pnpm run test:template`              | Rename both variants, validate, test a generated feature, build, launch, and run E2E where supported                 |
+| `pnpm run verify:config`              | Check identity, links, icons, and release prerequisites                                                              |
+| `pnpm run scaffold:feature -- <name>` | Create a Rust command with tests and wiring steps                                                                    |
+| `pnpm run screenshot`                 | Screenshots of every page in WebKit, no app window (`screenshot:install` once first)                                 |
+| `pnpm run scaffold:core [-- --cli]`   | Add a Tauri-free core crate to the Rust workspace, and optionally a command-line binary                              |
+| `pnpm run ui:add -- <name>`           | Copy a free Arc UI component from the [gbarc fork](https://github.com/gabrielbacha/uiarc) into `src/components/arc/` |
 
 ## Architecture
 
@@ -47,7 +47,7 @@ Setup writes the product name, package name, application ID, URL protocol, repos
 - `src-tauri/src/ipc.rs` lists every command and event. tauri-specta exports them to `src/shared/bindings.ts`; the compiler and `pnpm run bindings:check` keep both sides in step.
 - `src/platform/desktop.ts` adapts the bindings to one `window.desktop` API, so interface code never calls `invoke` directly.
 - `src/shared/` holds types from the bindings and pure helpers. `src/` otherwise is an ordinary React application.
-- Interface components come from the free items of [Arc UI](https://uiarc.dev), copied into `src/components/arc/` by `pnpm run ui:add` (MIT, notice in that folder). Desktop sizes and fonts are token overrides in `src/styles/arc-overrides.css`; edits to copied files are patches in `scripts/arc-patches.mjs`, which `ui:add` re-applies after every install and `pnpm test` checks. Arc Pro items are licensed per seat and must not be committed to this template. App components in `src/components/common/` and `layout/` compose Arc items; each component styles itself with a CSS module next to it that uses Arc's tokens, and `src/styles/app.css` holds the app's layout tokens. There is no Tailwind. Window dragging follows `data-drag-region` and `data-no-drag`. The rebuild is recorded in [`docs/development/ARC-UI-REBUILD.md`](docs/development/ARC-UI-REBUILD.md).
+- Interface components come from the free items of [Arc UI](https://uiarc.dev), through Gabriel's calmer fork ([gabrielbacha/uiarc](https://github.com/gabrielbacha/uiarc), registry `@gbarc`), copied unchanged into `src/components/arc/` by `pnpm run ui:add` (MIT, notice in that folder). Desktop sizes and fonts are token overrides in `src/styles/arc-overrides.css`; copied files are never edited here: a fix for every app goes into the fork and comes back with `pnpm run ui:add -- <name> --overwrite`. Arc Pro items are licensed per seat and must not be committed to this template. App components in `src/components/common/` and `layout/` compose Arc items; each component styles itself with a CSS module next to it that uses Arc's tokens, and `src/styles/app.css` holds the app's layout tokens. There is no Tailwind. Window dragging follows `data-drag-region` and `data-no-drag`. The rebuild is recorded in [`docs/development/ARC-UI-REBUILD.md`](docs/development/ARC-UI-REBUILD.md).
 
 `src-tauri/src/commands_registry.rs` owns the command catalogue and tauri-specta exports it as `COMMAND_REGISTRY`, so the macOS menu, toolbar, command palette, and shortcut settings agree. On Windows and Linux the windows are frameless: the in-window app menu and a keyboard handler replace the native menu.
 

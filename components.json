@@ -18,6 +18,6 @@
   },
   "iconLibrary": "lucide",
   "registries": {
-    "@uiarc": "https://uiarc.dev/r/{name}.json"
+    "@gbarc": "https://raw.githubusercontent.com/gabrielbacha/uiarc/main/public/r/{name}.json"
   }
 }

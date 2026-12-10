@@ -66,7 +66,7 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: "cli",
     title: "Install first registry component",
-    description: "Run pnpm dlx shadcn@latest add @uiarc/button.",
+    description: "Run pnpm dlx shadcn@latest add @gbarc/button.",
     actionLabel: "Verify install",
     onAction: async () => {
       await new Promise((resolve) => {

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Lets an app swap the link and image elements Arc components render (kuratlielia/arc-library#13).
+ * Lets an app swap the link and image elements Arc components render (kuratlielia/uiarc#13).
  *
  * Without a provider, Arc renders a plain `<a>` and `<img>`, so components work in any React app (Vite, Remix, Astro,
  * plain React). Wrap the app once to use your framework's or your own components instead:
@@ -15,17 +15,7 @@
  * Any component that accepts these props works, such as a locale-aware Link from next-intl or a React Router Link
  * wrapped to map `href` to `to`.
  */
-import {
-  createContext,
-  createElement,
-  useContext,
-  useMemo,
-  type AnchorHTMLAttributes,
-  type ComponentType,
-  type ImgHTMLAttributes,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { createContext, createElement, useContext, useMemo, type AnchorHTMLAttributes, type ComponentType, type ImgHTMLAttributes, type ReactNode, type Ref } from "react";
 
 /** The props Arc passes to a link: an href plus ordinary anchor attributes. */
 export interface ArcLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -37,10 +27,7 @@ export interface ArcLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
  * The props Arc passes to an image. A subset of next/image's props, so next/image can be passed as is: either `fill`
  * (cover the positioned parent) or `width` and `height`, plus `sizes` and `priority` as hints.
  */
-export interface ArcImageProps extends Omit<
-  ImgHTMLAttributes<HTMLImageElement>,
-  "src" | "alt" | "width" | "height" | "loading" | "srcSet"
-> {
+export interface ArcImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt" | "width" | "height" | "loading" | "srcSet"> {
   src: string;
   alt: string;
   width?: number;
@@ -66,16 +53,7 @@ const fillStyle = { position: "absolute", inset: 0, width: "100%", height: "100%
 /** The default image: a plain, lazily decoded `<img>` that understands `fill` and `priority`. */
 export function ArcImg({ alt, fill, priority, loading, style, ...props }: ArcImageProps) {
   // eslint-disable-next-line @next/next/no-img-element -- the framework-free default; pass next/image through ArcProvider instead.
-  return (
-    <img
-      alt={alt}
-      decoding="async"
-      {...props}
-      loading={loading ?? (priority ? "eager" : "lazy")}
-      fetchPriority={priority ? "high" : props.fetchPriority}
-      style={fill ? { ...fillStyle, ...style } : style}
-    />
-  );
+  return <img alt={alt} decoding="async" {...props} loading={loading ?? (priority ? "eager" : "lazy")} fetchPriority={priority ? "high" : props.fetchPriority} style={fill ? { ...fillStyle, ...style } : style} />;
 }
 
 interface ArcComponents {

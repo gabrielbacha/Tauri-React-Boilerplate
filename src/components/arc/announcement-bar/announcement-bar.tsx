@@ -1,21 +1,8 @@
 "use client";
 
-import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
-import {
-  AnimatePresence,
-  animate,
-  m,
-  useIsPresent,
-  useMotionValue,
-  useReducedMotionConfig as useReducedMotion,
-  useTransform,
-} from "motion/react";
-import type { AnimationPlaybackControls, Transition, Variants } from "motion/react";
-import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
+import { ArrowRight, ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
 import styles from "./announcement-bar.module.css";
 
 export interface AnnouncementAction {
@@ -34,10 +21,10 @@ export interface Announcement {
 }
 
 /**
- * A slim bar for the top of a page. It can rotate several messages, each rising in from below while the bar springs to
- * the new height; rotation pauses on hover, focus, or a hidden tab, and `controls` adds previous, next, and a pause ring. Messages can carry a
- * call to action and a live countdown. Dismissing collapses the height smoothly so the page below eases up, and with an
- * `id` the dismissal is remembered in `localStorage`.
+ * A slim bar for the top of a page. It can rotate several messages; rotation pauses on hover, focus, or a hidden tab, and
+ * `controls` adds previous, next, and a pause ring. Messages can carry a call to action and a live countdown. With an `id`
+ * the dismissal is remembered in `localStorage`. Fork (MOTION.md): a new message fades in (opacity only) and the bar takes
+ * its height at once; the countdown digits change at once; dismissing removes the bar at once.
  */
 export interface AnnouncementBarProps {
   messages: Announcement[];
@@ -69,127 +56,33 @@ export interface AnnouncementBarProps {
 const storageKey = (id: string) => `arc-announcement:${id}`;
 /** Forgets a remembered dismissal so the bar with this id shows again. */
 export function clearAnnouncementDismissal(id: string) {
-  try {
-    window.localStorage.removeItem(storageKey(id));
-  } catch {
-    /* Storage can be blocked. */
-  }
+  try { window.localStorage.removeItem(storageKey(id)); } catch { /* Storage can be blocked. */ }
 }
 
-type Bezier = [number, number, number, number];
-const enter = [...motionTokens.ease.enter] as Bezier;
-const standard = [...motionTokens.ease.standard] as Bezier;
-const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
-};
-const { spring } = motionTokens;
-const RISE = physical(spring.smooth.visualDuration, 0),
-  HEIGHT = physical(spring.smooth.visualDuration, 0),
-  COLLAPSE = physical(spring.smooth.visualDuration, 0);
-
-/** Next rises from below and leaves upward; previous runs the other way. */
-const faceVariants: Variants = {
-  hidden: (direction: number) => ({ opacity: 0, y: `${direction * 70}%`, filter: `blur(${motionTokens.blur.soft}px)` }),
-  shown: {
-    opacity: 1,
-    y: "0%",
-    filter: "blur(0px)",
-    transition: {
-      y: RISE,
-      opacity: { duration: motionTokens.duration.standard, ease: enter },
-      filter: { duration: motionTokens.duration.standard, ease: enter },
-    },
-  },
-  gone: (direction: number) => ({
-    opacity: 0,
-    y: `${direction * -60}%`,
-    filter: `blur(${motionTokens.blur.soft}px)`,
-    transition: {
-      y: RISE,
-      opacity: { duration: motionTokens.duration.fast, ease: standard },
-      filter: { duration: motionTokens.duration.fast, ease: standard },
-    },
-  }),
-};
-const fadeVariants: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: motionTokens.duration.standard, ease: standard } },
-  gone: { opacity: 0, transition: { duration: motionTokens.duration.instant, ease: standard } },
-};
+const reducedQuery = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (notify: () => void) => { const query = window.matchMedia(reducedQuery); query.addEventListener("change", notify); return () => query.removeEventListener("change", notify); };
+/** Automatic rotation is motion the visitor did not ask for, so it stays off when they prefer reduced motion. */
+const usePrefersReducedMotion = () => useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => false);
 
 function parts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
-  return {
-    d: Math.floor(total / 86400),
-    h: Math.floor((total % 86400) / 3600),
-    m: Math.floor((total % 3600) / 60),
-    s: total % 60,
-  };
+  return { d: Math.floor(total / 86400), h: Math.floor(total % 86400 / 3600), m: Math.floor(total % 3600 / 60), s: total % 60 };
 }
 const pad = (value: number) => String(value).padStart(2, "0");
 
-/**
- * One character cell. A changed digit drops in from above while the old one falls away, like a counter winding down.
- * The invisible sizer keeps the cell in the text flow, so it shares the baseline of the words around it.
- */
-function Digit({ char, reduced }: { char: string; reduced: boolean }) {
-  return (
-    <span className={styles.digit}>
-      <span className={styles.digitSizer} aria-hidden="true">
-        0
-      </span>
-      <AnimatePresence initial={false}>
-        <m.span
-          key={char}
-          className={styles.digitFace}
-          initial={reduced ? { opacity: 0 } : { y: "-70%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          exit={reduced ? { opacity: 0 } : { y: "70%", opacity: 0 }}
-          transition={
-            reduced
-              ? { duration: motionTokens.duration.instant }
-              : {
-                  y: physical(spring.snappy.visualDuration, 0),
-                  opacity: { duration: motionTokens.duration.fast, ease: standard },
-                }
-          }
-        >
-          {char}
-        </m.span>
-      </AnimatePresence>
-    </span>
-  );
-}
-
-function Countdown({
-  to,
-  label,
-  reduced,
-  onEnd,
-}: {
-  to: Date | string | number;
-  label?: string;
-  reduced: boolean;
-  onEnd?: () => void;
-}) {
+function Countdown({ to, label, onEnd }: { to: Date | string | number; label?: string; onEnd?: () => void }) {
   const target = new Date(to).getTime();
   const [now, setNow] = useState<number | null>(null);
   const ended = useRef(false);
   const endRef = useRef(onEnd);
-  useEffect(() => {
-    endRef.current = onEnd;
-  }, [onEnd]);
+  useEffect(() => { endRef.current = onEnd; }, [onEnd]);
   useEffect(() => {
     let timer = 0;
     const tick = () => {
       const current = Date.now();
       setNow(current);
       if (current >= target) {
-        if (!ended.current) {
-          ended.current = true;
-          endRef.current?.();
-        }
+        if (!ended.current) { ended.current = true; endRef.current?.(); }
         return;
       }
       // Wake just after each whole second so digits change on the beat.
@@ -201,161 +94,38 @@ function Countdown({
   const { d, h, m, s } = parts(now === null ? 0 : target - now);
   const pending = now === null;
   const spoken = pending ? "" : `${d ? `${d} days ` : ""}${h} hours ${m} minutes`;
-  const digits = (value: string, key: string) =>
-    value
-      .split("")
-      .map((char, index) => (
-        <Digit key={`${key}${value.length - index}`} char={pending ? "0" : char} reduced={reduced} />
-      ));
-  return (
-    <span className={styles.countdown}>
-      {label ? <span className={styles.countdownLabel}>{label}</span> : null}
-      <span
-        role="timer"
-        aria-live="off"
-        aria-label={spoken}
-        className={styles.time}
-        data-pending={pending || undefined}
-      >
-        {d ? (
-          <>
-            <span className={styles.unit}>
-              {digits(String(d), "d")}
-              <span className={styles.unitMark} aria-hidden="true">
-                d
-              </span>
-            </span>
-            <span className={styles.gap} aria-hidden="true" />
-          </>
-        ) : null}
-        {digits(pad(h), "h")}
-        <span className={styles.sep} aria-hidden="true">
-          :
-        </span>
-        {digits(pad(m), "m")}
-        <span className={styles.sep} aria-hidden="true">
-          :
-        </span>
-        {digits(pad(s), "s")}
-      </span>
+  const digits = (value: string) => pending ? value.replace(/\d/g, "0") : value;
+  return <span className={styles.countdown}>
+    {label ? <span className={styles.countdownLabel}>{label}</span> : null}
+    <span role="timer" aria-live="off" aria-label={spoken} className={styles.time} data-pending={pending || undefined}>
+      {d ? <><span className={styles.unit}>{digits(String(d))}<span className={styles.unitMark} aria-hidden="true">d</span></span><span className={styles.gap} aria-hidden="true" /></> : null}
+      {digits(pad(h))}<span className={styles.sep} aria-hidden="true">:</span>{digits(pad(m))}<span className={styles.sep} aria-hidden="true">:</span>{digits(pad(s))}
     </span>
-  );
+  </span>;
 }
 
-function Face({
-  announcement,
-  direction,
-  reduced,
-  position,
-  total,
-  onSize,
-  onAction,
-  onCountdownEnd,
-}: {
-  announcement: Announcement;
-  direction: number;
-  reduced: boolean;
-  position: number;
-  total: number;
-  onSize: (height: number) => void;
-  onAction?: (announcement: Announcement) => void;
-  onCountdownEnd?: (announcement: Announcement) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const present = useIsPresent();
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!node || !present) return;
-    const report = () => onSize(node.offsetHeight);
-    report();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(report);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [onSize, present]);
+function Face({ announcement, position, total, onAction, onCountdownEnd }: { announcement: Announcement; position: number; total: number; onAction?: (announcement: Announcement) => void; onCountdownEnd?: (announcement: Announcement) => void }) {
   const { action, countdown } = announcement;
-  const cta = action ? (
-    action.href ? (
-      <a
-        className={styles.cta}
-        href={action.href}
-        onClick={() => {
-          action.onClick?.();
-          onAction?.(announcement);
-        }}
-      >
-        {action.label}
-        <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-      </a>
-    ) : (
-      <button
-        type="button"
-        className={styles.cta}
-        onClick={() => {
-          action.onClick?.();
-          onAction?.(announcement);
-        }}
-      >
-        {action.label}
-        <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-      </button>
-    )
-  ) : null;
-  return (
-    <m.div
-      ref={ref}
-      className={styles.face}
-      custom={direction}
-      variants={reduced ? fadeVariants : faceVariants}
-      initial="hidden"
-      animate="shown"
-      exit="gone"
-      role={total > 1 ? "group" : undefined}
-      aria-roledescription={total > 1 ? "slide" : undefined}
-      aria-label={total > 1 ? `${position} of ${total}` : undefined}
-      inert={!present || undefined}
-    >
-      <p className={styles.message}>
-        <span className={styles.text}>{announcement.message}</span>
-        {countdown ? (
-          <Countdown
-            to={countdown.to}
-            label={countdown.label}
-            reduced={reduced}
-            onEnd={() => onCountdownEnd?.(announcement)}
-          />
-        ) : null}
-        {cta}
-      </p>
-    </m.div>
-  );
+  const cta = action ? action.href
+    ? <a className={styles.cta} href={action.href} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></a>
+    : <button type="button" className={styles.cta} onClick={() => { action.onClick?.(); onAction?.(announcement); }}>{action.label}<ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></button> : null;
+  return <div className={styles.face}
+    role={total > 1 ? "group" : undefined} aria-roledescription={total > 1 ? "slide" : undefined} aria-label={total > 1 ? `${position} of ${total}` : undefined}>
+    <p className={styles.message}>
+      <span className={styles.text}>{announcement.message}</span>
+      {countdown ? <Countdown to={countdown.to} label={countdown.label} onEnd={() => onCountdownEnd?.(announcement)} /> : null}
+      {cta}
+    </p>
+  </div>;
 }
 
 const RING = 2 * Math.PI * 8;
 
-export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(function AnnouncementBar(
-  {
-    messages,
-    id,
-    open: openProp,
-    defaultOpen = true,
-    onOpenChange,
-    index: indexProp,
-    defaultIndex = 0,
-    onIndexChange,
-    interval = 6000,
-    autoPlay = true,
-    controls = false,
-    dismissible = true,
-    tone = "neutral",
-    onAction,
-    onCountdownEnd,
-    label = "Announcements",
-    className,
-  },
-  ref,
-) {
-  const reduced = !!useReducedMotion();
+export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(function AnnouncementBar({
+  messages, id, open: openProp, defaultOpen = true, onOpenChange, index: indexProp, defaultIndex = 0, onIndexChange,
+  interval = 6000, autoPlay = true, controls = false, dismissible = true, tone = "neutral", onAction, onCountdownEnd, label = "Announcements", className,
+}, ref) {
+  const reduced = usePrefersReducedMotion();
   const uid = useId();
   const total = messages.length;
 
@@ -365,43 +135,31 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   useLayoutEffect(() => {
     if (!id || openProp !== undefined) return;
     let stored = false;
-    try {
-      stored = window.localStorage.getItem(storageKey(id)) === "dismissed";
-    } catch {
-      /* Storage can be blocked. */
-    }
+    try { stored = window.localStorage.getItem(storageKey(id)) === "dismissed"; } catch { /* Storage can be blocked. */ }
     // Storage is only readable on the client; hide before paint so a dismissed bar never flashes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setRemembered(true);
   }, [id, openProp]);
   const open = openProp ?? (openInternal && !remembered);
+  // A bar that is open on the first render shows without an entrance; one that opens later fades in.
+  const [wasClosed, setWasClosed] = useState(!open);
+  if (!open && !wasClosed) setWasClosed(true);
 
   const dismiss = () => {
-    if (id) {
-      try {
-        window.localStorage.setItem(storageKey(id), "dismissed");
-      } catch {
-        /* Storage can be blocked. */
-      }
-    }
+    if (id) { try { window.localStorage.setItem(storageKey(id), "dismissed"); } catch { /* Storage can be blocked. */ } }
     if (openProp === undefined) setOpenInternal(false);
     onOpenChange?.(false);
   };
 
   /* Rotation. */
   const [indexInternal, setIndexInternal] = useState(defaultIndex);
-  const current = total ? (((indexProp ?? indexInternal) % total) + total) % total : 0;
-  const [direction, setDirection] = useState(1);
-  const go = useCallback(
-    (step: number) => {
-      if (total < 2) return;
-      const next = (((current + step) % total) + total) % total;
-      setDirection(step > 0 ? 1 : -1);
-      if (indexProp === undefined) setIndexInternal(next);
-      onIndexChange?.(next);
-    },
-    [current, indexProp, onIndexChange, total],
-  );
+  const current = total ? ((indexProp ?? indexInternal) % total + total) % total : 0;
+  const go = useCallback((step: number) => {
+    if (total < 2) return;
+    const next = ((current + step) % total + total) % total;
+    if (indexProp === undefined) setIndexInternal(next);
+    onIndexChange?.(next);
+  }, [current, indexProp, onIndexChange, total]);
 
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -415,167 +173,50 @@ export const AnnouncementBar = forwardRef<HTMLElement, AnnouncementBarProps>(fun
   const rotating = autoPlay && !reduced && total > 1;
   const running = rotating && open && !userPaused && !hovered && !focused && !hidden;
 
-  /* The ring is the clock: its progress runs to one, then advances. Pausing stops it where it is; resuming finishes the rest. */
-  const progress = useMotionValue(0);
-  const dash = useTransform(progress, (value) => RING * (1 - value));
+  /* A timer is the clock: it runs for `interval`, then advances. Pausing keeps the time already spent; resuming waits only
+     for the rest. The pause ring draws the same clock as a CSS animation that pauses with it. */
   const goRef = useRef(go);
+  useEffect(() => { goRef.current = go; }, [go]);
+  const clock = useRef({ index: current, spent: 0 });
   useEffect(() => {
-    goRef.current = go;
-  }, [go]);
-  useEffect(() => {
-    progress.jump(0);
-  }, [current, progress]);
-  useEffect(() => {
+    if (clock.current.index !== current) clock.current = { index: current, spent: 0 };
     if (!running) return;
-    let controls: AnimationPlaybackControls | null = animate(progress, 1, {
-      duration: (interval / 1000) * (1 - progress.get()),
-      ease: "linear",
-      onComplete: () => {
-        controls = null;
-        goRef.current(1);
-      },
-    });
-    return () => controls?.stop();
-  }, [running, current, interval, progress]);
-
-  /* The viewport springs to the height of the current message, which can wrap on narrow screens. */
-  const height = useMotionValue<number | "auto">("auto");
-  const measured = useRef(0);
-  const onSize = useCallback(
-    (next: number) => {
-      if (Math.abs(next - measured.current) < 0.5) return;
-      const first = measured.current === 0;
-      measured.current = next;
-      if (first || reduced) height.jump(next);
-      else animate(height, next, HEIGHT);
-    },
-    [height, reduced],
-  );
+    const startedAt = performance.now();
+    const timer = window.setTimeout(() => goRef.current(1), Math.max(0, interval - clock.current.spent));
+    return () => { window.clearTimeout(timer); clock.current.spent += performance.now() - startedAt; };
+  }, [running, current, interval]);
 
   const announcement = messages[current];
   if (!announcement) return null;
   const navigable = controls && total > 1;
   const controlCount = (navigable ? 2 + (rotating ? 1 : 0) : 0) + (dismissible ? 1 : 0);
 
-  return (
-    <AnimatePresence initial={false}>
-      {open ? (
-        <m.section
-          key="bar"
-          ref={ref}
-          className={[styles.collapse, className].filter(Boolean).join(" ")}
-          aria-label={label}
-          aria-roledescription={total > 1 ? "carousel" : undefined}
-          initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={
-            reduced
-              ? { opacity: 0, transition: { duration: motionTokens.duration.fast } }
-              : {
-                  height: 0,
-                  opacity: 0,
-                  transition: { height: COLLAPSE, opacity: { duration: motionTokens.duration.exit, ease: standard } },
-                }
-          }
-          transition={
-            reduced
-              ? { duration: motionTokens.duration.fast }
-              : { height: COLLAPSE, opacity: { duration: motionTokens.duration.standard, ease: enter } }
-          }
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") setHovered(true);
-          }}
-          onPointerLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
-          }}
-        >
-          <div className={styles.bar} data-tone={tone} style={{ "--controls": controlCount } as CSSProperties}>
-            <div className={styles.side} aria-hidden="true" />
-            <m.div
-              className={styles.viewport}
-              style={{ height }}
-              id={`${uid}-slides`}
-              aria-live={running ? "off" : "polite"}
-              aria-atomic="false"
-            >
-              <AnimatePresence initial={false} custom={direction}>
-                <Face
-                  key={announcement.id}
-                  announcement={announcement}
-                  direction={direction}
-                  reduced={reduced}
-                  position={current + 1}
-                  total={total}
-                  onSize={onSize}
-                  onAction={onAction}
-                  onCountdownEnd={onCountdownEnd}
-                />
-              </AnimatePresence>
-            </m.div>
-            <div className={styles.controls}>
-              {navigable ? (
-                <>
-                  <button
-                    type="button"
-                    className={styles.icon}
-                    aria-label="Previous announcement"
-                    aria-controls={`${uid}-slides`}
-                    onClick={() => go(-1)}
-                  >
-                    <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                  {rotating ? (
-                    <button
-                      type="button"
-                      className={styles.ring}
-                      aria-label={userPaused ? "Resume announcements" : "Pause announcements"}
-                      aria-pressed={userPaused}
-                      onClick={() => setUserPaused((paused) => !paused)}
-                    >
-                      <svg viewBox="0 0 20 20" aria-hidden="true">
-                        <circle cx="10" cy="10" r="8" className={styles.ringTrack} />
-                        <m.circle
-                          cx="10"
-                          cy="10"
-                          r="8"
-                          className={styles.ringFill}
-                          strokeDasharray={RING}
-                          style={{ strokeDashoffset: dash }}
-                        />
-                      </svg>
-                      <span className={styles.ringIcon}>
-                        {userPaused ? (
-                          <Play size={9} strokeWidth={2.4} aria-hidden="true" />
-                        ) : (
-                          <Pause size={9} strokeWidth={2.4} aria-hidden="true" />
-                        )}
-                      </span>
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className={styles.icon}
-                    aria-label="Next announcement"
-                    aria-controls={`${uid}-slides`}
-                    onClick={() => go(1)}
-                  >
-                    <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                </>
-              ) : null}
-              {dismissible ? (
-                <button type="button" className={styles.icon} aria-label="Dismiss" onClick={dismiss}>
-                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </m.section>
-      ) : null}
-    </AnimatePresence>
-  );
+  if (!open) return null;
+  return <section ref={ref} className={[styles.collapse, wasClosed ? styles.enter : "", className].filter(Boolean).join(" ")} aria-label={label}
+    aria-roledescription={total > 1 ? "carousel" : undefined}
+    onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)}
+    onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
+    <div className={styles.bar} data-tone={tone} style={{ "--controls": controlCount } as CSSProperties}>
+      <div className={styles.side} aria-hidden="true" />
+      <div className={styles.viewport} id={`${uid}-slides`} aria-live={running ? "off" : "polite"} aria-atomic="false">
+        <Face key={announcement.id} announcement={announcement} position={current + 1} total={total} onAction={onAction} onCountdownEnd={onCountdownEnd} />
+      </div>
+      <div className={styles.controls}>
+        {navigable ? <>
+          <button type="button" className={styles.icon} aria-label="Previous announcement" aria-controls={`${uid}-slides`} onClick={() => go(-1)}><ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+          {rotating ? <button type="button" className={styles.ring} aria-label={userPaused ? "Resume announcements" : "Pause announcements"} aria-pressed={userPaused} onClick={() => setUserPaused(paused => !paused)}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" className={styles.ringTrack} />
+              <circle key={current} cx="10" cy="10" r="8" className={styles.ringFill} data-running={running || undefined} strokeDasharray={RING} style={{ "--ring": RING, "--interval": `${interval}ms` } as CSSProperties} />
+            </svg>
+            <span className={styles.ringIcon}>{userPaused ? <Play size={9} strokeWidth={2.4} aria-hidden="true" /> : <Pause size={9} strokeWidth={2.4} aria-hidden="true" />}</span>
+          </button> : null}
+          <button type="button" className={styles.icon} aria-label="Next announcement" aria-controls={`${uid}-slides`} onClick={() => go(1)}><ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+        </> : null}
+        {dismissible ? <button type="button" className={styles.icon} aria-label="Dismiss" onClick={dismiss}><X size={16} strokeWidth={1.75} aria-hidden="true" /></button> : null}
+      </div>
+    </div>
+  </section>;
 });
 
 export default AnnouncementBar;

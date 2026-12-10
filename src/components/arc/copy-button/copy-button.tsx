@@ -1,11 +1,6 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
-import { useState } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
 import { useCopyFeedback, type CopyFeedbackState } from "../lib/use-copy-feedback";
-
 import styles from "./copy-button.module.css";
 
 export interface CopyButtonProps {
@@ -18,179 +13,67 @@ export interface CopyButtonProps {
   onCopied?: () => void;
 }
 
-const ease = [...motionTokens.ease.standard] as [number, number, number, number];
-const instant = { duration: 0 } as const;
-/** Icons settle on a short critically damped spring; nothing overshoots. */
-const settle = { ...motionTokens.spring.snappy } as const;
-
-/*
- * Every transform here runs on an HTML span, never inside the SVG: Safari scales SVG groups around the wrong origin,
- * which made the old glyph collapse on iPhone. No blur either: Safari rasterizes filtered text and icons, so they look
- * soft mid-animation and snap sharp at the end. The SVGs only animate pathLength, which every engine draws the same.
- */
-const iconMotion = {
-  initial: { opacity: 0, scale: 0.7 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.7, transition: { duration: motionTokens.duration.instant, ease } },
-  transition: { ...settle, opacity: { duration: motionTokens.duration.instant, ease } },
-};
-const iconReduced = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0, transition: instant },
-  transition: instant,
-};
-
 function CopyIcon({ size }: { size: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="9" y="9" width="12" height="12" rx="2.5" />
-      <path d="M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2" />
-    </svg>
-  );
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="9" width="12" height="12" rx="2.5" />
+    <path d="M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2" />
+  </svg>;
+}
+
+function CheckIcon({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>;
+}
+
+function ErrorIcon({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5" /><path d="M12 16.2h.01" />
+  </svg>;
 }
 
 /**
- * The glyph a copy control shows: the copy icon at rest; on success it fades and a tick is drawn in its place, on
- * failure a short alert mark. `pulse` redraws the tick when the same value is copied twice. Shared with the site's copy controls.
+ * The glyph a copy control shows: the copy icon at rest, a tick on success, a short alert mark on failure. Shared with the
+ * site's copy controls.
+ *
+ * Fork (MOTION.md): the changed icon is the feedback, so the three glyphs stay mounted and CSS crossfades them (opacity and a
+ * small scale, 120ms); the tick is not drawn in. `pulse` (upstream: redraws the tick when the same value is copied twice) and
+ * `reduced` (CSS handles reduced motion) are accepted and do nothing.
  */
-export function CopyGlyph({
-  state,
-  pulse = 0,
-  size = 16,
-  reduced = false,
-}: {
-  state: CopyFeedbackState;
-  pulse?: number;
-  size?: number;
-  reduced?: boolean;
-}) {
-  const motionProps = reduced ? iconReduced : iconMotion;
-  const key = state === "copied" ? `copied-${pulse}` : state;
-  return (
-    <span className={styles.glyph} style={{ width: size, height: size }} data-state={state} aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <m.span key={key} className={styles.glyphLayer} {...motionProps}>
-          {state === "copied" ? (
-            <svg
-              width={size}
-              height={size}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <m.path
-                d="M5 12.5l4.5 4.5L19 7.5"
-                initial={reduced ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={reduced ? instant : { duration: motionTokens.duration.standard, ease, delay: 0.06 }}
-              />
-            </svg>
-          ) : state === "error" ? (
-            <svg
-              width={size}
-              height={size}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7.5v5" />
-              <path d="M12 16.2h.01" />
-            </svg>
-          ) : (
-            <CopyIcon size={size} />
-          )}
-        </m.span>
-      </AnimatePresence>
-    </span>
-  );
+// pulse and reduced stay in the type for upstream compatibility and are not read (see the doc above).
+export function CopyGlyph({ state, size = 16 }: { state: CopyFeedbackState; pulse?: number; size?: number; reduced?: boolean }) {
+  return <span className={styles.glyph} style={{ width: size, height: size }} data-state={state} aria-hidden="true">
+    <span className={styles.glyphLayer} data-state="idle" data-visible={state === "idle" || undefined}><CopyIcon size={size} /></span>
+    <span className={styles.glyphLayer} data-state="copied" data-visible={state === "copied" || undefined}><CheckIcon size={size} /></span>
+    <span className={styles.glyphLayer} data-state="error" data-visible={state === "error" || undefined}><ErrorIcon size={size} /></span>
+  </span>;
 }
 
-export function CopyButton({
-  value,
-  label = "Copy",
-  className,
-  iconOnly = false,
-  variant = "outline",
-  disabled,
-  onCopied,
-}: CopyButtonProps) {
+/**
+ * Fork (MOTION.md): the press is a CSS :active scale (upstream: a Motion `whileTap` spring). The label cell keeps the width
+ * of its longest word, so the button never resizes, and the word swaps at once instead of crossfading.
+ */
+export function CopyButton({ value, label = "Copy", className, iconOnly = false, variant = "outline", disabled, onCopied }: CopyButtonProps) {
   const { state, copy } = useCopyFeedback(1800);
-  const reduced = useReducedMotion() ?? false;
-  const [pulse, setPulse] = useState(0);
   const text = state === "copied" ? "Copied" : state === "error" ? "Failed" : label;
+
   async function handleCopy() {
-    if (await copy(value)) {
-      setPulse((count) => count + 1);
-      onCopied?.();
-    }
+    if (await copy(value)) onCopied?.();
   }
 
-  const words = reduced
-    ? {
-        initial: { opacity: 0 },
-        animate: { opacity: 1 },
-        exit: { opacity: 0, transition: instant },
-        transition: instant,
-      }
-    : {
-        initial: { opacity: 0, y: 3 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -3, transition: { duration: motionTokens.duration.instant, ease } },
-        transition: { duration: motionTokens.duration.standard, ease, delay: 0.04 },
-      };
-
-  return (
-    <>
-      <m.button
-        type="button"
-        className={[styles.button, iconOnly && styles.iconOnly, variant === "plain" && styles.plain, className]
-          .filter(Boolean)
-          .join(" ")}
-        onClick={() => void handleCopy()}
-        aria-label={label}
-        data-copy-state={state}
-        disabled={disabled}
-        whileTap={disabled || reduced ? undefined : { scale: 0.97 }}
-        transition={motionTokens.spring.snappy}
-      >
-        <CopyGlyph state={state} pulse={pulse} reduced={reduced} />
-        {/* The label keeps the width of its longest word, so the button never resizes and nothing around it moves. */}
-        {!iconOnly && (
-          <span className={styles.label} aria-hidden="true">
-            {[label, "Copied", "Failed"].map((word) => (
-              <span key={word} className={styles.sizer}>
-                {word}
-              </span>
-            ))}
-            <AnimatePresence initial={false}>
-              <m.span key={text} className={styles.word} {...words}>
-                {text}
-              </m.span>
-            </AnimatePresence>
-          </span>
-        )}
-      </m.button>
-      <span className={styles.srOnly} role="status" aria-live="polite">
-        {state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: Copied`}
-      </span>
-    </>
-  );
+  return <><button
+    type="button"
+    className={[styles.button, iconOnly && styles.iconOnly, variant === "plain" && styles.plain, className].filter(Boolean).join(" ")}
+    onClick={() => void handleCopy()}
+    aria-label={label}
+    data-copy-state={state}
+    disabled={disabled}
+  >
+    <CopyGlyph state={state} />
+    {/* The label keeps the width of its longest word, so the button never resizes and nothing around it moves. */}
+    {!iconOnly && <span className={styles.label} aria-hidden="true">
+      {[label, "Copied", "Failed"].map((word, index) => <span key={index} className={styles.sizer}>{word}</span>)}
+      <span className={styles.word}>{text}</span>
+    </span>}
+  </button><span className={styles.srOnly} role="status" aria-live="polite">{state === "idle" ? "" : state === "error" ? `${label}: Could not copy` : `${label}: Copied`}</span></>;
 }

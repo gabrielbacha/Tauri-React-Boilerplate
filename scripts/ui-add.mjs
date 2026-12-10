@@ -1,14 +1,14 @@
-// Copy free Arc UI items (https://uiarc.dev) into src/components/arc/.
+// Copy free Arc UI items from Gabriel's fork (@gbarc, https://github.com/gabrielbacha/uiarc) into src/components/arc/.
 // Usage: pnpm run ui:add <name>... [shadcn flags, such as --overwrite]
-// After each install it re-applies the template's edits to Arc files, listed in scripts/arc-patches.mjs.
+// Never edit the copied files: a reinstall replaces them. A fix for every app goes into the fork; a look for this app only
+// is a token in src/styles/arc-overrides.css (rules: the fork's skills/arc/SKILL.md, "Change and update").
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-import { applyPatches } from "./arc-patches.mjs";
 import { isMain } from "./project.mjs";
 
 const SHADCN = "shadcn@4.23.1";
-const REGISTRY = "https://uiarc.dev/r";
+const REGISTRY = "https://raw.githubusercontent.com/gabrielbacha/uiarc/main/public/r";
 const root = resolve(import.meta.dirname, "..");
 
 export async function freeItemError(name, fetchItem = fetch) {
@@ -31,7 +31,9 @@ async function main(argv) {
   const names = argv.filter((arg) => !arg.startsWith("-"));
   const flags = argv.filter((arg) => arg.startsWith("-"));
   if (names.length === 0) {
-    console.error("Usage: pnpm run ui:add <name>... (names from https://uiarc.dev/components)");
+    console.error(
+      "Usage: pnpm run ui:add <name>... (names from https://uiarc.dev/components, served by the gbarc fork)",
+    );
     process.exit(1);
   }
   const errors = (await Promise.all(names.map((name) => freeItemError(name)))).filter(Boolean);
@@ -39,13 +41,7 @@ async function main(argv) {
     for (const error of errors) console.error(error);
     process.exit(1);
   }
-  run("pnpm", ["dlx", SHADCN, "add", ...names.map((name) => `@uiarc/${name}`), "--yes", ...flags]);
-  run("pnpm", ["exec", "oxlint", "--fix", "src/components/arc"]);
-  run("pnpm", ["exec", "oxfmt", "src/components/arc"]);
-  const patchErrors = applyPatches(root);
-  run("pnpm", ["exec", "oxfmt", "src/components/arc"]);
-  for (const error of patchErrors) console.error(error);
-  if (patchErrors.length > 0) process.exit(1);
+  run("pnpm", ["dlx", SHADCN, "add", ...names.map((name) => `@gbarc/${name}`), "--yes", ...flags]);
 }
 
 if (isMain(import.meta.url)) await main(process.argv.slice(2));

@@ -1,9 +1,8 @@
 "use client";
 
-import { useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useSyncExternalStore } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, Ref } from "react";
-
+import { useReducedMotion } from "motion/react";
 import styles from "./wave-text.module.css";
 
 export type WaveTextVariant = "wave" | "bounce" | "scatter";
@@ -17,6 +16,11 @@ export interface WaveTextHandle {
  * Text whose letters ride a travelling wave. Hovering sends a ripple out from the letter under the pointer and a sweep can
  * run when the text scrolls into view. Every letter is its own little spring, so motion overlaps and follows through
  * instead of playing back a keyframe. Screen readers get the plain text once; the animated letters are hidden from them.
+ *
+ * Fork (MOTION.md): an effects component (section 6). The letters move by transform only, and the frame loop runs only
+ * while a ripple is settling: after a hover, after play(), or once for the sweep when the text first comes into view. An
+ * IntersectionObserver drops a running ripple (letters land at rest) as soon as the text leaves the screen, and play()
+ * does nothing while it is off screen. Under reduced motion nothing moves. Letters get `will-change` only while they move.
  */
 export interface WaveTextProps {
   text: string;
@@ -37,37 +41,17 @@ export interface WaveTextProps {
   style?: CSSProperties;
 }
 
-interface Body {
-  y: number;
-  vy: number;
-  x: number;
-  vx: number;
-  r: number;
-  vr: number;
-  s: number;
-  vs: number;
-  active: boolean;
-}
-interface Kick {
-  at: number;
-  i: number;
-  strength: number;
-  dir: number;
-}
+interface Body { y: number; vy: number; x: number; vx: number; r: number; vr: number; s: number; vs: number; active: boolean }
+interface Kick { at: number; i: number; strength: number; dir: number }
 
 const subscribe = () => () => {};
 function useReducedFlag() {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   return !!useReducedMotion() && hydrated;
 }
 
 function graphemes(text: string) {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl)
-    return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (part) => part.segment);
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), part => part.segment);
   return Array.from(text);
 }
 
@@ -77,41 +61,23 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-export function WaveText({
-  text,
-  as: Tag = "span",
-  variant = "wave",
-  trigger = "both",
-  amplitude = 0.4,
-  stagger = 0.032,
-  color,
-  ref,
-  className,
-  style,
-}: WaveTextProps) {
+export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "both", amplitude = .4, stagger = .032, color, ref, className, style }: WaveTextProps) {
   const reduced = useReducedFlag();
   const rootRef = useRef<HTMLElement>(null);
   const letters = useRef<(HTMLSpanElement | null)[]>([]);
   const bodies = useRef<Body[]>([]);
   const queue = useRef<Kick[]>([]);
-  const frame = useRef({ raf: 0, last: 0, hovered: -1, kicks: 0 });
+  const frame = useRef({ raf: 0, last: 0, hovered: -1, kicks: 0, onScreen: true });
   const loopRef = useRef<FrameRequestCallback>(() => {});
   const config = useRef({ variant, amplitude, stagger, reduced });
-  useEffect(() => {
-    config.current = { variant, amplitude, stagger, reduced };
-  }, [variant, amplitude, stagger, reduced]);
+  useEffect(() => { config.current = { variant, amplitude, stagger, reduced }; }, [variant, amplitude, stagger, reduced]);
 
   // Words stay together so wrapping happens between words, never inside one.
   const words = useMemo(() => {
     let index = 0;
-    return text
-      .split(/(\s+)/)
-      .filter(Boolean)
-      .map((part) =>
-        /^\s+$/.test(part)
-          ? { space: true as const, text: part }
-          : { space: false as const, chars: graphemes(part).map((char) => ({ char, index: index++ })) },
-      );
+    return text.split(/(\s+)/).filter(Boolean).map(part => /^\s+$/.test(part)
+      ? { space: true as const, text: part }
+      : { space: false as const, chars: graphemes(part).map(char => ({ char, index: index++ })) });
   }, [text]);
   const count = words.reduce((sum, word) => sum + (word.space ? 0 : word.chars.length), 0);
 
@@ -119,29 +85,28 @@ export function WaveText({
     const el = letters.current[i];
     if (!el) return;
     const { variant: v, amplitude: a } = config.current;
-    let sx = 1,
-      sy = 1;
+    let sx = 1, sy = 1;
     if (v === "bounce") {
       // Stretch while flying, squash on landing.
-      const stretch = Math.min(0.18, Math.abs(b.vy) * 0.012);
-      sx = 1 + b.s * 0.55 - stretch * 0.5;
+      const stretch = Math.min(.18, Math.abs(b.vy) * .012);
+      sx = 1 + b.s * .55 - stretch * .5;
       sy = 1 - b.s + stretch;
     }
     el.style.transform = `translate3d(${b.x.toFixed(4)}em, ${b.y.toFixed(4)}em, 0) rotate(${b.r.toFixed(2)}deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     // The farther a letter travels from home, the more of the lift color it takes.
-    const lift = Math.min(1, Math.hypot(b.x, b.y) / Math.max(0.05, a * 0.7));
-    el.style.setProperty("--wave-lift", lift < 0.01 ? "0" : lift.toFixed(3));
+    const lift = Math.min(1, Math.hypot(b.x, b.y) / Math.max(.05, a * .7));
+    el.style.setProperty("--wave-lift", lift < .01 ? "0" : lift.toFixed(3));
   };
 
   const tick = useCallback((now: number) => {
     const f = frame.current;
-    const dt = Math.min(0.032, (now - (f.last || now)) / 1000) || 1 / 60;
+    const dt = Math.min(.032, (now - (f.last || now)) / 1000) || 1 / 60;
     f.last = now;
     const { variant: v, amplitude: a } = config.current;
 
     // Deliver kicks that are due.
-    const due = queue.current.filter((kick) => kick.at <= now);
-    if (due.length) queue.current = queue.current.filter((kick) => kick.at > now);
+    const due = queue.current.filter(kick => kick.at <= now);
+    if (due.length) queue.current = queue.current.filter(kick => kick.at > now);
     for (const kick of due) {
       const b = bodies.current[kick.i];
       if (!b) continue;
@@ -152,22 +117,18 @@ export function WaveText({
         b.vy = Math.min(b.vy, -a * 19 * k);
         b.vr = Math.abs(b.vr) > Math.abs(kick.dir * 90 * k) ? b.vr : kick.dir * 90 * k;
       } else if (v === "bounce") {
-        if (b.y > -0.04 && b.vy > -1) {
-          b.vy = -Math.sqrt(2 * 70 * a * 1.5) * Math.max(0.45, k);
-          b.vs -= 4 * k;
-        }
+        if (b.y > -.04 && b.vy > -1) { b.vy = -Math.sqrt(2 * 70 * a * 1.5) * Math.max(.45, k); b.vs -= 4 * k; }
       } else {
-        const angle = (hash(kick.i + (f.kicks++ % 7) * 13) - 0.5) * Math.PI * 0.9 - Math.PI / 2;
+        const angle = (hash(kick.i + (f.kicks++ % 7) * 13) - .5) * Math.PI * .9 - Math.PI / 2;
         const force = a * 15 * k;
         b.vx = Math.cos(angle) * force;
         b.vy = Math.min(b.vy, Math.sin(angle) * force);
-        b.vr = (hash(kick.i * 3.1 + f.kicks) - 0.5) * 520 * k;
+        b.vr = (hash(kick.i * 3.1 + f.kicks) - .5) * 520 * k;
       }
     }
 
     let busy = queue.current.length > 0;
-    const steps = 3,
-      h = dt / steps;
+    const steps = 3, h = dt / steps;
     bodies.current.forEach((b, i) => {
       if (!b.active) return;
       for (let n = 0; n < steps; n++) {
@@ -177,101 +138,81 @@ export function WaveText({
           if (b.y > 0) {
             const impact = b.vy;
             b.y = 0;
-            b.vy = impact > 1.4 ? -impact * 0.34 : 0;
-            b.vs += impact * 0.55;
+            b.vy = impact > 1.4 ? -impact * .34 : 0;
+            b.vs += impact * .55;
           }
           b.vs += (-640 * b.s - 20 * b.vs) * h;
           b.s += b.vs * h;
-          b.x = 0;
-          b.r = 0;
+          b.x = 0; b.r = 0;
         } else {
-          const k = v === "wave" ? 230 : 150,
-            c = v === "wave" ? 13 : 10.5;
-          b.vy += (-k * b.y - c * b.vy) * h;
-          b.y += b.vy * h;
-          b.vx += (-k * b.x - c * b.vx) * h;
-          b.x += b.vx * h;
-          b.vr += (-k * b.r - c * b.vr) * h;
-          b.r += b.vr * h;
-          b.s = 0;
-          b.vs = 0;
+          const k = v === "wave" ? 230 : 150, c = v === "wave" ? 13 : 10.5;
+          b.vy += (-k * b.y - c * b.vy) * h; b.y += b.vy * h;
+          b.vx += (-k * b.x - c * b.vx) * h; b.x += b.vx * h;
+          b.vr += (-k * b.r - c * b.vr) * h; b.r += b.vr * h;
+          b.s = 0; b.vs = 0;
         }
       }
-      const still =
-        Math.abs(b.y) < 0.0008 &&
-        Math.abs(b.vy) < 0.01 &&
-        Math.abs(b.x) < 0.0008 &&
-        Math.abs(b.vx) < 0.01 &&
-        Math.abs(b.r) < 0.02 &&
-        Math.abs(b.vr) < 0.5 &&
-        Math.abs(b.s) < 0.0008 &&
-        Math.abs(b.vs) < 0.01;
+      const still = Math.abs(b.y) < .0008 && Math.abs(b.vy) < .01 && Math.abs(b.x) < .0008 && Math.abs(b.vx) < .01 && Math.abs(b.r) < .02 && Math.abs(b.vr) < .5 && Math.abs(b.s) < .0008 && Math.abs(b.vs) < .01;
       if (still) Object.assign(b, { y: 0, vy: 0, x: 0, vx: 0, r: 0, vr: 0, s: 0, vs: 0, active: false });
       else busy = true;
       paint(i, b);
     });
 
     if (busy) f.raf = requestAnimationFrame(loopRef.current);
-    else {
-      f.raf = 0;
-      f.last = 0;
-    }
+    else { f.raf = 0; f.last = 0; rootRef.current?.removeAttribute("data-moving"); }
   }, []);
-  useEffect(() => {
-    loopRef.current = tick;
-  }, [tick]);
+  useEffect(() => { loopRef.current = tick; }, [tick]);
 
   const wake = useCallback(() => {
     const f = frame.current;
-    if (!f.raf) {
-      f.last = 0;
-      f.raf = requestAnimationFrame(tick);
-    }
+    if (!f.raf) { f.last = 0; f.raf = requestAnimationFrame(tick); rootRef.current?.setAttribute("data-moving", ""); }
   }, [tick]);
+
+  // Fork (MOTION.md): drops a running ripple at once; every letter lands at rest and the frame loop stops.
+  const stop = useCallback(() => {
+    const f = frame.current;
+    cancelAnimationFrame(f.raf);
+    f.raf = 0; f.last = 0;
+    queue.current = [];
+    bodies.current.forEach(b => Object.assign(b, { y: 0, vy: 0, x: 0, vx: 0, r: 0, vr: 0, s: 0, vs: 0, active: false }));
+    letters.current.forEach(el => { if (el) { el.style.transform = ""; el.style.removeProperty("--wave-lift"); } });
+    rootRef.current?.removeAttribute("data-moving");
+  }, []);
 
   // Keep one body per letter, and reset transforms when the text or variant changes.
   useEffect(() => {
-    bodies.current = Array.from({ length: count }, () => ({
-      y: 0,
-      vy: 0,
-      x: 0,
-      vx: 0,
-      r: 0,
-      vr: 0,
-      s: 0,
-      vs: 0,
-      active: false,
-    }));
+    bodies.current = Array.from({ length: count }, () => ({ y: 0, vy: 0, x: 0, vx: 0, r: 0, vr: 0, s: 0, vs: 0, active: false }));
     queue.current = [];
-    letters.current.slice(0, count).forEach((el) => {
-      if (el) {
-        el.style.transform = "";
-        el.style.removeProperty("--wave-lift");
-      }
-    });
+    letters.current.slice(0, count).forEach(el => { if (el) { el.style.transform = ""; el.style.removeProperty("--wave-lift"); } });
   }, [count, text, variant]);
 
   useEffect(() => () => cancelAnimationFrame(frame.current.raf), []);
+  useEffect(() => { if (reduced) stop(); }, [reduced, stop]);
 
-  const ripple = useCallback(
-    (from: number, reach: number, falloff: number) => {
-      if (config.current.reduced || !bodies.current.length) return;
-      const now = performance.now();
-      const gap = config.current.stagger * 1000;
-      for (let i = 0; i < bodies.current.length; i++) {
-        const distance = Math.abs(i - from);
-        if (distance > reach) continue;
-        queue.current.push({
-          at: now + distance * gap,
-          i,
-          strength: Math.max(0.25, 1 - distance * falloff),
-          dir: i === from ? 0 : Math.sign(i - from),
-        });
-      }
-      wake();
-    },
-    [wake],
-  );
+  // Fork (MOTION.md): no frame work off screen. Leaving the viewport stops a running ripple.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      const onScreen = !!entry?.isIntersecting;
+      frame.current.onScreen = onScreen;
+      if (!onScreen) stop();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [stop]);
+
+  const ripple = useCallback((from: number, reach: number, falloff: number) => {
+    if (config.current.reduced || !frame.current.onScreen || !bodies.current.length) return;
+    const now = performance.now();
+    const gap = config.current.stagger * 1000;
+    for (let i = 0; i < bodies.current.length; i++) {
+      const distance = Math.abs(i - from);
+      if (distance > reach) continue;
+      queue.current.push({ at: now + distance * gap, i, strength: Math.max(.25, 1 - distance * falloff), dir: i === from ? 0 : Math.sign(i - from) });
+    }
+    wake();
+  }, [wake]);
 
   const play = useCallback((from = 0) => ripple(Math.max(0, Math.min(count - 1, from)), Infinity, 0), [ripple, count]);
   useImperativeHandle(ref, () => ({ play }), [play]);
@@ -281,14 +222,11 @@ export function WaveText({
     if (reduced || (trigger !== "in-view" && trigger !== "both")) return;
     const el = rootRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        play(0);
-      },
-      { threshold: 0.6 },
-    );
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      play(0);
+    }, { threshold: .6 });
     observer.observe(el);
     return () => observer.disconnect();
   }, [trigger, reduced, play]);
@@ -303,45 +241,26 @@ export function WaveText({
     const entering = f.hovered === -1;
     f.hovered = index;
     // Entering sends a ripple through the whole line; moving along it pushes a short swell that follows the pointer.
-    if (entering) ripple(index, Infinity, 0.06);
-    else ripple(index, 2, 0.38);
+    if (entering) ripple(index, Infinity, .06);
+    else ripple(index, 2, .38);
   };
-  const onPointerLeave = () => {
-    frame.current.hovered = -1;
-  };
+  const onPointerLeave = () => { frame.current.hovered = -1; };
 
-  return (
-    <Tag
-      ref={rootRef as never}
-      className={[styles.root, className].filter(Boolean).join(" ")}
-      style={color ? ({ ...style, "--wave-text-color": color } as CSSProperties) : style}
-      onPointerMove={hover ? onPointerMove : undefined}
-      onPointerLeave={hover ? onPointerLeave : undefined}
-      data-variant={variant}
-    >
-      <span className={styles.srOnly}>{text}</span>
-      <span className={styles.letters} aria-hidden="true">
-        {words.map((word, w) =>
-          word.space ? (
-            <span key={w}>{word.text}</span>
-          ) : (
-            <span key={w} className={styles.word}>
-              {word.chars.map(({ char, index }) => (
-                <span
-                  key={index}
-                  ref={(el) => {
-                    letters.current[index] = el;
-                  }}
-                  className={styles.letter}
-                  data-wave-index={index}
-                >
-                  {char}
-                </span>
-              ))}
-            </span>
-          ),
-        )}
-      </span>
-    </Tag>
-  );
+  return <Tag
+    ref={rootRef as never}
+    className={[styles.root, className].filter(Boolean).join(" ")}
+    style={color ? { ...style, "--wave-text-color": color } as CSSProperties : style}
+    onPointerMove={hover ? onPointerMove : undefined}
+    onPointerLeave={hover ? onPointerLeave : undefined}
+    data-variant={variant}
+  >
+    <span className={styles.srOnly}>{text}</span>
+    <span className={styles.letters} aria-hidden="true">
+      {words.map((word, w) => word.space
+        ? <span key={w}>{word.text}</span>
+        : <span key={w} className={styles.word}>
+          {word.chars.map(({ char, index }) => <span key={index} ref={el => { letters.current[index] = el; }} className={styles.letter} data-wave-index={index}>{char}</span>)}
+        </span>)}
+    </span>
+  </Tag>;
 }

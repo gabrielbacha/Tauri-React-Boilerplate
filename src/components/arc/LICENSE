@@ -1,5 +1,5 @@
-The files in this folder are free components from Arc UI (https://uiarc.dev), copied through its
-@uiarc registry, and changed only by the patches in scripts/arc-patches.mjs. They are published under the MIT License:
+The files in this folder are free components from Arc UI (https://uiarc.dev), copied unchanged through the
+@gbarc registry of Gabriel's fork (https://github.com/gabrielbacha/uiarc). They are published under the MIT License:
 
 MIT License
 

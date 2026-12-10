@@ -1,11 +1,7 @@
 "use client";
 
-import { LayoutGroup, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
 import styles from "./toggle-group.module.css";
 
 export type ToggleGroupSize = "sm" | "md";
@@ -52,36 +48,35 @@ interface GroupContext {
   tabStop: string | null;
   setFocused: (value: string) => void;
   disabled: boolean;
-  reduced: boolean;
 }
 
 const Context = createContext<GroupContext | null>(null);
 
-const items = (root: HTMLElement | null) =>
-  Array.from(root?.querySelectorAll<HTMLButtonElement>("[data-toggle-item]:not(:disabled)") ?? []);
+const items = (root: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLButtonElement>("[data-toggle-item]:not(:disabled)") ?? []);
 
 /**
- * A row of toggle buttons. In single mode one pressed fill glides from option to option; in multiple mode each fill fades in
+ * A row of toggle buttons. In single mode one pressed fill moves from option to option; in multiple mode each fill fades in
  * on its own and neighbours that are both on join into one shape. Arrow keys move focus, Space and Enter toggle.
+ * Fork (MOTION.md): the single fill is one element moved by CSS variables measured from the pressed item (160ms translate and
+ * width), like tabs; no shared layout animation.
  */
 export function ToggleGroup(props: ToggleGroupProps) {
   const { children, label, size = "md", disabled = false, className } = props;
   const type = props.type ?? "single";
   const id = useId();
-  const reduced = useReducedMotion() ?? false;
   const root = useRef<HTMLDivElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
 
   const [inner, setInner] = useState<readonly string[]>(() => {
     if (props.type === "multiple") return props.defaultValue ?? [];
     return props.defaultValue ? [props.defaultValue] : [];
   });
   const controlled = props.value !== undefined;
-  const pressed: readonly string[] =
-    props.type === "multiple" ? (props.value ?? inner) : controlled ? (props.value ? [props.value] : []) : inner;
+  const pressed: readonly string[] = props.type === "multiple" ? (props.value ?? inner) : controlled ? (props.value ? [props.value] : []) : inner;
 
   const toggle = (value: string) => {
     if (props.type === "multiple") {
-      const next = pressed.includes(value) ? pressed.filter((entry) => entry !== value) : [...pressed, value];
+      const next = pressed.includes(value) ? pressed.filter(entry => entry !== value) : [...pressed, value];
       if (!controlled) setInner(next);
       props.onValueChange?.(next);
       return;
@@ -96,112 +91,80 @@ export function ToggleGroup(props: ToggleGroupProps) {
   const [focused, setFocused] = useState<string | null>(null);
   const [order, setOrder] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
-    const next = items(root.current).map((item) => item.dataset.value ?? "");
-    setOrder((current) => (current.join("\u0000") === next.join("\u0000") ? current : next));
+    const next = items(root.current).map(item => item.dataset.value ?? "");
+    setOrder(current => current.join("\u0000") === next.join("\u0000") ? current : next);
   }, [children]);
-  const tabStop =
-    (focused && order.includes(focused) ? focused : pressed.find((value) => order.includes(value))) ?? order[0] ?? null;
+  const tabStop = (focused && order.includes(focused) ? focused : pressed.find(value => order.includes(value))) ?? order[0] ?? null;
+
+  // Single mode: place the one fill under the pressed item; only moves after the first placement animate.
+  const pressedKey = pressed.join("\u0000");
+  useLayoutEffect(() => {
+    const group = root.current;
+    const mark = indicator.current;
+    if (type !== "single" || !group || !mark) return;
+    const place = () => {
+      const item = group.querySelector<HTMLElement>('[data-toggle-item][data-state="on"]');
+      if (!item) { mark.style.opacity = "0"; return; }
+      mark.style.opacity = "";
+      mark.style.setProperty("--tg-x", `${item.offsetLeft}px`);
+      mark.style.setProperty("--tg-w", `${item.offsetWidth}px`);
+    };
+    place();
+    const ready = requestAnimationFrame(() => { mark.dataset.ready = ""; });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    observer?.observe(group);
+    return () => { cancelAnimationFrame(ready); observer?.disconnect(); };
+  }, [type, pressedKey, order]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const list = items(root.current);
-    const index = list.findIndex((item) => item === document.activeElement);
+    const index = list.findIndex(item => item === document.activeElement);
     if (index < 0) return;
     const last = list.length - 1;
-    const target =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? index === last
-          ? 0
-          : index + 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? index === 0
-            ? last
-            : index - 1
-          : event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? last
-              : -1;
+    const target = event.key === "ArrowRight" || event.key === "ArrowDown" ? (index === last ? 0 : index + 1)
+      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (index === 0 ? last : index - 1)
+        : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
     if (target < 0) return;
     event.preventDefault();
     list[target]!.focus();
   };
 
   const classes = [styles.group, styles[size], className].filter(Boolean).join(" ");
-  return (
-    <Context.Provider value={{ type, id, pressed, toggle, tabStop, setFocused, disabled, reduced }}>
-      <div
-        ref={root}
-        className={classes}
-        role={type === "single" ? "radiogroup" : "group"}
-        aria-label={label}
-        aria-disabled={disabled || undefined}
-        data-type={type}
-        onKeyDown={onKeyDown}
-      >
-        <LayoutGroup id={id}>{children}</LayoutGroup>
-      </div>
-    </Context.Provider>
-  );
+  return <Context.Provider value={{ type, id, pressed, toggle, tabStop, setFocused, disabled }}>
+    <div ref={root} className={classes} role={type === "single" ? "radiogroup" : "group"} aria-label={label} aria-disabled={disabled || undefined} data-type={type} onKeyDown={onKeyDown}>
+      {type === "single" && <span ref={indicator} className={styles.indicator} aria-hidden="true" />}
+      {children}
+    </div>
+  </Context.Provider>;
 }
 
-export function ToggleGroupItem({
-  value,
-  label,
-  children,
-  disabled: itemDisabled,
-  className,
-  title,
-  onClick,
-  onFocus,
-  ...rest
-}: ToggleGroupItemProps) {
+export function ToggleGroupItem({ value, label, children, disabled: itemDisabled, className, title, onClick, onFocus, ...rest }: ToggleGroupItemProps) {
   const group = useContext(Context);
   if (!group) throw new Error("ToggleGroupItem must be used inside a ToggleGroup.");
-  const { type, pressed, toggle, tabStop, setFocused, disabled: groupDisabled, reduced } = group;
+  const { type, pressed, toggle, tabStop, setFocused, disabled: groupDisabled } = group;
   const on = pressed.includes(value);
   const disabled = groupDisabled || itemDisabled;
   const single = type === "single";
-  return (
-    <button
-      {...rest}
-      type="button"
-      className={[styles.item, className].filter(Boolean).join(" ")}
-      data-toggle-item=""
-      data-value={value}
-      data-state={on ? "on" : "off"}
-      role={single ? "radio" : undefined}
-      aria-checked={single ? on : undefined}
-      aria-pressed={single ? undefined : on}
-      aria-label={label}
-      title={title ?? label}
-      disabled={disabled}
-      tabIndex={tabStop === value ? 0 : -1}
-      onFocus={(event) => {
-        setFocused(value);
-        onFocus?.(event);
-      }}
-      onClick={(event) => {
-        onClick?.(event);
-        if (!event.defaultPrevented) toggle(value);
-      }}
-    >
-      {single ? (
-        on && (
-          <m.span
-            className={styles.fill}
-            layoutId="fill"
-            initial={false}
-            style={{ borderRadius: 15 }}
-            transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
-            aria-hidden="true"
-          />
-        )
-      ) : (
-        <span className={styles.fill} aria-hidden="true" />
-      )}
-      <span className={styles.content}>{children}</span>
-    </button>
-  );
+  return <button
+    {...rest}
+    type="button"
+    className={[styles.item, className].filter(Boolean).join(" ")}
+    data-toggle-item=""
+    data-value={value}
+    data-state={on ? "on" : "off"}
+    role={single ? "radio" : undefined}
+    aria-checked={single ? on : undefined}
+    aria-pressed={single ? undefined : on}
+    aria-label={label}
+    title={title ?? label}
+    disabled={disabled}
+    tabIndex={tabStop === value ? 0 : -1}
+    onFocus={event => { setFocused(value); onFocus?.(event); }}
+    onClick={event => { onClick?.(event); if (!event.defaultPrevented) toggle(value); }}
+  >
+    {!single && <span className={styles.fill} aria-hidden="true" />}
+    <span className={styles.content}>{children}</span>
+  </button>;
 }
 
 ToggleGroup.Item = ToggleGroupItem;

@@ -19,6 +19,7 @@
     "/src/shared/bindings.ts",
     "pnpm-lock.yaml",
     "Cargo.lock",
-    "/.agents"
+    "/.agents",
+    "/src/components/arc"
   ]
 }

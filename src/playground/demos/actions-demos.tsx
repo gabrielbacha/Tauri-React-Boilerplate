@@ -852,9 +852,9 @@ export function ActionsDemos() {
                 "flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs text-foreground",
               )}
             >
-              <span>pnpm dlx shadcn@latest add @uiarc/button</span>
+              <span>pnpm dlx shadcn@latest add @gbarc/button</span>
               <CopyButton
-                value="pnpm dlx shadcn@latest add @uiarc/button"
+                value="pnpm dlx shadcn@latest add @gbarc/button"
                 variant="plain"
                 iconOnly
                 onCopied={() => setCopyCount((c) => c + 1)}

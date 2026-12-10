@@ -1,26 +1,8 @@
-.root {
-  --wave-text-color: var(--accent);
-  display: inline-block;
-}
-.letters {
-  display: inline;
-}
-.word {
-  display: inline-block;
-  white-space: nowrap;
-}
+.root { --wave-text-color: var(--accent); display: inline-block; }
+.letters { display: inline; }
+.word { display: inline-block; white-space: nowrap; }
 /* A letter in flight tints toward the lift color; at rest it is plain text. */
-.letter {
-  display: inline-block;
-  color: color-mix(in oklab, var(--wave-text-color) calc(var(--wave-lift, 0) * 100%), currentColor);
-  transform-origin: 50% 88%;
-  will-change: transform;
-}
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+.letter { display: inline-block; color: color-mix(in oklab, var(--wave-text-color) calc(var(--wave-lift, 0) * 100%), currentColor); transform-origin: 50% 88%; }
+/* Fork (MOTION.md): a compositor layer per letter only while a ripple runs, not while the text sits still. */
+.root[data-moving] .letter { will-change: transform; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

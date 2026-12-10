@@ -1,13 +1,8 @@
 "use client";
 
-import { RotateCcw, Search, X } from "lucide-react";
-import { AnimatePresence, m, useReducedMotionConfig as useReducedMotion } from "motion/react";
-import type { Variants } from "motion/react";
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
+import { RotateCcw, Search, X } from "lucide-react";
 import styles from "./shortcut-recorder.module.css";
 
 /* ================================================================================================
@@ -17,52 +12,18 @@ import styles from "./shortcut-recorder.module.css";
  * ============================================================================================== */
 
 export type Platform = "mac" | "other";
-export interface ShortcutToken {
-  /** What the key cap shows. */ label: string;
-  /** Physical key id, matched against held keys. */ id: string;
-  spoken: string;
-}
+export interface ShortcutToken { /** What the key cap shows. */ label: string; /** Physical key id, matched against held keys. */ id: string; spoken: string }
 
 const MODIFIER_ORDER = ["mod", "ctrl", "alt", "shift", "meta"] as const;
 type Modifier = (typeof MODIFIER_ORDER)[number];
 const isModifier = (part: string): part is Modifier => (MODIFIER_ORDER as readonly string[]).includes(part);
 
 const CODE_KEYS: Record<string, string> = {
-  Comma: ",",
-  Period: ".",
-  Slash: "/",
-  Semicolon: ";",
-  Quote: "'",
-  BracketLeft: "[",
-  BracketRight: "]",
-  Backslash: "\\",
-  Minus: "-",
-  Equal: "=",
-  Backquote: "`",
-  Space: "space",
-  Enter: "enter",
-  NumpadEnter: "enter",
-  Escape: "escape",
-  Backspace: "backspace",
-  Delete: "delete",
-  Tab: "tab",
-  ArrowUp: "up",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  Home: "home",
-  End: "end",
-  PageUp: "pageup",
-  PageDown: "pagedown",
+  Comma: ",", Period: ".", Slash: "/", Semicolon: ";", Quote: "'", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Minus: "-", Equal: "=", Backquote: "`",
+  Space: "space", Enter: "enter", NumpadEnter: "enter", Escape: "escape", Backspace: "backspace", Delete: "delete", Tab: "tab",
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown",
 };
-const MODIFIER_KEYS: Record<string, string> = {
-  Meta: "meta",
-  OS: "meta",
-  Control: "ctrl",
-  Alt: "alt",
-  AltGraph: "alt",
-  Shift: "shift",
-};
+const MODIFIER_KEYS: Record<string, string> = { Meta: "meta", OS: "meta", Control: "ctrl", Alt: "alt", AltGraph: "alt", Shift: "shift" };
 
 /** The physical key id for an event: "k", "1", "enter", "meta", "shift"… `null` for keys that never make a shortcut, such as Caps Lock. */
 export function keyId(event: Pick<KeyboardEvent, "key" | "code">): string | null {
@@ -78,12 +39,8 @@ export function keyId(event: Pick<KeyboardEvent, "key" | "code">): string | null
 }
 
 function splitShortcut(shortcut: string) {
-  const parts = shortcut
-    .toLowerCase()
-    .split("+")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const key = parts.filter((part) => !isModifier(part)).pop() ?? "";
+  const parts = shortcut.toLowerCase().split("+").map(part => part.trim()).filter(Boolean);
+  const key = parts.filter(part => !isModifier(part)).pop() ?? "";
   return { mods: new Set(parts.filter(isModifier)), key };
 }
 
@@ -92,14 +49,11 @@ export function normalizeShortcut(shortcut: string, platform: Platform) {
   const { mods, key } = splitShortcut(shortcut);
   if (platform === "mac" && mods.delete("meta")) mods.add("mod");
   if (platform === "other" && mods.delete("ctrl")) mods.add("mod");
-  return [...MODIFIER_ORDER.filter((mod) => mods.has(mod)), key].filter(Boolean).join("+");
+  return [...MODIFIER_ORDER.filter(mod => mods.has(mod)), key].filter(Boolean).join("+");
 }
 
 /** Reads a keydown into a shortcut string, or `null` while only modifiers are down. */
-export function shortcutFromEvent(
-  event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
-  platform: Platform,
-) {
+export function shortcutFromEvent(event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">, platform: Platform) {
   const key = keyId(event);
   if (!key || ["meta", "ctrl", "alt", "shift"].includes(key)) return null;
   const mods: string[] = [];
@@ -112,48 +66,16 @@ export function shortcutFromEvent(
 }
 
 /** True when a keydown is this shortcut. Use it to run the action a recorded shortcut is bound to. */
-export function matchesShortcut(
-  event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
-  shortcut: string,
-  platform: Platform,
-) {
+export function matchesShortcut(event: Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">, shortcut: string, platform: Platform) {
   const pressed = shortcutFromEvent(event, platform);
   return !!pressed && pressed === normalizeShortcut(shortcut, platform);
 }
 
-const MAC_KEYS: Record<string, [string, string]> = {
-  enter: ["↩", "Return"],
-  backspace: ["⌫", "Delete"],
-  delete: ["⌦", "Forward delete"],
-  tab: ["⇥", "Tab"],
-  escape: ["esc", "Escape"],
-};
+const MAC_KEYS: Record<string, [string, string]> = { enter: ["↩", "Return"], backspace: ["⌫", "Delete"], delete: ["⌦", "Forward delete"], tab: ["⇥", "Tab"], escape: ["esc", "Escape"] };
 const SHARED_KEYS: Record<string, [string, string]> = {
-  space: ["Space", "Space"],
-  enter: ["Enter", "Enter"],
-  escape: ["Esc", "Escape"],
-  backspace: ["Backspace", "Backspace"],
-  delete: ["Del", "Delete"],
-  tab: ["Tab", "Tab"],
-  up: ["↑", "Up arrow"],
-  down: ["↓", "Down arrow"],
-  left: ["←", "Left arrow"],
-  right: ["→", "Right arrow"],
-  home: ["Home", "Home"],
-  end: ["End", "End"],
-  pageup: ["PgUp", "Page up"],
-  pagedown: ["PgDn", "Page down"],
-  ",": [",", "Comma"],
-  ".": [".", "Period"],
-  "/": ["/", "Slash"],
-  ";": [";", "Semicolon"],
-  "'": ["'", "Quote"],
-  "[": ["[", "Left bracket"],
-  "]": ["]", "Right bracket"],
-  "\\": ["\\", "Backslash"],
-  "-": ["-", "Minus"],
-  "=": ["=", "Equals"],
-  "`": ["`", "Backtick"],
+  space: ["Space", "Space"], enter: ["Enter", "Enter"], escape: ["Esc", "Escape"], backspace: ["Backspace", "Backspace"], delete: ["Del", "Delete"], tab: ["Tab", "Tab"],
+  up: ["↑", "Up arrow"], down: ["↓", "Down arrow"], left: ["←", "Left arrow"], right: ["→", "Right arrow"], home: ["Home", "Home"], end: ["End", "End"], pageup: ["PgUp", "Page up"], pagedown: ["PgDn", "Page down"],
+  ",": [",", "Comma"], ".": [".", "Period"], "/": ["/", "Slash"], ";": [";", "Semicolon"], "'": ["'", "Quote"], "[": ["[", "Left bracket"], "]": ["]", "Right bracket"], "\\": ["\\", "Backslash"], "-": ["-", "Minus"], "=": ["=", "Equals"], "`": ["`", "Backtick"],
 };
 
 /** Key caps for a shortcut in platform order: ⌃ ⌥ ⇧ ⌘ on a Mac, Ctrl Alt Shift Win elsewhere. */
@@ -173,11 +95,7 @@ export function shortcutTokens(shortcut: string, platform: Platform): ShortcutTo
   }
   if (key) {
     const named = (platform === "mac" ? MAC_KEYS[key] : undefined) ?? SHARED_KEYS[key];
-    tokens.push(
-      named
-        ? { label: named[0], id: key, spoken: named[1] }
-        : { label: key.toUpperCase(), id: key, spoken: key.toUpperCase() },
-    );
+    tokens.push(named ? { label: named[0], id: key, spoken: named[1] } : { label: key.toUpperCase(), id: key, spoken: key.toUpperCase() });
   }
   return tokens;
 }
@@ -185,28 +103,13 @@ export function shortcutTokens(shortcut: string, platform: Platform): ShortcutTo
 /** "⌘⇧K" on a Mac, "Ctrl+Shift+K" elsewhere, plus a spoken form for assistive technology. */
 export function formatShortcut(shortcut: string, platform: Platform) {
   const tokens = shortcutTokens(shortcut, platform);
-  return {
-    text: tokens.map((token) => token.label).join(platform === "mac" ? "" : "+"),
-    spoken: tokens.map((token) => token.spoken).join(" "),
-  };
+  return { text: tokens.map(token => token.label).join(platform === "mac" ? "" : "+"), spoken: tokens.map(token => token.spoken).join(" ") };
 }
 
 const subscribe = () => () => {};
-/** Reduced motion that only applies after hydration, so server and client render the same styles. */
-function useReducedFlag() {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  return !!useReducedMotion() && hydrated;
-}
 const detectPlatform = (): Platform => {
   if (typeof navigator === "undefined") return "mac";
-  const hint =
-    (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
-    navigator.platform ??
-    navigator.userAgent;
+  const hint = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? navigator.userAgent;
   return /mac|iphone|ipad|ipod/i.test(hint) ? "mac" : "other";
 };
 /** The viewer's platform. Server renders assume a Mac and settle on the first client render. */
@@ -220,42 +123,23 @@ export function usePressedKeys(enabled = true) {
   const [held, setHeld] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
     if (!enabled) return;
-    const update = (change: (next: Set<string>) => void) =>
-      setHeld((current) => {
-        const next = new Set(current);
-        change(next);
-        return next.size === current.size && [...next].every((key) => current.has(key)) ? current : next;
-      });
-    const down = (event: KeyboardEvent) => {
-      const id = keyId(event);
-      if (id) update((next) => next.add(id));
-    };
+    const update = (change: (next: Set<string>) => void) => setHeld(current => { const next = new Set(current); change(next); return next.size === current.size && [...next].every(key => current.has(key)) ? current : next; });
+    const down = (event: KeyboardEvent) => { const id = keyId(event); if (id) update(next => next.add(id)); };
     const up = (event: KeyboardEvent) => {
       const id = keyId(event);
-      update((next) => {
+      update(next => {
         if (id) next.delete(id);
-        if (id === "meta")
-          [...next].forEach((key) => {
-            if (!["ctrl", "alt", "shift"].includes(key)) next.delete(key);
-          });
-        if (!event.metaKey) next.delete("meta");
-        if (!event.ctrlKey) next.delete("ctrl");
-        if (!event.altKey) next.delete("alt");
-        if (!event.shiftKey) next.delete("shift");
+        if (id === "meta") [...next].forEach(key => { if (!["ctrl", "alt", "shift"].includes(key)) next.delete(key); });
+        if (!event.metaKey) next.delete("meta"); if (!event.ctrlKey) next.delete("ctrl"); if (!event.altKey) next.delete("alt"); if (!event.shiftKey) next.delete("shift");
       });
     };
-    const clear = () => setHeld((current) => (current.size ? new Set() : current));
+    const clear = () => setHeld(current => current.size ? new Set() : current);
     // Capture phase, so keys still register while a focused recorder keeps the chord from bubbling.
     window.addEventListener("keydown", down, true);
     window.addEventListener("keyup", up, true);
     window.addEventListener("blur", clear);
     document.addEventListener("visibilitychange", clear);
-    return () => {
-      window.removeEventListener("keydown", down, true);
-      window.removeEventListener("keyup", up, true);
-      window.removeEventListener("blur", clear);
-      document.removeEventListener("visibilitychange", clear);
-    };
+    return () => { window.removeEventListener("keydown", down, true); window.removeEventListener("keyup", up, true); window.removeEventListener("blur", clear); document.removeEventListener("visibilitychange", clear); };
   }, [enabled]);
   return enabled ? held : EMPTY;
 }
@@ -273,21 +157,8 @@ export interface ShortcutKbdProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** A key cap. Use it inline in copy, in menus, or through `ShortcutKeys` for a whole combination. */
-export const ShortcutKbd = forwardRef<HTMLElement, ShortcutKbdProps>(function ShortcutKbd(
-  { children, pressed = false, size = "md", className, ...props },
-  ref,
-) {
-  return (
-    <kbd
-      ref={ref}
-      {...props}
-      className={[styles.kbd, className].filter(Boolean).join(" ")}
-      data-size={size}
-      data-pressed={pressed || undefined}
-    >
-      {children}
-    </kbd>
-  );
+export const ShortcutKbd = forwardRef<HTMLElement, ShortcutKbdProps>(function ShortcutKbd({ children, pressed = false, size = "md", className, ...props }, ref) {
+  return <kbd ref={ref} {...props} className={[styles.kbd, className].filter(Boolean).join(" ")} data-size={size} data-pressed={pressed || undefined}>{children}</kbd>;
 });
 ShortcutKbd.displayName = "ShortcutKbd";
 /** @deprecated Renamed to `ShortcutKbd` so it never clashes with the `kbd` component's `Kbd` in a shared index.ts. */
@@ -308,29 +179,16 @@ export interface ShortcutKeysProps {
 export function ShortcutKeys({ shortcut, platform: platformProp, pressed, size = "md", className }: ShortcutKeysProps) {
   const platform = usePlatform(platformProp);
   const tokens = shortcutTokens(shortcut, platform);
-  return (
-    <span
-      className={[styles.keys, className].filter(Boolean).join(" ")}
-      role="img"
-      aria-label={tokens.map((token) => token.spoken).join(" ")}
-    >
-      {tokens.map((token, index) => (
-        <ShortcutKbd key={`${index}-${token.id}`} size={size} pressed={pressed?.has(token.id)} aria-hidden="true">
-          {token.label}
-        </ShortcutKbd>
-      ))}
-    </span>
-  );
+  return <span className={[styles.keys, className].filter(Boolean).join(" ")} role="img" aria-label={tokens.map(token => token.spoken).join(" ")}>
+    {tokens.map((token, index) => <ShortcutKbd key={`${index}-${token.id}`} size={size} pressed={pressed?.has(token.id)} aria-hidden="true">{token.label}</ShortcutKbd>)}
+  </span>;
 }
 
 /* ================================================================================================
  * ShortcutRecorder
  * ============================================================================================== */
 
-export interface ShortcutBinding {
-  shortcut: string;
-  label: string;
-}
+export interface ShortcutBinding { shortcut: string; label: string }
 
 export interface ShortcutRecorderProps {
   label: string;
@@ -356,77 +214,29 @@ export interface ShortcutRecorderProps {
 }
 
 const RESERVED: ShortcutBinding[] = [
-  { shortcut: "mod+w", label: "Close tab" },
-  { shortcut: "mod+t", label: "New tab" },
-  { shortcut: "mod+n", label: "New window" },
-  { shortcut: "mod+q", label: "Quit" },
-  { shortcut: "mod+l", label: "Address bar" },
-  { shortcut: "mod+r", label: "Reload" },
-  { shortcut: "mod+shift+t", label: "Reopen tab" },
-  { shortcut: "mod+c", label: "Copy" },
-  { shortcut: "mod+v", label: "Paste" },
-  { shortcut: "mod+x", label: "Cut" },
-  { shortcut: "mod+z", label: "Undo" },
-  { shortcut: "mod+a", label: "Select all" },
+  { shortcut: "mod+w", label: "Close tab" }, { shortcut: "mod+t", label: "New tab" }, { shortcut: "mod+n", label: "New window" }, { shortcut: "mod+q", label: "Quit" },
+  { shortcut: "mod+l", label: "Address bar" }, { shortcut: "mod+r", label: "Reload" }, { shortcut: "mod+shift+t", label: "Reopen tab" },
+  { shortcut: "mod+c", label: "Copy" }, { shortcut: "mod+v", label: "Paste" }, { shortcut: "mod+x", label: "Cut" }, { shortcut: "mod+z", label: "Undo" }, { shortcut: "mod+a", label: "Select all" },
 ];
 
 type Pending = { shortcut: string; conflict: ShortcutBinding; reserved: boolean };
-
-const chip: Variants = {
-  enter: { opacity: 0, scale: 0.72, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` },
-  rest: (index: number) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: {
-      ...motionTokens.spring.snappy,
-      delay: index * motionTokens.stagger.item,
-      opacity: { duration: motionTokens.duration.fast, delay: index * motionTokens.stagger.item },
-      filter: { duration: motionTokens.duration.fast, delay: index * motionTokens.stagger.item },
-    },
-  }),
-  exit: {
-    opacity: 0,
-    scale: 0.8,
-    filter: `blur(${motionTokens.blur.subtle}px)`,
-    transition: { duration: motionTokens.duration.instant },
-  },
-};
-const chipFade: Variants = {
-  enter: { opacity: 0 },
-  rest: { opacity: 1, scale: 1, y: 0, filter: "none", transition: { duration: motionTokens.duration.instant } },
-  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
-};
 
 /**
  * A field that records a keyboard shortcut. Press it, then press the combination: held modifiers light up as caps while you
  * build the chord, the finished shortcut settles into place, and a combination that is already taken asks before it is used.
  * Escape cancels, Backspace clears, and the reset button restores the default. Caps follow the platform: ⌘ on a Mac, Ctrl elsewhere.
+ * Fork (MOTION.md): caps, the placeholder and the reset and clear buttons appear at once or with a short CSS fade (no scale,
+ * blur, stagger or layout glide); the message row has no height spring. The settled caps still press down for a moment, and the
+ * recording light still pulses while recording.
  */
 export function ShortcutRecorder({
-  label,
-  hideLabel = false,
-  value,
-  defaultValue = null,
-  onValueChange,
-  resetValue,
-  bindings = [],
-  warnReserved = true,
-  requireModifier = true,
-  platform: platformProp,
-  placeholder = "Record shortcut",
-  description,
-  disabled = false,
-  id,
-  className,
+  label, hideLabel = false, value, defaultValue = null, onValueChange, resetValue, bindings = [], warnReserved = true, requireModifier = true,
+  platform: platformProp, placeholder = "Record shortcut", description, disabled = false, id, className,
 }: ShortcutRecorderProps) {
-  const reduced = useReducedFlag();
   const platform = usePlatform(platformProp);
   const uid = useId();
   const buttonId = id ?? `${uid}-button`;
-  const labelId = `${uid}-label`,
-    messageId = `${uid}-message`;
+  const labelId = `${uid}-label`, messageId = `${uid}-message`;
 
   const [inner, setInner] = useState<string | null>(defaultValue);
   const current = value !== undefined ? value : inner;
@@ -439,53 +249,32 @@ export function ShortcutRecorder({
   const [settled, setSettled] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const buttonRef = useRef<HTMLButtonElement>(null);
-  /* The message slot animates to the measured height of its content, so a swap to a message that wraps grows instead of snapping. */
-  const [messageHeight, setMessageHeight] = useState<number | null>(null);
-  const measureMessage = useCallback((node: HTMLDivElement | null) => {
-    if (!node) return;
-    const observer = new ResizeObserver(() => setMessageHeight(node.getBoundingClientRect().height));
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      setMessageHeight(null);
-    };
-  }, []);
 
-  const spoken = (shortcut: string | null) => (shortcut ? formatShortcut(shortcut, platform).spoken : "none");
+  const spoken = (shortcut: string | null) => shortcut ? formatShortcut(shortcut, platform).spoken : "none";
 
-  const commit = useCallback(
-    (next: string | null, replaced?: ShortcutBinding) => {
-      setPending(null);
-      setNudge(null);
-      if (value === undefined) setInner(next);
-      onValueChange?.(next, { replaced });
-      setSettled((count) => count + 1);
-      setAnnouncement(next ? `Shortcut set to ${formatShortcut(next, platform).spoken}` : "Shortcut cleared");
-    },
-    [onValueChange, platform, value],
-  );
+  const commit = useCallback((next: string | null, replaced?: ShortcutBinding) => {
+    setPending(null);
+    setNudge(null);
+    if (value === undefined) setInner(next);
+    onValueChange?.(next, { replaced });
+    setSettled(count => count + 1);
+    setAnnouncement(next ? `Shortcut set to ${formatShortcut(next, platform).spoken}` : "Shortcut cleared");
+  }, [onValueChange, platform, value]);
 
   const start = () => {
     if (disabled) return;
-    setPending(null);
-    setNudge(null);
-    setLive([]);
+    setPending(null); setNudge(null); setLive([]);
     setRecording(true);
     setAnnouncement("Recording. Press the new shortcut, or Escape to cancel.");
   };
-  const stop = () => {
-    setRecording(false);
-    setLive([]);
-  };
+  const stop = () => { setRecording(false); setLive([]); };
 
   const conflictFor = (shortcut: string): Pending | null => {
     const normal = normalizeShortcut(shortcut, platform);
     if (current && normalizeShortcut(current, platform) === normal) return null;
-    const taken = bindings.find((binding) => normalizeShortcut(binding.shortcut, platform) === normal);
+    const taken = bindings.find(binding => normalizeShortcut(binding.shortcut, platform) === normal);
     if (taken) return { shortcut, conflict: taken, reserved: false };
-    const reserved = warnReserved
-      ? RESERVED.find((binding) => normalizeShortcut(binding.shortcut, platform) === normal)
-      : undefined;
+    const reserved = warnReserved ? RESERVED.find(binding => normalizeShortcut(binding.shortcut, platform) === normal) : undefined;
     return reserved ? { shortcut, conflict: reserved, reserved: true } : null;
   };
 
@@ -501,58 +290,35 @@ export function ShortcutRecorder({
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (!recording) {
-      if ((event.key === "Backspace" || event.key === "Delete") && current) {
-        event.preventDefault();
-        commit(null);
-      }
+      if ((event.key === "Backspace" || event.key === "Delete") && current) { event.preventDefault(); commit(null); }
       return;
     }
-    if (event.key === "Tab" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      stop();
-      return;
-    }
+    if (event.key === "Tab" && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) { stop(); return; }
     // The chord belongs to the recorder: keep it from the page's own shortcuts, such as a ⌘K command menu.
     event.preventDefault();
     event.stopPropagation();
     const bare = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
-    if (bare && event.key === "Escape") {
-      stop();
-      setAnnouncement("Recording canceled");
-      return;
-    }
-    if (bare && (event.key === "Backspace" || event.key === "Delete")) {
-      stop();
-      commit(null);
-      return;
-    }
+    if (bare && event.key === "Escape") { stop(); setAnnouncement("Recording canceled"); return; }
+    if (bare && (event.key === "Backspace" || event.key === "Delete")) { stop(); commit(null); return; }
     const shortcut = shortcutFromEvent(event.nativeEvent, platform);
-    if (!shortcut) {
-      setLive(liveMods(event));
-      return;
-    }
+    if (!shortcut) { setLive(liveMods(event)); return; }
     const { mods, key } = splitShortcut(shortcut);
     const strong = mods.has("mod") || mods.has("ctrl") || mods.has("alt") || mods.has("meta");
     if (requireModifier && !strong && !/^f\d+$/.test(key)) {
       const hint = platform === "mac" ? "Include ⌘, ⌃, or ⌥" : "Include Ctrl or Alt";
-      setNudge(hint);
-      setAnnouncement(hint);
-      setLive(liveMods(event));
+      setNudge(hint); setAnnouncement(hint); setLive(liveMods(event));
       return;
     }
     stop();
     const conflict = conflictFor(shortcut);
     if (conflict) {
       setPending(conflict);
-      setAnnouncement(
-        `${formatShortcut(shortcut, platform).spoken} is ${conflict.reserved ? "reserved for" : "used by"} ${conflict.conflict.label}. Use anyway, or record another.`,
-      );
+      setAnnouncement(`${formatShortcut(shortcut, platform).spoken} is ${conflict.reserved ? "reserved for" : "used by"} ${conflict.conflict.label}. Use anyway, or record another.`);
       return;
     }
     commit(shortcut);
   }
-  function onKeyUp(event: ReactKeyboardEvent<HTMLButtonElement>) {
-    if (recording) setLive(liveMods(event));
-  }
+  function onKeyUp(event: ReactKeyboardEvent<HTMLButtonElement>) { if (recording) setLive(liveMods(event)); }
 
   const shown = pending?.shortcut ?? current;
   const tokens = recording ? shortcutTokens(live.join("+"), platform) : shown ? shortcutTokens(shown, platform) : [];
@@ -560,23 +326,10 @@ export function ShortcutRecorder({
   const canReset = !recording && (pending !== null || (current ?? null) !== (restoreTo ?? null));
   const canClear = !recording && !!current && !pending;
   const message = pending
-    ? {
-        tone: "warning" as const,
-        key: `c-${pending.shortcut}`,
-        body: (
-          <>
-            {pending.reserved ? "Reserved for" : "Already used by"}{" "}
-            <strong className={styles.strong}>{pending.conflict.label}</strong>
-          </>
-        ),
-      }
-    : nudge
-      ? { tone: "hint" as const, key: `n-${nudge}`, body: <>{nudge}</> }
-      : recording
-        ? { tone: "hint" as const, key: "rec", body: <>Esc to cancel, Backspace to clear</> }
-        : description
-          ? { tone: "hint" as const, key: "d", body: <>{description}</> }
-          : null;
+    ? { tone: "warning" as const, key: `c-${pending.shortcut}`, body: <>{pending.reserved ? "Reserved for" : "Already used by"} <strong className={styles.strong}>{pending.conflict.label}</strong></> }
+    : nudge ? { tone: "hint" as const, key: `n-${nudge}`, body: <>{nudge}</> }
+    : recording ? { tone: "hint" as const, key: "rec", body: <>Esc to cancel, Backspace to clear</> }
+    : description ? { tone: "hint" as const, key: "d", body: <>{description}</> } : null;
 
   useEffect(() => {
     if (!settled) return;
@@ -584,220 +337,55 @@ export function ShortcutRecorder({
     return () => window.clearTimeout(timer);
   }, [settled]);
 
-  return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
-      <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>
-        {label}
-      </span>
-      <div className={styles.control} data-state={state}>
-        <button
-          ref={buttonRef}
-          id={buttonId}
-          type="button"
-          className={styles.recorder}
-          disabled={disabled}
-          aria-labelledby={`${labelId} ${buttonId}`}
-          aria-describedby={message ? messageId : undefined}
-          aria-pressed={recording}
-          onClick={(event) => {
-            if (recording) {
-              if (event.detail !== 0) {
-                stop();
-                setAnnouncement("Recording canceled");
-              }
-              return;
-            }
-            start();
-          }}
-          onKeyDown={onKeyDown}
-          onKeyUp={onKeyUp}
-          onBlur={() => {
-            if (recording) {
-              stop();
-              setNudge(null);
-            }
-          }}
-        >
-          <span className={styles.srOnly}>{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
-          <span className={styles.row} aria-hidden="true">
-            {recording && <span className={styles.dot} data-reduced={reduced || undefined} />}
-            <AnimatePresence initial={false} mode="popLayout">
-              {tokens.map((token, index) => (
-                <m.span
-                  key={`${token.id}`}
-                  layout={reduced ? false : "position"}
-                  custom={recording ? 0 : index}
-                  variants={reduced ? chipFade : chip}
-                  initial="enter"
-                  animate="rest"
-                  exit="exit"
-                  transition={reduced ? { duration: 0 } : { layout: motionTokens.spring.snappy }}
-                  className={styles.chipSlot}
-                >
-                  <ShortcutKbd
-                    pressed={recording || (settled > 0 && !pending)}
-                    data-tone={pending ? "warning" : undefined}
-                  >
-                    {token.label}
-                  </ShortcutKbd>
-                </m.span>
-              ))}
-              {tokens.length === 0 && (
-                <m.span
-                  key={recording ? "prompt" : "placeholder"}
-                  className={styles.placeholder}
-                  data-recording={recording || undefined}
-                  initial={
-                    reduced ? { opacity: 0 } : { opacity: 0, y: 4, filter: `blur(${motionTokens.blur.subtle}px)` }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
-                  transition={
-                    reduced
-                      ? { duration: motionTokens.duration.instant }
-                      : { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }
-                  }
-                >
-                  {recording ? "Press keys" : placeholder}
-                </m.span>
-              )}
-            </AnimatePresence>
-          </span>
-        </button>
-
-        <span className={styles.actions}>
-          <AnimatePresence initial={false}>
-            {canReset && (
-              <m.button
-                key="reset"
-                type="button"
-                className={styles.action}
-                aria-label={`Reset to ${restoreTo ? formatShortcut(restoreTo, platform).spoken : "none"}`}
-                onClick={() => {
-                  commit(restoreTo ?? null);
-                  buttonRef.current?.focus();
-                }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7, transition: { duration: motionTokens.duration.instant } }}
-                transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
-              >
-                <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-              </m.button>
-            )}
-            {canClear && (
-              <m.button
-                key="clear"
-                type="button"
-                className={styles.action}
-                aria-label="Clear shortcut"
-                onClick={() => {
-                  commit(null);
-                  buttonRef.current?.focus();
-                }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7, transition: { duration: motionTokens.duration.instant } }}
-                transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
-              >
-                <X size={16} strokeWidth={1.75} aria-hidden="true" />
-              </m.button>
-            )}
-          </AnimatePresence>
+  return <div className={[styles.field, className].filter(Boolean).join(" ")} data-disabled={disabled || undefined}>
+    <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>{label}</span>
+    <div className={styles.control} data-state={state}>
+      <button ref={buttonRef} id={buttonId} type="button" className={styles.recorder} disabled={disabled} aria-labelledby={`${labelId} ${buttonId}`} aria-describedby={message ? messageId : undefined}
+        aria-pressed={recording}
+        onClick={event => { if (recording) { if (event.detail !== 0) { stop(); setAnnouncement("Recording canceled"); } return; } start(); }}
+        onKeyDown={onKeyDown} onKeyUp={onKeyUp} onBlur={() => { if (recording) { stop(); setNudge(null); } }}>
+        <span className={styles.srOnly}>{recording ? "Recording" : shown ? spoken(shown) : placeholder}</span>
+        <span className={styles.row} aria-hidden="true">
+          {recording && <span className={styles.dot} />}
+          {tokens.map(token => <span key={`${token.id}`} className={styles.chipSlot}>
+            <ShortcutKbd pressed={recording || (settled > 0 && !pending)} data-tone={pending ? "warning" : undefined}>{token.label}</ShortcutKbd>
+          </span>)}
+          {tokens.length === 0 && <span className={styles.placeholder} data-recording={recording || undefined}>
+            {recording ? "Press keys" : placeholder}
+          </span>}
         </span>
-      </div>
+      </button>
 
-      <AnimatePresence initial={false}>
-        {message && (
-          <m.div
-            key="slot"
-            className={styles.messageSlot}
-            initial={reduced ? false : { height: 0, opacity: 0 }}
-            animate={{ height: messageHeight ?? "auto", opacity: 1 }}
-            exit={{
-              height: 0,
-              opacity: 0,
-              transition: reduced
-                ? { duration: 0 }
-                : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.instant } },
-            }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }
-            }
-          >
-            <div ref={measureMessage}>
-              <AnimatePresence initial={false} mode="popLayout">
-                <m.div
-                  key={message.key}
-                  id={messageId}
-                  className={styles.message}
-                  data-tone={message.tone}
-                  initial={
-                    reduced ? { opacity: 0 } : { opacity: 0, y: "0.35em", filter: `blur(${motionTokens.blur.soft}px)` }
-                  }
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}
-                  transition={{
-                    duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard,
-                    ease: [...motionTokens.ease.enter],
-                  }}
-                >
-                  <span className={styles.messageText}>{message.body}</span>
-                  {pending && (
-                    <span className={styles.messageActions}>
-                      <button
-                        type="button"
-                        className={styles.link}
-                        onClick={() => {
-                          const taken = pending;
-                          commit(taken.shortcut, taken.reserved ? undefined : taken.conflict);
-                          buttonRef.current?.focus();
-                        }}
-                      >
-                        Use anyway
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.link}
-                        data-quiet=""
-                        onClick={() => {
-                          setPending(null);
-                          setAnnouncement("Kept the previous shortcut");
-                          buttonRef.current?.focus();
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </span>
-                  )}
-                </m.div>
-              </AnimatePresence>
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>
-      <span className={styles.srOnly} role="status" aria-live="polite">
-        {announcement}
+      <span className={styles.actions}>
+        {canReset && <button type="button" className={styles.action} aria-label={`Reset to ${restoreTo ? formatShortcut(restoreTo, platform).spoken : "none"}`}
+          onClick={() => { commit(restoreTo ?? null); buttonRef.current?.focus(); }}>
+          <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>}
+        {canClear && <button type="button" className={styles.action} aria-label="Clear shortcut" onClick={() => { commit(null); buttonRef.current?.focus(); }}>
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>}
       </span>
     </div>
-  );
+
+    {message && <div className={styles.messageSlot}>
+      <div key={message.key} id={messageId} className={styles.message} data-tone={message.tone}>
+        <span className={styles.messageText}>{message.body}</span>
+        {pending && <span className={styles.messageActions}>
+          <button type="button" className={styles.link} onClick={() => { const taken = pending; commit(taken.shortcut, taken.reserved ? undefined : taken.conflict); buttonRef.current?.focus(); }}>Use anyway</button>
+          <button type="button" className={styles.link} data-quiet="" onClick={() => { setPending(null); setAnnouncement("Kept the previous shortcut"); buttonRef.current?.focus(); }}>Cancel</button>
+        </span>}
+      </div>
+    </div>}
+    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+  </div>;
 }
 
 /* ================================================================================================
  * ShortcutList
  * ============================================================================================== */
 
-export interface ShortcutListItem {
-  label: string;
-  shortcut: string;
-  /** Extra words that match when searching. */ keywords?: string;
-}
-export interface ShortcutListGroup {
-  label: string;
-  items: ShortcutListItem[];
-}
+export interface ShortcutListItem { label: string; shortcut: string; /** Extra words that match when searching. */ keywords?: string }
+export interface ShortcutListGroup { label: string; items: ShortcutListItem[] }
 
 export interface ShortcutListProps {
   groups: ShortcutListGroup[];
@@ -814,156 +402,62 @@ export interface ShortcutListProps {
 /**
  * A searchable, grouped cheatsheet. Holding a modifier lights that cap in every row and fades rows that do not use it, so people
  * can explore by holding keys; a row whose whole combination is down lights up. Search matches names, groups, and key names such as "cmd k".
+ * Fork (MOTION.md): filtering shows and hides rows and groups at once (no height presence); the clear button fades in with CSS.
  */
-export function ShortcutList({
-  groups,
-  label = "Keyboard shortcuts",
-  searchable = true,
-  searchPlaceholder = "Search shortcuts",
-  highlightPressed = true,
-  platform: platformProp,
-  className,
-}: ShortcutListProps) {
-  const reduced = useReducedFlag();
+export function ShortcutList({ groups, label = "Keyboard shortcuts", searchable = true, searchPlaceholder = "Search shortcuts", highlightPressed = true, platform: platformProp, className }: ShortcutListProps) {
   const platform = usePlatform(platformProp);
   const held = usePressedKeys(highlightPressed);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const heldMods = useMemo(() => [...held].filter((key) => ["meta", "ctrl", "alt", "shift"].includes(key)), [held]);
-  const words = query
-    .trim()
-    .toLowerCase()
-    .replace(/[⌘]/g, " cmd ")
-    .replace(/[⇧]/g, " shift ")
-    .replace(/[⌥]/g, " alt ")
-    .replace(/[⌃]/g, " ctrl ")
-    .split(/[\s+]+/)
-    .filter(Boolean);
-  const aliases: Record<string, string> = {
-    cmd: "command",
-    command: "command",
-    ctrl: "control",
-    control: "control",
-    opt: "option",
-    option: platform === "mac" ? "option" : "alt",
-    alt: platform === "mac" ? "option" : "alt",
-    win: "windows",
-    esc: "escape",
-    return: platform === "mac" ? "return" : "enter",
-  };
+  const heldMods = useMemo(() => [...held].filter(key => ["meta", "ctrl", "alt", "shift"].includes(key)), [held]);
+  const words = query.trim().toLowerCase().replace(/[⌘]/g, " cmd ").replace(/[⇧]/g, " shift ").replace(/[⌥]/g, " alt ").replace(/[⌃]/g, " ctrl ").split(/[\s+]+/).filter(Boolean);
+  const aliases: Record<string, string> = { cmd: "command", command: "command", ctrl: "control", control: "control", opt: "option", option: platform === "mac" ? "option" : "alt", alt: platform === "mac" ? "option" : "alt", win: "windows", esc: "escape", return: platform === "mac" ? "return" : "enter" };
 
-  const filtered = groups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => {
-        if (!words.length) return true;
-        const tokens = shortcutTokens(item.shortcut, platform);
-        const haystack =
-          `${item.label} ${group.label} ${item.keywords ?? ""} ${tokens.map((token) => `${token.spoken} ${token.label}`).join(" ")}`.toLowerCase();
-        return words.every((word) => haystack.includes(aliases[word] ?? word) || haystack.includes(word));
-      }),
-    }))
-    .filter((group) => group.items.length);
+  const filtered = groups.map(group => ({
+    ...group,
+    items: group.items.filter(item => {
+      if (!words.length) return true;
+      const tokens = shortcutTokens(item.shortcut, platform);
+      const haystack = `${item.label} ${group.label} ${item.keywords ?? ""} ${tokens.map(token => `${token.spoken} ${token.label}`).join(" ")}`.toLowerCase();
+      return words.every(word => haystack.includes(aliases[word] ?? word) || haystack.includes(word));
+    }),
+  })).filter(group => group.items.length);
 
   const total = filtered.reduce((sum, group) => sum + group.items.length, 0);
-  const rowTransition = reduced ? { duration: 0 } : motionTokens.spring.smooth;
 
-  return (
-    <section className={[styles.list, className].filter(Boolean).join(" ")} aria-label={label}>
-      {searchable && (
-        <div className={styles.searchRow}>
-          <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-          <input
-            ref={searchRef}
-            className={styles.search}
-            type="search"
-            placeholder={searchPlaceholder}
-            value={query}
-            aria-label={searchPlaceholder}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && query) {
-                event.preventDefault();
-                setQuery("");
-              }
-            }}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <span className={styles.count} aria-live="polite">
-            {query ? `${total} ${total === 1 ? "match" : "matches"}` : ""}
-          </span>
-          <AnimatePresence initial={false}>
-            {query && (
-              <m.button
-                key="clear"
-                type="button"
-                className={styles.clear}
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery("");
-                  searchRef.current?.focus();
-                }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7, transition: { duration: motionTokens.duration.instant } }}
-                transition={reduced ? { duration: 0 } : motionTokens.spring.snappy}
-              >
-                <X size={14} strokeWidth={1.75} aria-hidden="true" />
-              </m.button>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+  return <section className={[styles.list, className].filter(Boolean).join(" ")} aria-label={label}>
+    {searchable && <div className={styles.searchRow}>
+      <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+      <input ref={searchRef} className={styles.search} type="search" placeholder={searchPlaceholder} value={query} aria-label={searchPlaceholder} onChange={event => setQuery(event.target.value)}
+        onKeyDown={event => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }} autoComplete="off" spellCheck={false} />
+      <span className={styles.count} aria-live="polite">{query ? `${total} ${total === 1 ? "match" : "matches"}` : ""}</span>
+      {query && <button type="button" className={styles.clear} aria-label="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
+        <X size={14} strokeWidth={1.75} aria-hidden="true" />
+      </button>}
+    </div>}
 
-      <div className={styles.groups}>
-        <AnimatePresence initial={false}>
-          {filtered.map((group) => (
-            <m.section
-              key={group.label}
-              className={styles.group}
-              aria-label={group.label}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={rowTransition}
-            >
-              <h4 className={styles.groupLabel}>{group.label}</h4>
-              <ul className={styles.rows}>
-                <AnimatePresence initial={false}>
-                  {group.items.map((item) => {
-                    const tokens = shortcutTokens(item.shortcut, platform);
-                    const ids = tokens.map((token) => token.id);
-                    const match = held.size > 0 && ids.every((key) => held.has(key));
-                    const dim = heldMods.length > 0 && !match && !heldMods.every((mod) => ids.includes(mod));
-                    return (
-                      <m.li
-                        key={item.label}
-                        className={styles.item}
-                        data-match={match || undefined}
-                        data-dim={dim || undefined}
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                        transition={rowTransition}
-                      >
-                        <span className={styles.itemInner}>
-                          <span className={styles.itemLabel}>{item.label}</span>
-                          <ShortcutKeys shortcut={item.shortcut} platform={platform} pressed={held} size="sm" />
-                        </span>
-                      </m.li>
-                    );
-                  })}
-                </AnimatePresence>
-              </ul>
-            </m.section>
-          ))}
-        </AnimatePresence>
-        {total === 0 && <p className={styles.empty}>No shortcuts match “{query.trim()}”</p>}
-      </div>
-    </section>
-  );
+    <div className={styles.groups}>
+      {filtered.map(group => <section key={group.label} className={styles.group} aria-label={group.label}>
+          <h4 className={styles.groupLabel}>{group.label}</h4>
+          <ul className={styles.rows}>
+              {group.items.map(item => {
+                const tokens = shortcutTokens(item.shortcut, platform);
+                const ids = tokens.map(token => token.id);
+                const match = held.size > 0 && ids.every(key => held.has(key));
+                const dim = heldMods.length > 0 && !match && !heldMods.every(mod => ids.includes(mod));
+                return <li key={item.label} className={styles.item} data-match={match || undefined} data-dim={dim || undefined}>
+                  <span className={styles.itemInner}>
+                    <span className={styles.itemLabel}>{item.label}</span>
+                    <ShortcutKeys shortcut={item.shortcut} platform={platform} pressed={held} size="sm" />
+                  </span>
+                </li>;
+              })}
+          </ul>
+        </section>)}
+      {total === 0 && <p className={styles.empty}>No shortcuts match “{query.trim()}”</p>}
+    </div>
+  </section>;
 }
 
 export default ShortcutRecorder;

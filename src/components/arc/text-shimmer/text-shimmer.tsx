@@ -1,50 +1,15 @@
 "use client";
-import {
-  AnimatePresence,
-  animate,
-  m,
-  useInView,
-  useMotionValue,
-  usePageInView,
-  useReducedMotionConfig as useReducedMotion,
-  useTransform,
-} from "motion/react";
-import type { AnimationPlaybackControls } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
+import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./text-shimmer.module.css";
-const subscribeHydration = () => () => {};
-const clientSnapshot = () => true;
-const serverSnapshot = () => false;
-/** Half width of the highlight band in em, and a bell shaped falloff as [offset, strength] stops. */
-const band = 2.2;
-const falloff = [
-  [-1, 0],
-  [-0.5, 0.5],
-  [-0.2, 0.9],
-  [0, 1],
-  [0.2, 0.9],
-  [0.5, 0.5],
-  [1, 0],
-] as const;
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
-
-/** Paints the band at sweep position `t` (0 sits left of the text, 1 right of it) over a base that is `settle` of the way to solid. */
-function shimmerImage(t: number, settle: number) {
-  const base = `color-mix(in oklab, var(--ts-highlight) ${percent(settle)}, var(--ts-base))`;
-  const stops = falloff.map(
-    ([offset, strength]) =>
-      `color-mix(in oklab, var(--ts-highlight) ${percent(strength)}, ${base}) calc(${(t * 100).toFixed(2)}% + ${((2 * t - 1 + offset) * band).toFixed(3)}em)`,
-  );
-  return `linear-gradient(90deg, ${base}, ${stops.join(", ")}, ${base})`;
-}
 
 /**
  * A calm light sweep across a short status line, such as "Thinking" or "Generating summary", to show that work is ongoing.
- * The band uses the current text color over a muted base. When `active` turns false the band glides off and the text settles to solid.
- * A changed label rises in place while the line springs to its new width. The component sets `aria-busy`; announce completion from your own live region.
+ * The band uses the current text color over a muted base. When `active` turns false the text settles to solid.
+ * A changed label replaces the old one at once. The component sets `aria-busy`; announce completion from your own live region.
+ *
+ * Fork (MOTION.md): the sweep is one CSS `background-position` loop. No motion values, no per-frame JavaScript, no width
+ * spring and no blur on a label change. A tiny IntersectionObserver pauses the loop while the line is off screen, and
+ * `prefers-reduced-motion` stops it.
  */
 export interface TextShimmerProps {
   /** The status text. Keep it to one short line. */
@@ -59,136 +24,22 @@ export interface TextShimmerProps {
 }
 export function TextShimmer({ children, active = true, duration = 1.8, as = "span", className, id }: TextShimmerProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const prefersReduced = useReducedMotion();
-  const hydrated = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
-  const reduced = Boolean(hydrated && prefersReduced);
-  const inView = useInView(ref, { margin: "64px" });
-  const pageVisible = usePageInView();
-  const sweep = useMotionValue(0);
-  const settle = useMotionValue(active ? 0 : 1);
-  const backgroundImage = useTransform(() => shimmerImage(sweep.get(), settle.get()));
-  const running = active && !reduced && inView && pageVisible;
-  const restWidth = useRef(0);
   const Tag = as;
 
-  // Loop the sweep only while work is ongoing, visible, and motion is allowed. A paused band resumes where it stopped.
+  // Pauses the CSS loop while the line is off screen. Written straight to the DOM, so scrolling never re-renders React.
   useEffect(() => {
-    if (reduced) sweep.jump(0);
-    if (!running) return;
-    let controls: AnimationPlaybackControls | undefined;
-    const pass = (delay: number) => {
-      if (sweep.get() >= 1) sweep.jump(0);
-      controls = animate(sweep, 1, {
-        duration: duration * (1 - sweep.get()),
-        delay,
-        ease: "linear",
-        onComplete: () => pass(duration * 0.32),
-      });
-    };
-    pass(sweep.get() > 0 ? 0 : 0.12);
-    return () => controls?.stop();
-  }, [running, reduced, duration, sweep]);
-
-  // Finishing lets a band in flight glide off while the base resolves to solid, so the text never hard cuts.
-  useEffect(() => {
-    if (active) {
-      const dim = animate(settle, 0, {
-        duration: reduced ? 0 : motionTokens.duration.standard,
-        ease: [...motionTokens.ease.standard],
-      });
-      return () => dim.stop();
-    }
-    const t = sweep.get();
-    const glide =
-      !reduced && t > 0 && t < 1
-        ? animate(sweep, 1, { duration: Math.min(0.42, duration * (1 - t) * 0.5), ease: [...motionTokens.ease.enter] })
-        : undefined;
-    const solid = animate(settle, 1, {
-      duration: reduced ? motionTokens.duration.instant : 0.36,
-      ease: [...motionTokens.ease.standard],
-    });
-    return () => {
-      glide?.stop();
-      solid.stop();
-    };
-  }, [active, reduced, duration, sweep, settle]);
-
-  // A new label springs the line to its width instead of resizing in one frame, so text after it never jumps.
-  useLayoutEffect(() => {
-    const stage = ref.current;
-    if (!stage) return;
-    const sizing = Boolean(stage.style.width);
-    const current = stage.getBoundingClientRect().width;
-    stage.style.width = "";
-    const next = stage.getBoundingClientRect().width;
-    const from = sizing ? current : restWidth.current;
-    restWidth.current = next;
-    if (reduced || !from || Math.abs(from - next) < 0.5) {
-      delete stage.dataset.sizing;
-      return;
-    }
-    stage.dataset.sizing = "";
-    const controls = animate(
-      stage,
-      { width: [from, next] },
-      {
-        ...motionTokens.spring.morph,
-        onComplete: () => {
-          stage.style.width = "";
-          delete stage.dataset.sizing;
-        },
-      },
-    );
-    return () => controls.stop();
-  }, [children, reduced]);
-
-  // Keep the resting width current when fonts load or the container resizes.
-  useEffect(() => {
-    const stage = ref.current;
-    if (!stage || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      if (!stage.style.width) restWidth.current = stage.getBoundingClientRect().width;
-    });
-    observer.observe(stage);
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) delete node.dataset.offscreen; else node.dataset.offscreen = "";
+    }, { rootMargin: "64px" });
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  return (
-    <Tag
-      id={id}
-      className={[styles.shimmer, className].filter(Boolean).join(" ")}
-      data-state={active ? "active" : "idle"}
-      aria-busy={active || undefined}
-    >
-      <span ref={ref} className={styles.stage}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <m.span
-            key={children}
-            className={styles.label}
-            style={{ backgroundImage }}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: "0em", filter: "blur(0px)" }}
-            exit={
-              reduced
-                ? { opacity: 0, transition: { duration: motionTokens.duration.instant } }
-                : {
-                    opacity: 0,
-                    y: "-0.24em",
-                    filter: `blur(${motionTokens.blur.subtle}px)`,
-                    transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] },
-                  }
-            }
-            transition={{
-              duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard,
-              ease: [...motionTokens.ease.enter],
-            }}
-          >
-            {children}
-          </m.span>
-        </AnimatePresence>
-      </span>
-    </Tag>
-  );
+  return <Tag id={id} className={[styles.shimmer, className].filter(Boolean).join(" ")} data-state={active ? "active" : "idle"} aria-busy={active || undefined} style={{ "--ts-duration": `${duration}s` } as CSSProperties}>
+    <span ref={ref} className={styles.stage}><span className={styles.label}>{children}</span></span>
+  </Tag>;
 }
 
 export default TextShimmer;

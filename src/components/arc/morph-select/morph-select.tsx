@@ -1,18 +1,8 @@
 "use client";
 
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { AnimatePresence, animate, m, useMotionValue, useReducedMotionConfig as useReducedMotion } from "motion/react";
-import type { Transition, Variants } from "motion/react";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type {
-  CSSProperties,
-  FocusEvent as ReactFocusEvent,
-  KeyboardEvent as ReactKeyboardEvent,
-  ReactNode,
-} from "react";
-
-import { motionTokens } from "../lib/motion-tokens";
-
 import styles from "./morph-select.module.css";
 
 export interface MorphSelectOption {
@@ -36,9 +26,10 @@ export interface MorphSelectGroup {
 export type MorphSelectItem = MorphSelectOption | MorphSelectGroup;
 
 /**
- * A select whose trigger is the list. Opening grows the trigger itself into the options surface, a highlight glides between options,
- * and the chosen option's label lifts out of the list and settles into the trigger while the trigger springs to its new width.
- * Supports groups, type-ahead, search for long lists, and the full listbox keyboard model.
+ * A select with a pill trigger and a list panel. Supports groups, type-ahead, search for long lists, and the full listbox keyboard model.
+ * Fork (MOTION.md): the trigger stays put and sizes itself; the list opens below it like popover (160ms fade and .98 scale in CSS
+ * on `data-state`) and closes at once. No trigger-to-panel morph, gliding highlight (a CSS background on the active option), label
+ * flight, value roll or blur. With search, the field sits at the top of the panel. No motion code.
  * Use it for compact property pickers and form fields with up to a few hundred options. Prefer a combobox when people mostly type free text.
  */
 export interface MorphSelectProps {
@@ -58,7 +49,7 @@ export interface MorphSelectProps {
   panelWidth?: number;
   /** Tallest the option list gets before it scrolls, in px. Defaults to 296. */
   maxListHeight?: number;
-  /** Which edge of the trigger stays put while the surface grows. */
+  /** Which edge of the trigger the list lines up with. */
   align?: "start" | "end";
   /** Adds a hidden input for native form submission. */
   name?: string;
@@ -67,40 +58,8 @@ export interface MorphSelectProps {
 }
 
 type Section = { key: string; label?: string; options: MorphSelectOption[] };
-type Change = { key: number; value: string | null; dir: number; fly: { x: number; y: number } | null };
 
-const { blur } = motionTokens;
-type Bezier = [number, number, number, number];
-const enter = [...motionTokens.ease.enter] as Bezier;
-const standard = [...motionTokens.ease.standard] as Bezier;
-/** Duration springs restated as stiffness and damping, so a retarget mid flight keeps the velocity it already has. */
-const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
-  return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 };
-};
-/* motion: these springs were hand-tuned around the shared tokens (all bounce-free, under 300ms) and stay as they are. */
-/** Opening lands in under 300ms and folding back is quicker; the highlight and chevron answer fastest of all. None of them overshoot. */
-const GROW = physical(0.28, 0),
-  SHRINK = physical(0.24, 0),
-  GLIDE = physical(0.18, 0),
-  WIDTH = physical(0.26, 0);
-/** Width that narrows never overshoots: dipping even half a pixel under the closed width ellipsizes the label and nudges the chevron. */
-const NARROW = physical(0.26, 0);
-/** The lifted label travels a touch faster than the surface folds, so the closing edge never catches it. */
-const FLY = physical(0.22, 0);
-const OPEN_RADIUS = 22;
-const TYPEAHEAD_RESET = 600,
-  PAGE = 8;
-
-const subscribe = () => () => {};
-function useReducedFlag() {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  return !!useReducedMotion() && hydrated;
-}
+const TYPEAHEAD_RESET = 600, PAGE = 8;
 
 const isGroup = (item: MorphSelectItem): item is MorphSelectGroup => "options" in item;
 
@@ -108,10 +67,7 @@ const isGroup = (item: MorphSelectItem): item is MorphSelectGroup => "options" i
 function normalize(items: MorphSelectItem[]): Section[] {
   const out: Section[] = [];
   items.forEach((item, index) => {
-    if (isGroup(item)) {
-      out.push({ key: `group-${index}`, label: item.label, options: item.options });
-      return;
-    }
+    if (isGroup(item)) { out.push({ key: `group-${index}`, label: item.label, options: item.options }); return; }
     const last = out[out.length - 1];
     if (last && !last.label) last.options.push(item);
     else out.push({ key: `loose-${index}`, options: [item] });
@@ -123,223 +79,51 @@ function matches(option: MorphSelectOption, needle: string) {
   return `${option.label} ${option.meta ?? ""} ${option.keywords ?? ""}`.toLowerCase().includes(needle);
 }
 
-/** Lid values roll with the list: a later option rises from below, an earlier one drops from above. */
-const valueVariants: Variants = {
-  enter: (change: Change) =>
-    change.fly
-      ? { opacity: 1, x: change.fly.x, y: change.fly.y, filter: "blur(0px)" }
-      : { opacity: 0, x: 0, y: `${change.dir * 0.4}em`, filter: `blur(${blur.subtle}px)` },
-  rest: { opacity: 1, x: 0, y: 0, filter: "blur(0px)" },
-  exit: (change: Change) => ({
-    opacity: 0,
-    x: 0,
-    y: change.fly ? "-0.3em" : `${change.dir * -0.45}em`,
-    filter: `blur(${blur.subtle}px)`,
-    transition: { duration: motionTokens.duration.instant, ease: standard },
-  }),
-};
-const valueFade: Variants = {
-  enter: { opacity: 0 },
-  rest: { opacity: 1, x: 0, y: 0, filter: "blur(0px)" },
-  exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } },
-};
-
-/** The closed trigger's width, rounded up. offsetWidth rounds to the nearest pixel, and half a pixel short is enough to ellipsize the label. */
-const triggerWidth = (node: HTMLElement) => {
-  const exact = node.getBoundingClientRect().width,
-    rounded = node.offsetWidth;
-  // Under a scaled ancestor the rect is scaled too, so fall back to the layout width with a pixel of slack.
-  return Math.abs(exact - rounded) <= 0.5 ? Math.ceil(exact - 0.01) : rounded + 1;
-};
-
-export function MorphSelect({
-  label,
-  hideLabel = false,
-  items,
-  value,
-  defaultValue = null,
-  onValueChange,
-  placeholder = "Select",
-  searchable = "auto",
-  searchPlaceholder,
-  panelWidth = 272,
-  maxListHeight = 296,
-  align = "start",
-  name,
-  disabled = false,
-  className,
-}: MorphSelectProps) {
-  const reduced = useReducedFlag();
+export function MorphSelect({ label, hideLabel = false, items, value, defaultValue = null, onValueChange, placeholder = "Select", searchable = "auto", searchPlaceholder,
+  panelWidth = 272, maxListHeight = 296, align = "start", name, disabled = false, className }: MorphSelectProps) {
   const uid = useId();
-  const labelId = `${uid}-label`,
-    listId = `${uid}-list`,
-    optionId = (index: number) => `${uid}-option-${index}`;
+  const labelId = `${uid}-label`, listId = `${uid}-list`, optionId = (index: number) => `${uid}-option-${index}`;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLSpanElement>(null);
-  const listFaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const slotRef = useRef<HTMLSpanElement>(null);
   const optionRefs = useRef(new Map<string, HTMLElement>());
 
   const sections = useMemo(() => normalize(items), [items]);
-  const all = useMemo(() => sections.flatMap((section) => section.options), [sections]);
+  const all = useMemo(() => sections.flatMap(section => section.options), [sections]);
   const indexOf = useMemo(() => new Map(all.map((option, index) => [option.value, index])), [all]);
   const canSearch = searchable === "auto" ? all.length > 8 : searchable;
 
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value !== undefined ? value : inner;
-  const selectedOption = selected === null ? undefined : all.find((option) => option.value === selected);
+  const selectedOption = selected === null ? undefined : all.find(option => option.value === selected);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string | null>(null);
-  const [change, setChange] = useState<Change>({ key: 0, value: null, dir: 1, fly: null });
 
   const needle = query.trim().toLowerCase();
-  const visibleSections = useMemo(
-    () =>
-      needle
-        ? sections
-            .map((section) => ({ ...section, options: section.options.filter((option) => matches(option, needle)) }))
-            .filter((section) => section.options.length)
-        : sections,
-    [needle, sections],
-  );
-  const enabled = useMemo(
-    () => visibleSections.flatMap((section) => section.options).filter((option) => !option.disabled),
-    [visibleSections],
-  );
-  const current =
-    active !== null && enabled.some((option) => option.value === active) ? active : (enabled[0]?.value ?? null);
+  const visibleSections = useMemo(() => needle
+    ? sections.map(section => ({ ...section, options: section.options.filter(option => matches(option, needle)) })).filter(section => section.options.length)
+    : sections, [needle, sections]);
+  const enabled = useMemo(() => visibleSections.flatMap(section => section.options).filter(option => !option.disabled), [visibleSections]);
+  const current = active !== null && enabled.some(option => option.value === active) ? active : enabled[0]?.value ?? null;
   const resultCount = visibleSections.reduce((sum, section) => sum + section.options.length, 0);
 
-  /* The shape: one surface whose width, height, and corners spring between the trigger and the open list. */
-  const anchorW = useMotionValue<number | string>("auto");
-  const shapeW = useMotionValue<number | string>("100%"),
-    shapeH = useMotionValue<number | string>("100%"),
-    radius = useMotionValue(22);
-  const sizes = useRef({ trigger: 0, lid: 0, listW: 0, listH: 0 });
-  const live = useRef({ open: false, reduced: false, measured: false });
-  useLayoutEffect(() => {
-    live.current.reduced = reduced;
-  }, [reduced]);
-
-  const place = useCallback(
-    (animated: boolean) => {
-      const { trigger, lid, listW, listH } = sizes.current;
-      if (!trigger || !lid) return;
-      const isOpen = live.current.open;
-      const next = isOpen
-        ? { w: Math.max(trigger, listW), h: lid + listH, r: OPEN_RADIUS }
-        : { w: trigger, h: lid, r: lid / 2 };
-      if (!animated || live.current.reduced || !live.current.measured) {
-        anchorW.jump(trigger);
-        shapeW.jump(next.w);
-        shapeH.jump(next.h);
-        radius.jump(next.r);
-        live.current.measured = true;
-        return;
-      }
-      const lastW = typeof shapeW.get() === "number" ? (shapeW.get() as number) : next.w;
-      const lastH = typeof shapeH.get() === "number" ? (shapeH.get() as number) : next.h;
-      const lastAnchor = typeof anchorW.get() === "number" ? (anchorW.get() as number) : trigger;
-      const transition = next.w * next.h >= lastW * lastH ? GROW : SHRINK;
-      animate(anchorW, trigger, trigger < lastAnchor ? NARROW : WIDTH);
-      animate(shapeW, next.w, isOpen ? transition : next.w < lastW ? NARROW : WIDTH);
-      animate(shapeH, next.h, transition);
-      animate(radius, next.r, transition);
-    },
-    [anchorW, radius, shapeH, shapeW],
-  );
-
-  useLayoutEffect(() => {
-    const measure = measureRef.current,
-      face = listFaceRef.current,
-      root = rootRef.current;
-    if (!measure || !face || !root) return;
-    const read = () => {
-      const previous = sizes.current;
-      // The open list is never narrower than the trigger; the width goes to CSS directly so a new label never waits on a render.
-      root.style.setProperty("--ms-trigger-w", `${triggerWidth(measure)}px`);
-      const next = {
-        trigger: triggerWidth(measure),
-        lid: measure.offsetHeight,
-        listW: face.offsetWidth,
-        listH: face.offsetHeight,
-      };
-      const changed =
-        next.trigger !== previous.trigger ||
-        next.lid !== previous.lid ||
-        (live.current.open && (next.listW !== previous.listW || next.listH !== previous.listH));
-      sizes.current = next;
-      if (changed) place(live.current.measured);
-    };
-    read();
-    root.dataset.ready = "";
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(read);
-    observer.observe(measure);
-    observer.observe(face);
-    return () => observer.disconnect();
-  }, [place]);
-
-  useLayoutEffect(() => {
-    if (live.current.open === open) return;
-    live.current.open = open;
-    // A pick changes the label and closes in the same commit, so both faces are read fresh before the shape moves.
-    const face = listFaceRef.current,
-      measure = measureRef.current;
-    if (face && measure) {
-      rootRef.current?.style.setProperty("--ms-trigger-w", `${triggerWidth(measure)}px`);
-      sizes.current = {
-        trigger: triggerWidth(measure),
-        lid: measure.offsetHeight,
-        listW: face.offsetWidth,
-        listH: face.offsetHeight,
-      };
-    }
-    place(true);
-  }, [open, place]);
-
-  /* The highlight glides between options on its own spring and fades when nothing is active. */
-  const hy = useMotionValue(0),
-    hh = useMotionValue(0),
-    ho = useMotionValue(0);
+  /* The active option keeps itself in view when the keyboard or a search moves it. */
   const scrollIntent = useRef(false);
-  /** Keyboard moves are frequent and repeat fast, so the highlight lands at once; only a pointer gets the glide. */
-  const jumpHighlight = useRef(false);
   useLayoutEffect(() => {
     const node = open && current !== null ? optionRefs.current.get(current) : undefined;
-    if (!node) {
-      animate(ho, 0, { duration: reduced || !open ? 0 : motionTokens.duration.instant, ease: standard });
-      return;
-    }
-    const top = node.offsetTop,
-      height = node.offsetHeight;
-    const jump = jumpHighlight.current;
-    jumpHighlight.current = false;
-    if (ho.get() < 0.05 || reduced || jump) {
-      hy.jump(top);
-      hh.jump(height);
-    } else {
-      animate(hy, top, GLIDE);
-      animate(hh, height, GLIDE);
-    }
-    animate(ho, 1, { duration: reduced ? 0 : motionTokens.duration.instant, ease: enter });
     const scroller = scrollRef.current;
-    if (scroller && scrollIntent.current) {
-      scrollIntent.current = false;
-      const pad = 6;
-      if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
-      else if (top + height > scroller.scrollTop + scroller.clientHeight - pad)
-        scroller.scrollTop = top + height - scroller.clientHeight + pad;
-    }
-  }, [current, hh, ho, hy, open, reduced, visibleSections]);
+    if (!node || !scroller || !scrollIntent.current) return;
+    scrollIntent.current = false;
+    const top = node.offsetTop, height = node.offsetHeight, pad = 6;
+    if (top < scroller.scrollTop + pad) scroller.scrollTop = top - pad;
+    else if (top + height > scroller.scrollTop + scroller.clientHeight - pad) scroller.scrollTop = top + height - scroller.clientHeight + pad;
+  }, [current, open, visibleSections]);
 
-  /* Focus lands in the lid: the search field when there is one, otherwise the trigger that keeps the active option. */
+  /* Focus moves to the search field when there is one, otherwise it stays on the trigger that keeps the active option. */
   const pendingFocus = useRef<"trigger" | "input" | null>(null);
   useLayoutEffect(() => {
     const target = pendingFocus.current;
@@ -369,25 +153,9 @@ export function MorphSelect({
     setOpen(false);
   }, []);
 
-  const commit = (option: MorphSelectOption | undefined, source?: HTMLElement | null) => {
+  const commit = (option: MorphSelectOption | undefined) => {
     if (!option || option.disabled) return;
     if (option.value !== selected) {
-      let fly: Change["fly"] = null;
-      const slot = slotRef.current;
-      const part = source?.querySelector<HTMLElement>("[data-part='value']");
-      if (!reduced && part && slot) {
-        const from = part.getBoundingClientRect(),
-          to = slot.getBoundingClientRect();
-        fly = { x: from.left - to.left, y: from.top + from.height / 2 - (to.top + to.height / 2) };
-      }
-      const from = selected === null ? -1 : (indexOf.get(selected) ?? -1),
-        to = indexOf.get(option.value) ?? 0;
-      setChange((last) => ({
-        key: last.key + 1,
-        value: option.value,
-        dir: from < 0 ? 1 : Math.sign(to - from) || 1,
-        fly,
-      }));
       if (value === undefined) setInner(option.value);
       onValueChange?.(option.value, option);
     }
@@ -395,25 +163,23 @@ export function MorphSelect({
   };
 
   const typeTo = (char: string) => {
-    const now = performance.now(),
-      state = typeahead.current;
+    const now = performance.now(), state = typeahead.current;
     state.buffer = now - state.at > TYPEAHEAD_RESET ? char : state.buffer + char;
     state.at = now;
     const buffer = state.buffer.toLowerCase();
-    const repeated = buffer.split("").every((letter) => letter === buffer[0]);
+    const repeated = buffer.split("").every(letter => letter === buffer[0]);
     const search = repeated ? buffer[0]! : buffer;
-    const pool = all.filter((option) => !option.disabled);
+    const pool = all.filter(option => !option.disabled);
     const from = open ? current : selected;
-    const at = pool.findIndex((option) => option.value === from);
+    const at = pool.findIndex(option => option.value === from);
     const offset = repeated || buffer.length === 1 ? 1 : 0;
     const ordered = [...pool.slice(at + offset), ...pool.slice(0, at + offset)];
-    return ordered.find((option) => option.label.toLowerCase().startsWith(search));
+    return ordered.find(option => option.label.toLowerCase().startsWith(search));
   };
 
   const move = (to: string | null | undefined) => {
     if (to === undefined || to === null) return;
     scrollIntent.current = true;
-    if (to !== current) jumpHighlight.current = true;
     setActive(to);
   };
 
@@ -424,92 +190,41 @@ export function MorphSelect({
     const typing = performance.now() - typeahead.current.at < TYPEAHEAD_RESET && typeahead.current.buffer.length > 0;
 
     if (!open) {
-      if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || (key === " " && !typing)) {
-        event.preventDefault();
-        openList();
-        return;
-      }
-      if (key === "Home" || key === "End") {
-        event.preventDefault();
-        const pool = all.filter((option) => !option.disabled);
-        openList((key === "Home" ? pool[0] : pool[pool.length - 1])?.value ?? null);
-        return;
-      }
+      if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || (key === " " && !typing)) { event.preventDefault(); openList(); return; }
+      if (key === "Home" || key === "End") { event.preventDefault(); const pool = all.filter(option => !option.disabled); openList((key === "Home" ? pool[0] : pool[pool.length - 1])?.value ?? null); return; }
       if (printable) {
         event.preventDefault();
         if (canSearch) openList(undefined, key);
-        else {
-          const hit = typeTo(key);
-          openList(hit?.value ?? selected);
-        }
+        else { const hit = typeTo(key); openList(hit?.value ?? selected); }
       }
       return;
     }
 
-    const at = enabled.findIndex((option) => option.value === current);
+    const at = enabled.findIndex(option => option.value === current);
     const caretKeys = fromInput && query.length > 0;
     switch (key) {
-      case "ArrowDown":
-        event.preventDefault();
-        move(enabled[Math.min(enabled.length - 1, at + 1)]?.value);
-        return;
+      case "ArrowDown": event.preventDefault(); move(enabled[Math.min(enabled.length - 1, at + 1)]?.value); return;
       case "ArrowUp":
         event.preventDefault();
-        if (event.altKey) {
-          commit(enabled[at], optionRefs.current.get(current ?? ""));
-          return;
-        }
-        move(enabled[Math.max(0, at - 1)]?.value);
-        return;
-      case "PageDown":
-        event.preventDefault();
-        move(enabled[Math.min(enabled.length - 1, at + PAGE)]?.value);
-        return;
-      case "PageUp":
-        event.preventDefault();
-        move(enabled[Math.max(0, at - PAGE)]?.value);
-        return;
-      case "Home":
-        if (caretKeys) return;
-        event.preventDefault();
-        move(enabled[0]?.value);
-        return;
-      case "End":
-        if (caretKeys) return;
-        event.preventDefault();
-        move(enabled[enabled.length - 1]?.value);
-        return;
-      case "Enter":
-        event.preventDefault();
-        commit(enabled[at], optionRefs.current.get(current ?? ""));
-        return;
-      case "Escape":
-        event.preventDefault();
-        event.stopPropagation();
-        close(true);
-        return;
-      case "Tab":
-        close(false);
-        return;
+        if (event.altKey) { commit(enabled[at]); return; }
+        move(enabled[Math.max(0, at - 1)]?.value); return;
+      case "PageDown": event.preventDefault(); move(enabled[Math.min(enabled.length - 1, at + PAGE)]?.value); return;
+      case "PageUp": event.preventDefault(); move(enabled[Math.max(0, at - PAGE)]?.value); return;
+      case "Home": if (caretKeys) return; event.preventDefault(); move(enabled[0]?.value); return;
+      case "End": if (caretKeys) return; event.preventDefault(); move(enabled[enabled.length - 1]?.value); return;
+      case "Enter": event.preventDefault(); commit(enabled[at]); return;
+      case "Escape": event.preventDefault(); event.stopPropagation(); close(true); return;
+      case "Tab": close(false); return;
     }
     if (fromInput) return;
-    if (key === " " && !typing) {
-      event.preventDefault();
-      commit(enabled[at], optionRefs.current.get(current ?? ""));
-      return;
-    }
-    if (printable) {
-      event.preventDefault();
-      move(typeTo(key)?.value);
-    }
+    if (key === " " && !typing) { event.preventDefault(); commit(enabled[at]); return; }
+    if (printable) { event.preventDefault(); move(typeTo(key)?.value); }
   };
 
-  // A press outside or focus leaving the control folds the list back into the trigger.
+  // A press outside or focus leaving the control closes the list.
   useEffect(() => {
     if (!open) return;
-    const down = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close(false);
-    };
+    const down = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) close(false); };
     document.addEventListener("pointerdown", down);
     return () => document.removeEventListener("pointerdown", down);
   }, [close, open]);
@@ -520,286 +235,78 @@ export function MorphSelect({
 
   const onQuery = (next: string) => {
     setQuery(next);
-    // Filtering reshuffles the rows, so the highlight lands on the first match instead of travelling there.
-    jumpHighlight.current = true;
     setActive(null);
     scrollIntent.current = true;
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     const text = next.trim().toLowerCase();
-    const count = text ? all.filter((option) => matches(option, text)).length : all.length;
-    setAnnouncement(text ? (count ? `${count} ${count === 1 ? "option" : "options"}` : "No matches") : "");
+    const count = text ? all.filter(option => matches(option, text)).length : all.length;
+    setAnnouncement(text ? count ? `${count} ${count === 1 ? "option" : "options"}` : "No matches" : "");
   };
 
-  const renderValue = (option: MorphSelectOption | undefined) =>
-    option ? (
-      <>
-        {option.icon && (
-          <span className={styles.icon} aria-hidden="true">
-            {option.icon}
-          </span>
-        )}
-        <span className={styles.valueText}>{option.label}</span>
-      </>
-    ) : (
-      <span className={styles.placeholder}>{placeholder}</span>
-    );
+  const renderValue = (option: MorphSelectOption | undefined) => option
+    ? <>{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}<span className={styles.valueText}>{option.label}</span></>
+    : <span className={styles.placeholder}>{placeholder}</span>;
 
-  const showSearch = open && canSearch;
-  const layerKey = selected ?? "__empty";
-  const changeForLayer: Change = change.value === selected ? change : { ...change, fly: null };
   const rootStyle = { "--ms-panel-w": `${panelWidth}px`, "--ms-list-max": `${maxListHeight}px` } as CSSProperties;
 
-  return (
-    <div
-      ref={rootRef}
-      className={[styles.root, className].filter(Boolean).join(" ")}
-      style={rootStyle}
-      data-open={open || undefined}
-      data-align={align}
-      data-disabled={disabled || undefined}
-      onBlur={onBlur}
-    >
-      <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>
-        {label}
-      </span>
+  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={rootStyle} data-open={open || undefined} data-align={align} data-disabled={disabled || undefined} onBlur={onBlur}>
+    <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>{label}</span>
 
-      <m.div className={styles.anchor} style={{ width: anchorW }}>
-        {/* Sizes the closed trigger. It holds the chosen label with the trigger's own padding, so the width spring has a target before anything moves. */}
-        <span ref={measureRef} className={`${styles.trigger} ${styles.measure}`} aria-hidden="true">
-          {renderValue(selectedOption)}
-        </span>
+    <div className={styles.anchor}>
+      <button ref={triggerRef} type="button" className={styles.trigger} role="combobox" aria-labelledby={labelId} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && !canSearch && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
+        disabled={disabled}
+        onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } if (open) close(true); else openList(); }}
+        onKeyDown={event => onKey(event, false)} onKeyUp={event => { if (event.key === " ") window.setTimeout(() => { suppressClick.current = false; }); }}>
+        <span className={styles.slot}>{renderValue(selectedOption)}</span>
+        <span className={styles.chevron} aria-hidden="true"><ChevronDown size={16} strokeWidth={1.75} /></span>
+      </button>
 
-        <m.div className={styles.shape} style={{ width: shapeW, height: shapeH, borderRadius: radius }}>
-          <div className={styles.lid}>
-            <button
-              ref={triggerRef}
-              type="button"
-              className={styles.trigger}
-              role="combobox"
-              aria-labelledby={labelId}
-              aria-haspopup="listbox"
-              aria-expanded={open}
-              aria-controls={listId}
-              aria-activedescendant={
-                open && !canSearch && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined
-              }
-              disabled={disabled}
-              inert={showSearch || undefined}
-              tabIndex={showSearch ? -1 : 0}
-              onClick={() => {
-                if (suppressClick.current) {
-                  suppressClick.current = false;
-                  return;
-                }
-                if (open) close(true);
-                else openList();
-              }}
-              onKeyDown={(event) => onKey(event, false)}
-              onKeyUp={(event) => {
-                if (event.key === " ")
-                  window.setTimeout(() => {
-                    suppressClick.current = false;
-                  });
-              }}
-            >
-              <span ref={slotRef} className={styles.slot} data-hidden={showSearch || undefined}>
-                <AnimatePresence initial={false} custom={changeForLayer}>
-                  <m.span
-                    key={layerKey}
-                    className={styles.layer}
-                    custom={changeForLayer}
-                    variants={reduced ? valueFade : valueVariants}
-                    initial="enter"
-                    animate="rest"
-                    exit="exit"
-                    transition={
-                      reduced
-                        ? { duration: motionTokens.duration.instant }
-                        : changeForLayer.fly
-                          ? { x: FLY, y: FLY, opacity: { duration: 0 } }
-                          : {
-                              y: GLIDE,
-                              opacity: { duration: motionTokens.duration.fast, ease: enter },
-                              filter: { duration: motionTokens.duration.fast, ease: enter },
-                            }
-                    }
-                  >
-                    {renderValue(selectedOption)}
-                  </m.span>
-                </AnimatePresence>
-              </span>
-            </button>
-
-            {canSearch && (
-              <m.div
-                className={styles.searchRow}
-                inert={!showSearch || undefined}
-                initial={false}
-                animate={
-                  showSearch
-                    ? { opacity: 1, filter: "blur(0px)" }
-                    : { opacity: 0, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }
-                }
-                transition={
-                  showSearch
-                    ? { duration: motionTokens.duration.fast, ease: enter, delay: reduced ? 0 : 0.02 }
-                    : { duration: motionTokens.duration.instant, ease: standard }
-                }
-              >
-                <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
-                <input
-                  ref={inputRef}
-                  className={styles.input}
-                  type="text"
-                  role="combobox"
-                  aria-label={`Search ${label.toLowerCase()}`}
-                  aria-expanded={open}
-                  aria-controls={listId}
-                  aria-autocomplete="list"
-                  aria-activedescendant={open && current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
-                  placeholder={searchPlaceholder ?? selectedOption?.label ?? "Search"}
-                  value={query}
-                  autoComplete="off"
-                  spellCheck={false}
-                  onChange={(event) => onQuery(event.target.value)}
-                  onKeyDown={(event) => onKey(event, true)}
-                />
-                <AnimatePresence initial={false}>
-                  {query && (
-                    <m.button
-                      key="clear"
-                      type="button"
-                      className={styles.clear}
-                      aria-label="Clear search"
-                      onPointerDown={(event) => event.preventDefault()}
-                      onClick={() => {
-                        onQuery("");
-                        inputRef.current?.focus();
-                      }}
-                      initial={{ opacity: 0, scale: 0.7 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.7, transition: { duration: motionTokens.duration.instant } }}
-                      transition={reduced ? { duration: 0 } : GLIDE}
-                    >
-                      <X size={14} strokeWidth={1.75} aria-hidden="true" />
-                    </m.button>
-                  )}
-                </AnimatePresence>
-                <button
-                  type="button"
-                  className={styles.closeHit}
-                  aria-label={`Close ${label.toLowerCase()}`}
-                  onClick={() => close(true)}
-                />
-              </m.div>
-            )}
-
-            <m.span
-              className={styles.chevron}
-              aria-hidden="true"
-              initial={false}
-              animate={{ rotate: open ? 180 : 0 }}
-              transition={reduced ? { duration: 0 } : GLIDE}
-            >
-              <ChevronDown size={16} strokeWidth={1.75} />
-            </m.span>
+      {open && <div className={styles.panel} data-state="open">
+        {canSearch && <div className={styles.searchRow}>
+          <Search className={styles.searchIcon} size={16} strokeWidth={1.75} aria-hidden="true" />
+          <input ref={inputRef} className={styles.input} type="text" role="combobox" aria-label={`Search ${label.toLowerCase()}`} aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
+            aria-activedescendant={current !== null ? optionId(indexOf.get(current) ?? 0) : undefined}
+            placeholder={searchPlaceholder ?? selectedOption?.label ?? "Search"} value={query} autoComplete="off" spellCheck={false}
+            onChange={event => onQuery(event.target.value)} onKeyDown={event => onKey(event, true)} />
+          {query && <button type="button" className={styles.clear} aria-label="Clear search" onPointerDown={event => event.preventDefault()}
+            onClick={() => { onQuery(""); inputRef.current?.focus(); }}>
+            <X size={14} strokeWidth={1.75} aria-hidden="true" />
+          </button>}
+        </div>}
+        <div ref={scrollRef} className={styles.scroll}>
+          <div id={listId} className={styles.options} role="listbox" aria-labelledby={labelId}>
+            {visibleSections.map(section => {
+              const rows = section.options.map(option => {
+                const index = indexOf.get(option.value) ?? 0;
+                const isSelected = option.value === selected, isActive = option.value === current;
+                return <div key={option.value} id={optionId(index)} role="option" aria-selected={isSelected} aria-disabled={option.disabled || undefined}
+                  className={styles.option} data-active={isActive || undefined}
+                  ref={node => { if (node) optionRefs.current.set(option.value, node); else optionRefs.current.delete(option.value); }}
+                  onPointerMove={event => { if (event.pointerType === "mouse" && !option.disabled && option.value !== current) setActive(option.value); }}
+                  onPointerDown={event => event.preventDefault()}
+                  onClick={() => commit(option)}>
+                  <span className={styles.optionValue}>{option.icon && <span className={styles.icon} aria-hidden="true">{option.icon}</span>}<span className={styles.valueText}>{option.label}</span></span>
+                  {option.meta && <span className={styles.meta}>{option.meta}</span>}
+                  <span className={styles.check} data-on={isSelected || undefined} aria-hidden="true"><Check size={16} strokeWidth={1.75} /></span>
+                </div>;
+              });
+              return section.label
+                ? <div key={section.key} role="group" aria-labelledby={`${uid}-${section.key}`} className={styles.group}>
+                  <div id={`${uid}-${section.key}`} className={styles.groupLabel} role="presentation">{section.label}</div>
+                  {rows}
+                </div>
+                : <div key={section.key} role="presentation" className={styles.group}>{rows}</div>;
+            })}
+            {resultCount === 0 && <p className={styles.empty}>No matches for “{query.trim()}”</p>}
           </div>
-
-          <m.div
-            ref={listFaceRef}
-            className={styles.listFace}
-            inert={!open || undefined}
-            aria-hidden={!open || undefined}
-            initial={false}
-            animate={
-              open
-                ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                : { opacity: 0, y: reduced ? 0 : -4, filter: reduced ? "blur(0px)" : `blur(${blur.subtle}px)` }
-            }
-            transition={
-              open
-                ? {
-                    y: GROW,
-                    opacity: { duration: motionTokens.duration.fast, ease: enter, delay: reduced ? 0 : 0.03 },
-                    filter: { duration: motionTokens.duration.fast, ease: enter, delay: reduced ? 0 : 0.03 },
-                  }
-                : { duration: motionTokens.duration.instant, ease: standard }
-            }
-          >
-            <div ref={scrollRef} className={styles.scroll}>
-              <div id={listId} className={styles.options} role="listbox" aria-labelledby={labelId}>
-                <m.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
-                {visibleSections.map((section) => {
-                  const rows = section.options.map((option) => {
-                    const index = indexOf.get(option.value) ?? 0;
-                    const isSelected = option.value === selected,
-                      isActive = option.value === current;
-                    return (
-                      <div
-                        key={option.value}
-                        id={optionId(index)}
-                        role="option"
-                        aria-selected={isSelected}
-                        aria-disabled={option.disabled || undefined}
-                        className={styles.option}
-                        data-active={isActive || undefined}
-                        ref={(node) => {
-                          if (node) optionRefs.current.set(option.value, node);
-                          else optionRefs.current.delete(option.value);
-                        }}
-                        onPointerMove={(event) => {
-                          if (event.pointerType === "mouse" && !option.disabled && option.value !== current)
-                            setActive(option.value);
-                        }}
-                        onPointerDown={(event) => event.preventDefault()}
-                        onClick={(event) => commit(option, event.currentTarget)}
-                      >
-                        <span className={styles.optionValue} data-part="value">
-                          {option.icon && (
-                            <span className={styles.icon} aria-hidden="true">
-                              {option.icon}
-                            </span>
-                          )}
-                          <span className={styles.valueText}>{option.label}</span>
-                        </span>
-                        {option.meta && <span className={styles.meta}>{option.meta}</span>}
-                        <span className={styles.check} data-on={isSelected || undefined} aria-hidden="true">
-                          <Check size={16} strokeWidth={1.75} />
-                        </span>
-                      </div>
-                    );
-                  });
-                  return section.label ? (
-                    <div
-                      key={section.key}
-                      role="group"
-                      aria-labelledby={`${uid}-${section.key}`}
-                      className={styles.group}
-                    >
-                      <div id={`${uid}-${section.key}`} className={styles.groupLabel} role="presentation">
-                        {section.label}
-                      </div>
-                      {rows}
-                    </div>
-                  ) : (
-                    <div key={section.key} role="presentation" className={styles.group}>
-                      {rows}
-                    </div>
-                  );
-                })}
-                {resultCount === 0 && <p className={styles.empty}>No matches for “{query.trim()}”</p>}
-              </div>
-            </div>
-          </m.div>
-        </m.div>
-      </m.div>
-
-      {name && <input type="hidden" name={name} value={selected ?? ""} />}
-      <span className={styles.srOnly} role="status" aria-live="polite">
-        {announcement}
-      </span>
+        </div>
+      </div>}
     </div>
-  );
+
+    {name && <input type="hidden" name={name} value={selected ?? ""} />}
+    <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
+  </div>;
 }
 
 export default MorphSelect;
