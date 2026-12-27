@@ -32,6 +32,6 @@ Conventional Commits with imperative subjects of 72 characters or fewer. Describ
 
 Keep credentials out of source control; pass signing secrets through CI. Add privileged behavior as a Rust command with validated input, list its permission in `src-tauri/permissions/app-commands.toml`, and never grant a plugin to the webview directly. Keep the CSP, `withGlobalTauri: false`, and the navigation guard. Before tagging, run `pnpm run check`, `node scripts/verify-config.mjs --strict`, and a smoke test of each platform. See `SECURITY.md` and `README.md`.
 
-## GitHub Actions cost (do not reverse)
+## GitHub Actions
 
-The Actions quota is limited and macOS minutes bill 10x, Windows 2x. Do not add `push`, `pull_request`, `merge_group` or `schedule` triggers to checks and tests, do not make macOS or Windows run by default, and do not remove `fail-fast`, `timeout-minutes` or `concurrency` from the workflows. Every `upload-artifact` step keeps `retention-days: 1`. Debug locally, not in CI. Reasons and what runs in `.github/README.md`.
+Before you touch `.github/workflows/`, read `.github/README.md`.
