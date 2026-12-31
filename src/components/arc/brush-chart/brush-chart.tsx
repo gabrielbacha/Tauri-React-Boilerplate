@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { canDraw, isTime, leftOut, readable } from "../lib/chart-values";
 import styles from "./brush-chart.module.css";
 
 export interface BrushChartDatum {
-  /** A point in time, as a Date or epoch milliseconds. Points must be in ascending order. */
+  /** A point in time, as a Date or epoch milliseconds. Points must be in ascending order. A point without a valid date and value is left out, and a line under the chart says so. */
   date: Date | number;
   value: number;
 }
@@ -72,14 +73,14 @@ function niceTop(high: number) {
   return { top: hi, step: hi / 4 };
 }
 
-/** Calendar ticks that fit the width: days, weeks, then months, quarters, and years, each landing on a real boundary. */
-function timeTicks(start: number, end: number, width: number) {
+/** Calendar ticks that fit the width: days, weeks, then months, quarters, years, and round numbers of years, each landing on a real boundary. Exported for the test. */
+export function timeTicks(start: number, end: number, width: number) {
   const room = Math.max(2, Math.floor(width / 76)), span = end - start;
   for (const days of [1, 2, 7, 14]) {
     if (span / (days * DAY) > room) continue;
     const ticks: { t: number; label: string }[] = [];
     let t = Math.ceil(start / DAY) * DAY;
-    if (days >= 7) while (new Date(t).getUTCDay() !== 1) t += DAY;
+    if (days >= 7) t += ((8 - new Date(t).getUTCDay()) % 7) * DAY;
     for (; t <= end; t += days * DAY) ticks.push({ t, label: dayTick.format(t) });
     return ticks;
   }
@@ -91,14 +92,18 @@ function timeTicks(start: number, end: number, width: number) {
     for (;;) {
       y += Math.floor(m / 12); m %= 12;
       const t = Date.UTC(y, m, 1);
-      if (t > end) break;
+      // Past the last date JavaScript knows, t is NaN.
+      if (!(t <= end)) break;
       if (m % months === 0) ticks.push({ t, label: m === 0 ? yearTick.format(t) : monthTick.format(t) });
       m += 1;
     }
     return ticks;
   }
   const ticks: { t: number; label: string }[] = [];
-  for (let y = new Date(start).getUTCFullYear() + 1; Date.UTC(y, 0, 1) <= end; y++) ticks.push({ t: Date.UTC(y, 0, 1), label: String(y) });
+  const years = span / (365.25 * DAY), january = (y: number) => new Date(0).setUTCFullYear(y, 0, 1);
+  let every = 1;
+  for (let at = 1; years / every > room; at++) every = [1, 2, 5][at % 3]! * 10 ** Math.floor(at / 3);
+  for (let y = Math.ceil((new Date(start).getUTCFullYear() + 1) / every) * every; january(y) <= end; y += every) ticks.push({ t: january(y), label: String(y) });
   return ticks;
 }
 
@@ -144,7 +149,7 @@ function useWidth<T extends HTMLElement>() {
   return [node, width] as const;
 }
 
-export function BrushChart({ data, label, unit = "", formatValue = value => grouped.format(value), formatTick = value => compact.format(value), formatDate = date => fullDate.format(date), annotations = [], range, defaultRange, onRangeChange, minSpan = 7 * DAY, height = 240, overviewHeight = 52, emptyLabel = "No data yet", ref, className }: BrushChartProps) {
+export function BrushChart({ data, label, unit = "", formatValue = value => readable(value, grouped), formatTick = value => readable(value, compact), formatDate = date => fullDate.format(date), annotations = [], range, defaultRange, onRangeChange, minSpan = 7 * DAY, height = 240, overviewHeight = 52, emptyLabel = "No data yet", ref, className }: BrushChartProps) {
   const uid = `brush${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
   const tip = useRef<HTMLDivElement>(null);
@@ -152,7 +157,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const [plot, width] = useWidth<HTMLDivElement>();
   const [strip, stripWidth] = useWidth<HTMLDivElement>();
 
-  const points = useMemo(() => data.map(item => ({ t: time(item.date), value: item.value })), [data]);
+  const points = useMemo(() => data.map(item => ({ t: time(item.date), value: item.value })).filter(point => isTime(point.t) && canDraw(point.value)), [data]);
   // Zoomed out, a centred seven point average and its low to high band replace the raw line, so weekly noise reads as texture instead of a solid block.
   const smooth = useMemo(() => {
     const around = <T,>(index: number, read: (at: number) => T) => { const out: T[] = []; for (let at = Math.max(0, index - 3); at <= Math.min(points.length - 1, index + 3); at++) out.push(read(at)); return out; };
@@ -160,7 +165,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     // The band is averaged once more so its edges ease instead of stepping.
     return points.map((point, index) => { const near = around(index, (at): [number, number] => [raw[at]!.low, raw[at]!.high]); return { t: point.t, value: raw[index]!.value, low: near.reduce((sum, [low]) => sum + low, 0) / near.length, high: near.reduce((sum, [, high]) => sum + high, 0) / near.length }; });
   }, [points]);
-  const events = useMemo(() => annotations.map(item => ({ ...item, t: time(item.date) })).sort((a, b) => a.t - b.t), [annotations]);
+  const events = useMemo(() => annotations.map(item => ({ ...item, t: time(item.date) })).filter(item => isTime(item.t)).sort((a, b) => a.t - b.t), [annotations]);
   const empty = points.length < 2;
   const first = points[0]?.t ?? 0, lastT = points[points.length - 1]?.t ?? 1;
   const whole: [number, number] = [first, lastT];
@@ -333,6 +338,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     if (px - 14 - w >= Math.max(0, edge) && (at === 0 || px - 14 - w >= x(inWindow[at - 1]!.t) + 12)) { labelled.set(event.t, true); edge = px + 12; return; }
     edge = Math.max(edge, px + 12);
   });
+  const note = [leftOut(data.length - points.length, "point", "points"), leftOut(annotations.length - events.length, "event", "events")].filter(Boolean).join(" ");
   const announce = reading ? `${formatDate(new Date(reading.t))}, ${format(reading.value)}${eventAt ? `. ${eventAt.label}` : ""}` : "";
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${shortDate.format(first)} to ${shortDate.format(lastT)}. Showing ${windowText}.`;
 
@@ -398,6 +404,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
         </>}
       </div>
     </div>
+    {note && <p className={styles.note}>{note}</p>}
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
     <p className={styles.srOnly}>{summary}</p>
     {!empty && <div className={styles.srOnly}><table>

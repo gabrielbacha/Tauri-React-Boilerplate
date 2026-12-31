@@ -46,6 +46,9 @@
 .itemLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .itemShare { color: var(--foreground); font-size: var(--text-base); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; min-width: 3.2em; }
 
+/* Says what the chart leaves out, so cut data never passes for the whole picture. */
+.note { margin: var(--space-3) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
+
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

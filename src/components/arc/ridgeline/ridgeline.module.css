@@ -49,6 +49,9 @@
 .steps { display: inline-flex; gap: 2px; }
 .step { width: 18px; height: 10px; border-radius: calc(3px * var(--radius-scale, 1)); background: var(--ridge); }
 
+/* Says what the chart leaves out, so cut data never passes for the whole picture. */
+.note { margin: var(--space-3) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
+
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

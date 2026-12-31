@@ -1,13 +1,14 @@
 "use client";
 
 import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { canDraw, leftOut, readable, smallestSpan, ticksBetween } from "../lib/chart-values";
 import styles from "./ridgeline.module.css";
 
 export interface RidgelineSeries {
   /** Stable identity. A ridge that survives a data change keeps its row and highlight. */
   id: string;
   label: string;
-  /** Raw observations. The ridge is a smoothed density of these values. */
+  /** Raw observations. The ridge is a smoothed density of these values. NaN, the infinities and numbers too large to draw are left out, and a line under the chart says so. */
   values: number[];
 }
 
@@ -54,7 +55,7 @@ function quantile(sorted: number[], q: number) {
   return sorted[low]! + (sorted[high]! - sorted[low]!) * (at - low);
 }
 function statsOf(values: number[]): Stats {
-  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+  const sorted = values.filter(canDraw).sort((a, b) => a - b);
   return { sorted, n: sorted.length, min: sorted[0] ?? 0, max: sorted[sorted.length - 1] ?? 0, q1: quantile(sorted, .25), median: quantile(sorted, .5), q3: quantile(sorted, .75) };
 }
 function silverman(stats: Stats) {
@@ -114,7 +115,7 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   const tip = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => figure.current as HTMLElement);
   // A true minus sign keeps negative values tight and lined up with the tabular digits.
-  const format = (value: number) => formatValue ? formatValue(value) : `${grouped.format(value).replace("-", "\u2212")}${unit}`;
+  const format = (value: number) => formatValue ? formatValue(value) : `${readable(value, grouped).replace("-", "\u2212")}${unit}`;
 
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -134,9 +135,12 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
     const filled = stats.map((entry, index) => ({ entry, room: 2.5 * widths[index]! })).filter(({ entry }) => entry.n);
     let lo = domain?.[0] ?? Math.min(...filled.map(({ entry, room }) => entry.min - room));
     let hi = domain?.[1] ?? Math.max(...filled.map(({ entry, room }) => entry.max + room));
-    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) { lo = 0; hi = 1; }
+    if (!canDraw(lo) || !canDraw(hi)) { lo = 0; hi = 1; }
+    // Values so large that the room around them rounds away get a wider axis, and a kernel wide enough to show on it.
+    const least = Math.max(lo === hi ? 1 : 0, smallestSpan(lo, hi)), widened = Math.abs(hi - lo) < least;
+    if (widened) { const middle = lo + (hi - lo) / 2; lo = middle - least / 2; hi = middle + least / 2; }
     if (!domain) { const step = niceStep(hi - lo, 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
-    const curves = stats.map((entry, index) => entry.n ? density(entry, lo, hi, widths[index]!) : { xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)), ys: new Array(SAMPLES).fill(0) });
+    const curves = stats.map((entry, index) => entry.n ? density(entry, lo, hi, widened ? Math.max(widths[index]!, (hi - lo) / SAMPLES) : widths[index]!) : { xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)), ys: new Array(SAMPLES).fill(0) });
     const peak = Math.max(1e-9, ...curves.flatMap(curve => curve.ys));
     const shapes = new Map<string, Shape>(series.map((entry, index) => { const curve = curves[index]!, stat = stats[index]!; return [entry.id, { xs: curve.xs, ys: curve.ys.map(y => y / peak), row: index, q1: stat.q1, median: stat.median, q3: stat.q3 }]; }));
     return { stats: new Map(series.map((entry, index) => [entry.id, stats[index]!])), shapes, lo, hi };
@@ -166,8 +170,7 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
   // Axis ticks for the domain.
   const tickCount = Math.max(2, Math.floor(plotWidth / 72));
   const step = niceStep(model.hi - model.lo, tickCount);
-  const ticks: number[] = [];
-  for (let value = Math.ceil(model.lo / step) * step; value <= model.hi + 1e-9; value += step) ticks.push(Math.round(value * 1e6) / 1e6 || 0);
+  const ticks = ticksBetween(model.lo, model.hi, step, tickCount * 3);
 
   const activeStats = current ? model.stats.get(current) : undefined;
   const activeSeries = current ? series.find(entry => entry.id === current) : undefined;
@@ -225,7 +228,8 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
     else if (event.key === "Escape" && current) { event.preventDefault(); setCurrent(null); setCursor(null); }
   };
 
-  const empty = !series.length || series.every(entry => !entry.values.length);
+  const empty = !series.length || series.every(entry => !model.stats.get(entry.id)?.n);
+  const undrawn = series.reduce((sum, entry) => sum + entry.values.length - (model.stats.get(entry.id)?.n ?? 0), 0);
   /** Ridge tone: one hue, the first series color, from a light tint (low median) to full strength (high median), so the scale never passes through a muddy middle. */
   const toneOf = (t: number) => `color-mix(in oklab, var(--series-1) ${Math.round(38 + clamp(t, 0, 1) * 62)}%, var(--surface))`;
   const ridgeColor = (value: number) => tint ? toneOf((value - model.lo) / (model.hi - model.lo || 1)) : "var(--series-1)";
@@ -276,6 +280,7 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
       <span className={styles.steps}>{[0, .25, .5, .75, 1].map(step => <span key={step} className={styles.step} style={{ "--ridge": toneOf(step) } as CSSProperties} />)}</span>
       <span>{format(model.hi)}</span>
     </div>}
+    {undrawn > 0 && <p className={styles.note}>{leftOut(undrawn, "value", "values")}</p>}
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeSeries ? `${describe(activeSeries)}${reading ? `. ${percent.format(reading.below)} at or below ${format(reading.value)}` : ""}` : ""}</p>
     {!empty && <div className={styles.srOnly}><table>
       <caption>{label}</caption>

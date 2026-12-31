@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { canDraw, drawn, leftOut, readable, smallestSpan, ticksBetween } from "../lib/chart-values";
 import styles from "./line-chart.module.css";
 
 export interface LineChartSeries {
@@ -23,7 +24,7 @@ export interface LineChartDatum {
   label: string;
   /** Short label on the x axis, such as "Sep 15". Leave it out to keep the axis quiet at that point. */
   axisLabel?: string;
-  /** One value per series key. A missing value counts as zero. */
+  /** One value per series key. A missing value counts as zero. So does NaN, an infinity or a number too large to draw, and a line under the chart says so. */
   values: Record<string, number | undefined>;
 }
 
@@ -74,15 +75,11 @@ const clean = (value: number) => Number(value.toPrecision(12));
 
 /** Clean gridlines: the smallest step of 1, 2, 2.5, or 5 that covers the data in four rows or fewer, from zero unless the data dips below it. */
 function niceScale(low: number, high: number) {
-  const lo = Math.min(0, low), hi = Math.max(high, lo + 1);
+  const lo = Math.min(0, low), hi = Math.max(high, lo + Math.max(1, smallestSpan(lo, lo)));
   const span = hi - lo, magnitude = 10 ** Math.floor(Math.log10(span / 4));
   for (const factor of [1, 2, 2.5, 5, 10]) {
     const step = factor * magnitude, bottom = Math.floor(lo / step) * step, top = Math.ceil(hi / step) * step;
-    if ((top - bottom) / step <= 4 + 1e-9) {
-      const ticks: number[] = [];
-      for (let value = bottom; value <= top + step / 2; value += step) ticks.push(clean(value));
-      return { min: clean(bottom), max: clean(top), ticks };
-    }
+    if ((top - bottom) / step <= 4 + 1e-9) return { min: clean(bottom), max: clean(top), ticks: ticksBetween(bottom, top, step, 5) };
   }
   return { min: lo, max: hi, ticks: [lo, hi] };
 }
@@ -136,7 +133,7 @@ function axisPicks(data: LineChartDatum[], width: number) {
  * series is hidden (it fades in CSS), and the crosshair and tooltip move at once. Paths are rebuilt only when the data,
  * the scale or the plot size changes.
  */
-export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick = value => compact.format(value), hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", ref, className }: LineChartProps) {
+export function LineChart({ data, series, label, unit = "", height = 220, formatValue, formatTick = value => readable(value, compact), hiddenSeries, defaultHiddenSeries, onHiddenSeriesChange, onActiveChange, loading = false, emptyLabel = "No data for this range", legend, categoryLabel = "Date", curve = "smooth", ref, className }: LineChartProps) {
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
@@ -157,9 +154,9 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
 
   // Each series becomes a dense curve in data units; the scale fits only the series on show.
   const signature = `${curve}|${series.map(item => item.key).join(",")}|${data.map(item => `${item.key}:${series.map(line => item.values[line.key] ?? 0).join(",")}`).join(";")}`;
-  const targets = useMemo(() => new Map(series.map(line => [line.key, curveFor(data.map(item => item.values[line.key] ?? 0), curve === "smooth")])), [signature]); // eslint-disable-line react-hooks/exhaustive-deps
-  let low = Infinity, high = -Infinity;
-  for (const line of visible) for (const item of data) { const value = item.values[line.key] ?? 0; low = Math.min(low, value); high = Math.max(high, value); }
+  const targets = useMemo(() => new Map(series.map(line => [line.key, curveFor(data.map(item => drawn(item.values[line.key] ?? 0)), curve === "smooth")])), [signature]); // eslint-disable-line react-hooks/exhaustive-deps
+  let low = Infinity, high = -Infinity, undrawn = 0;
+  for (const line of visible) for (const item of data) { const raw = item.values[line.key] ?? 0, value = drawn(raw); if (!canDraw(raw)) undrawn++; low = Math.min(low, value); high = Math.max(high, value); }
   const range = Number.isFinite(low) ? niceScale(low, high) : null;
   // With every series hidden, the last scale stays so the gridlines do not jump.
   const [steady, setSteady] = useState(() => range ?? niceScale(0, 100));
@@ -235,7 +232,7 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (!empty && (event.pointerType === "mouse" || event.buttons)) setActive(pointAt(event.clientX)); };
 
-  const format = (value: number, line: LineChartSeries) => `${formatValue ? formatValue(value, line) : grouped.format(value)}${unit ? ` ${unit}` : ""}`;
+  const format = (value: number, line: LineChartSeries) => `${formatValue ? formatValue(value, line) : readable(value, grouped)}${unit ? ` ${unit}` : ""}`;
   const reading = index === null ? null : data[index];
   const valueText = reading ? `${reading.label}: ${visible.map(line => `${line.label} ${format(reading.values[line.key] ?? 0, line)}`).join(", ")}` : empty ? emptyLabel : `${visible.length} of ${series.length} series shown`;
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${data[0]!.label} to ${data[last]!.label}. ${visible.map(line => `${line.label}, latest ${format(data[last]!.values[line.key] ?? 0, line)}`).join(". ")}.`;
@@ -283,6 +280,7 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
         {picks.map(at => { const share = last > 0 ? at / last : .5; return <span key={`${data[at]!.key}:${data[at]!.axisLabel}`} className={styles.axisLabel} style={{ left: `${share * 100}%`, transform: `translateX(${-share * 100}%)` }}>{data[at]!.axisLabel}</span>; })}
       </div>
     </div>
+    {undrawn > 0 && <p className={styles.note}>{leftOut(undrawn, "value", "values", true)}</p>}
     <p className={styles.srOnly}>{summary}</p>
     {!empty && <div className={styles.srOnly}><table>
       <caption>{label}</caption>

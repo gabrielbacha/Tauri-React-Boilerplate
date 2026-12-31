@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from "react";
+import { canDraw, leftOut, readable } from "../lib/chart-values";
 import styles from "./activity-heatmap.module.css";
 
 export interface ActivityDay {
@@ -17,7 +18,11 @@ export interface ActivityDay {
  * Fork (MOTION.md): no wave-in on view, no recolor sweep, no rolling total, no tooltip glide, width spring or text blur.
  */
 export interface ActivityHeatmapProps {
-  /** One entry per day, oldest first. Days missing inside the range count as zero. */
+  /**
+   * One entry per day, oldest first. Days missing inside the range count as zero. The grid covers five years at most: past
+   * that it shows the five years with the most entries. A line under the chart reports entries outside them and entries
+   * without a valid date and count.
+   */
   days: ActivityDay[];
   /** Accessible name for the grid, such as "Contributions in 2025". */
   label: string;
@@ -43,20 +48,36 @@ type Model = {
   months: { month: number; col: number; label: string }[];
   /** How many days in the range sit at each level. */
   perLevel: number[];
+  /** Entries outside the range shown, and entries with no valid date or count. */
+  outside: number; invalid: number;
 };
 type Tip = { key: string; primary: string; secondary: string; value: number; anchor: HTMLElement };
 
 const DAY = 86_400_000;
+/** Five years. Each day is an element, so one wrong date must not stretch the grid over centuries. */
+const MAX_DAYS = 1827;
 const LEVELS = [0, 1, 2, 3, 4] as const;
-const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+const toUtc = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? Date.parse(`${iso}T00:00:00Z`) : NaN;
 const toIso = (time: number) => new Date(time).toISOString().slice(0, 10);
 
+/** The first and last day to show: every day when they fit in MAX_DAYS, otherwise the stretch that holds the most entries, the latest one on a tie. */
+function rangeOf(times: number[]): [number, number] {
+  const sorted = [...times].sort((a, b) => a - b);
+  let from = 0, best = 0, start = 0, end = 0;
+  for (let to = 0; to < sorted.length; to++) {
+    while (sorted[to]! - sorted[from]! >= MAX_DAYS * DAY) from++;
+    if (to - from + 1 >= best) { best = to - from + 1; start = sorted[from]!; end = sorted[to]!; }
+  }
+  return [start, end];
+}
+
 function buildModel(days: ActivityDay[], weekStartsOn: 0 | 1, thresholds: [number, number, number] | undefined, locale: string): Model {
-  const dates = days.map(day => toUtc(day.date)).filter(Number.isFinite);
-  const start = dates.length ? Math.min(...dates) : toUtc("2025-01-01");
-  const length = dates.length ? Math.round((Math.max(...dates) - start) / DAY) + 1 : 0;
+  const entries = days.map(day => ({ time: toUtc(day.date), count: day.count })).filter(entry => Number.isFinite(entry.time) && canDraw(entry.count));
+  const [start, end] = entries.length ? rangeOf(entries.map(entry => entry.time)) : [toUtc("2025-01-01"), 0];
+  const length = entries.length ? Math.round((end - start) / DAY) + 1 : 0;
   const counts = new Array<number>(length).fill(0);
-  days.forEach(day => { const index = Math.round((toUtc(day.date) - start) / DAY); if (index >= 0 && index < length) counts[index]! += Math.max(0, day.count); });
+  let outside = 0;
+  entries.forEach(entry => { const index = Math.round((entry.time - start) / DAY); if (index >= 0 && index < length) counts[index]! += Math.max(0, entry.count); else outside++; });
   const max = counts.reduce((a, b) => Math.max(a, b), 0);
   const bounds = thresholds ?? [Math.max(1, Math.ceil(max * .25)), Math.max(2, Math.ceil(max * .5)), Math.max(3, Math.ceil(max * .75))] as [number, number, number];
   const levels = counts.map(count => count <= 0 ? 0 : count <= bounds[0] ? 1 : count <= bounds[1] ? 2 : count <= bounds[2] ? 3 : 4);
@@ -72,7 +93,7 @@ function buildModel(days: ActivityDay[], weekStartsOn: 0 | 1, thresholds: [numbe
   if (months.length > 1 && months[1]!.col - months[0]!.col < 3) months.shift();
   const perLevel = [0, 0, 0, 0, 0];
   levels.forEach(level => perLevel[level]!++);
-  return { start, length, lead, weeks, total: counts.reduce((a, b) => a + b, 0), counts, levels, thresholds: bounds, months, perLevel };
+  return { start, length, lead, weeks, total: counts.reduce((a, b) => a + b, 0), counts, levels, thresholds: bounds, months, perLevel, outside, invalid: days.length - entries.length };
 }
 
 const CONTRIBUTIONS = { one: "contribution", other: "contributions" };
@@ -88,12 +109,13 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   const tipRef = useRef<HTMLDivElement>(null);
 
   const model = useMemo(() => buildModel(days, weekStartsOn, thresholds, locale), [days, weekStartsOn, thresholds, locale]);
-  const formats = useMemo(() => ({
+  const formats = useMemo(() => { const numbers = new Intl.NumberFormat(locale); return {
     long: new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }),
     short: new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+    date: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
     weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
-    number: new Intl.NumberFormat(locale),
-  }), [locale]);
+    number: (value: number) => readable(value, numbers),
+  }; }, [locale]);
 
   const selectedIndex = selectedDate ? Math.round((toUtc(selectedDate) - model.start) / DAY) : -1;
   const hasSelection = selectedIndex >= 0 && selectedIndex < model.length;
@@ -117,12 +139,12 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   function contentFor(index: number, anchor: HTMLElement): Tip {
     const count = model.counts[index]!;
     const date = new Date(model.start + index * DAY);
-    return { key: `day-${toIso(date.getTime())}`, primary: count ? `${formats.number.format(count)} ${noun(count, unit)}` : `No ${unit.other}`, secondary: formats.short.format(date), value: count, anchor };
+    return { key: `day-${toIso(date.getTime())}`, primary: count ? `${formats.number(count)} ${noun(count, unit)}` : `No ${unit.other}`, secondary: formats.short.format(date), value: count, anchor };
   }
   const [a, b, c] = model.thresholds;
   const ranges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1 to ${a} ${unit.other}`, `${a + 1} to ${b} ${unit.other}`, `${b + 1} to ${c} ${unit.other}`, `${c + 1} or more ${unit.other}`];
   const shortRanges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1–${a} ${unit.other}`, `${a + 1}–${b} ${unit.other}`, `${b + 1}–${c} ${unit.other}`, `${c + 1}+ ${unit.other}`];
-  const dayCount = highlight === null ? "" : `${formats.number.format(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? "day" : "days"}`;
+  const dayCount = highlight === null ? "" : `${formats.number(model.perLevel[highlight]!)} ${model.perLevel[highlight] === 1 ? "day" : "days"}`;
   const caption = highlight === null ? "" : `${dayCount} with ${shortRanges[highlight]}`;
   function show(next: Tip) {
     window.clearTimeout(hideTimer.current);
@@ -224,7 +246,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       const count = model.counts[index]!;
       const date = new Date(model.start + index * DAY);
       return <span key={col} role="gridcell" className={styles.cell} data-index={index} data-level={model.levels[index]} tabIndex={index === tabIndexDay ? 0 : -1}
-        aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={`${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
+        aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={`${count ? formats.number(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
         onClick={() => onSelectDate?.(toIso(date.getTime()))} />;
     })}
   </div>), [model, tabIndexDay, selectedIndex, formats, unit, onSelectDate]);
@@ -237,12 +259,17 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
 
   const selectedCol = hasSelection ? Math.floor((selectedIndex + model.lead) / 7) : 0;
   const selectedRow = hasSelection ? (selectedIndex + model.lead) % 7 : 0;
-  const summary = `${formats.number.format(model.total)} ${noun(model.total, unit)} in ${period}`;
+  const summary = `${formats.number(model.total)} ${noun(model.total, unit)} in ${period}`;
+  const day = (index: number) => formats.date.format(new Date(model.start + index * DAY));
+  const note = [
+    model.outside > 0 && `Showing ${day(0)} to ${day(model.length - 1)}. ${formats.number(model.outside)} ${model.outside === 1 ? "day outside this range is" : "days outside this range are"} left out.`,
+    leftOut(model.invalid, "day", "days"),
+  ].filter(Boolean).join(" ");
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")}>
     <div className={styles.header}>
       <p className={styles.summary}>
-        <span className={styles.total}><span aria-hidden="true">{formats.number.format(model.total)}</span> {noun(model.total, unit)}</span>{" "}
+        <span className={styles.total}><span aria-hidden="true">{formats.number(model.total)}</span> {noun(model.total, unit)}</span>{" "}
         <span className={styles.period}>in <span aria-hidden="true">{period}</span></span>
         <span className={styles.srOnly} role="status">{summary}</span>
       </p>
@@ -252,7 +279,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
     <div ref={scrollerRef} className={styles.scroller}>
       <div className={styles.canvas} style={{ "--weeks": model.weeks } as CSSProperties}>
         <div className={styles.months} aria-hidden="true">
-          {model.months.map((month, order) => <span key={`${month.month % 12}-${model.months.findIndex(item => item.month % 12 === month.month % 12) === order ? 0 : 1}`} className={styles.month} style={{ "--col": month.col } as CSSProperties}>{month.label}</span>)}
+          {model.months.map(month => <span key={month.month} className={styles.month} style={{ "--col": month.col } as CSSProperties}>{month.label}</span>)}
         </div>
         <div className={styles.weekdays} aria-hidden="true">{weekdayLabels.map((text, row) => <span key={row} className={styles.weekday}>{text}</span>)}</div>
         <div className={styles.plot}>
@@ -284,6 +311,8 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       <span className={styles.legendText} aria-hidden="true">More</span>
       </span>
     </div>
+
+    {note && <p className={styles.note}>{note}</p>}
 
     <div ref={tipRef} className={styles.tip} data-open={(open && !!tip) || undefined} aria-hidden="true">
       <div className={styles.bubble}>

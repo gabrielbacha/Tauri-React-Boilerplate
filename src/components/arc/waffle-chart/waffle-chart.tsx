@@ -1,6 +1,7 @@
 "use client";
 
 import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { canDraw, drawn, leftOut, readable } from "../lib/chart-values";
 import styles from "./waffle-chart.module.css";
 
 export interface WaffleCategory {
@@ -51,10 +52,13 @@ const SHAPES = ["square", "round", "framed"] as const;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
+/** What a category takes of the grid. A negative value takes nothing, and neither does NaN, an infinity or a number too large to draw; a line under the chart reports those. */
+const amount = (item: WaffleCategory) => Math.max(0, drawn(item.value));
+
 /** Whole cells per category by largest remainder, so the counts always add up to the grid. */
 function allocate(data: WaffleCategory[], total: number, cells: number): number[] {
   if (total <= 0) return data.map(() => 0);
-  const exact = data.map(item => Math.max(0, item.value) / total * cells);
+  const exact = data.map(item => amount(item) / total * cells);
   const counts = exact.map(Math.floor);
   let left = cells - counts.reduce((sum, count) => sum + count, 0);
   const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
@@ -72,7 +76,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
   const tip = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => figure.current as HTMLElement);
   const count = Math.max(1, rows * columns);
-  const total = data.reduce((sum, item) => sum + Math.max(0, item.value), 0);
+  const total = data.reduce((sum, item) => sum + amount(item), 0);
   const empty = !data.length || total <= 0;
   const accent = accentKey === undefined ? data[0]?.key ?? null : accentKey;
 
@@ -178,9 +182,10 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
     setPointer(pointAt(clamp(pointer ? move() : 0, 0, Math.max(0, filled - 1))));
   };
 
-  const format = (value: number, item: WaffleCategory) => `${formatValue ? formatValue(value, item) : grouped.format(value)}${unit ? ` ${unit}` : ""}`;
-  const share = (item: WaffleCategory) => total > 0 ? Math.max(0, item.value) / total * 100 : 0;
+  const format = (value: number, item: WaffleCategory) => `${formatValue ? formatValue(value, item) : readable(value, grouped)}${unit ? ` ${unit}` : ""}`;
+  const share = (item: WaffleCategory) => total > 0 ? amount(item) / total * 100 : 0;
   const reading = pointer ? data.find(item => item.key === pointer.key) ?? null : null;
+  const undrawn = data.filter(item => !canDraw(item.value)).length;
   const announce = reading ? `${reading.label}, ${share(reading).toFixed(decimals)}%, ${format(reading.value, reading)}` : "";
   const summary = empty ? `${label}. ${emptyLabel}.` : `${label}. ${data.map(item => `${item.label} ${share(item).toFixed(decimals)}%`).join(", ")}.`;
 
@@ -220,6 +225,7 @@ export function WaffleChart({ data, label, unit = "", formatValue, rows = 10, co
       </li>)}
     </ul>}
     </div>
+    {undrawn > 0 && <p className={styles.note}>{leftOut(undrawn, "value", "values", true)}</p>}
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{announce}</p>
     <p className={styles.srOnly}>{summary}</p>
     {!empty && <div className={styles.srOnly}><table>
